@@ -311,4 +311,5 @@ const accountOriginalShowProfile=showProfile;
 showProfile=function(p){accountOriginalShowProfile(p);syncAccountsCenter();};
 const accountOriginalRefresh=refreshGazikAccount;
 refreshGazikAccount=async function(){await accountOriginalRefresh();syncAccountsCenter();};
+refreshGazikAccount();
 syncAccountsCenter();
