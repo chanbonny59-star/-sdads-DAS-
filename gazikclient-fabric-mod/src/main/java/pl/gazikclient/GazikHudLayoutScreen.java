@@ -59,14 +59,14 @@ public class GazikHudLayoutScreen extends Screen {
     }
 
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0,0,width,height,0xFF08080B);
-        ctx.fill(0,0,width,3,0xFFFF7100);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("EDYTOR HUD — przeciągnij elementy myszką"), 12, 16, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Widoczne są tylko włączone moduły. Zmiany zapisują się automatycznie."), 12, 32, 0xFFAAAAAA);
+        ctx.fill(0,0,width,height,0xFF1C121B);
+        ctx.fill(0,0,width,3,0xFFFFB7D5);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("SAKURA HUD — przeciągnij elementy myszką"), 12, 16, 0xFFFFF5FA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Widoczne są tylko włączone moduły. Zmiany zapisują się automatycznie."), 12, 32, 0xFFE0B9CD);
         for (Item item: items) {
             if (!item.enabled.getAsBoolean()) continue;
             int x=item.getX.getAsInt(), y=item.getY.getAsInt();
-            int color = dragging==item ? 0xFF7A3C12 : 0xFF25252A;
+            int color = dragging==item ? 0xFF9C5578 : 0xFF493344;
             ctx.fill(x-2,y-2,x+item.w+2,y+item.h+2,color);
             ctx.fill(x-2,y-2,x+item.w+2,y-1,0xFFFF7100);
             ctx.drawTextWithShadow(textRenderer, Text.literal(item.name+"  ⠿"), x+4,y+4,0xFFFFFFFF);
