@@ -1,6 +1,6 @@
 {
   "name": "gazikclient-launcher",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "description": "GazikClient launcher with automatic local cosmetic profile sync and Fabric 3D renderers",
   "main": "src/main.js",
   "scripts": {
@@ -16,7 +16,8 @@
     "minecraft-launcher-core": "3.18.2",
     "msmc": "5.0.5",
     "tomate-loaders": "2.0.2",
-    "extract-zip": "^2.0.1"
+    "extract-zip": "^2.0.1",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "pl.gazikclient.launcher",
@@ -57,6 +58,14 @@
           "server.js",
           "package.json"
         ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "chanbonny59-star",
+        "repo": "-sdads-DAS-",
+        "releaseType": "release"
       }
     ]
   }

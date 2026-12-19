@@ -274,3 +274,19 @@ async function refreshShop(){
 }
 if($('page-shop'))refreshShop();
 refreshGazikAccount();
+
+
+// GazikClient automatic update notifications.
+if (window.gazik?.onUpdateStatus) {
+  window.gazik.onUpdateStatus(status => {
+    if (status.status === 'checking') addLog('Sprawdzam aktualizacje GazikClient...');
+    else if (status.status === 'available') addLog(`Dostępna wersja ${status.version}; pobieranie w tle.`);
+    else if (status.status === 'downloading') addLog(`Pobieranie aktualizacji: ${status.percent}%`);
+    else if (status.status === 'downloaded') {
+      addLog(`Aktualizacja ${status.version} gotowa. Zostanie zainstalowana po zamknięciu launchera.`);
+      if (confirm(`GazikClient ${status.version} został pobrany. Uruchomić ponownie i zainstalować aktualizację teraz?`)) {
+        window.gazik.installUpdate();
+      }
+    } else if (status.status === 'error') addLog(`Aktualizator: ${status.message}`);
+  });
+}

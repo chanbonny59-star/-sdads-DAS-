@@ -9,6 +9,12 @@ const extract = require('extract-zip');
 const { Client, Authenticator } = require('minecraft-launcher-core');
 const { Auth } = require('msmc');
 const { fabric, forge, neoforge } = require('tomate-loaders');
+const { autoUpdater } = require('electron-updater');
+
+autoUpdater.autoDownload = true;
+autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.allowDowngrade = false;
+autoUpdater.logger = console;
 
 let win, currentAuthorization = null, currentProfile = null, gameProcess = null, launching = false;
 const gameDir = () => path.join(app.getPath('userData'), 'minecraft');
@@ -208,10 +214,47 @@ ipcMain.handle('gazik-api-add-friend', async (_, minecraftName) => gazikApi('/v1
 ipcMain.handle('gazik-api-shop', async () => gazikApi('/v1/shop/catalog'));
 ipcMain.handle('gazik-api-purchase', async (_, itemId) => gazikApi('/v1/shop/purchase',{method:'POST',body:JSON.stringify({itemId})}));
 
+
+// GazikClient self-updater: downloads signed/published GitHub Releases in the background.
+function updateStatus(status, detail = {}) {
+  send('app-update-status', { status, ...detail });
+}
+autoUpdater.on('checking-for-update', () => updateStatus('checking'));
+autoUpdater.on('update-available', info => {
+  log(`Dostępna aktualizacja GazikClient ${info.version}. Pobieram ją w tle.`);
+  updateStatus('available', { version: info.version });
+});
+autoUpdater.on('update-not-available', info => updateStatus('not-available', { version: info?.version }));
+autoUpdater.on('download-progress', progress => updateStatus('downloading', {
+  percent: Math.round(progress.percent || 0),
+  transferred: progress.transferred || 0,
+  total: progress.total || 0
+}));
+autoUpdater.on('update-downloaded', info => {
+  log(`Aktualizacja GazikClient ${info.version} jest pobrana. Zostanie zainstalowana po zamknięciu launchera.`);
+  updateStatus('downloaded', { version: info.version });
+});
+autoUpdater.on('error', error => {
+  log(`Aktualizator GazikClient: ${error?.message || error}`);
+  updateStatus('error', { message: error?.message || String(error) });
+});
+ipcMain.handle('app-check-updates', async () => {
+  if (!app.isPackaged) return { skipped: true, reason: 'dev' };
+  return await autoUpdater.checkForUpdates();
+});
+ipcMain.handle('app-install-update', () => {
+  if (!app.isPackaged) return false;
+  autoUpdater.quitAndInstall();
+  return true;
+});
+
 app.whenReady().then(async () => {
   ensureGameFolders();
   await startBundledGazikApi();
   makeWindow();
+  if (app.isPackaged) {
+    setTimeout(() => autoUpdater.checkForUpdates().catch(e => log(`Nie udało się sprawdzić aktualizacji: ${e.message}`)), 4000);
+  }
   try { installBundledGazikMod(); }
   catch (e) { log(`AUTOMATYCZNA INSTALACJA MODÓW: ${e.message}`); }
 });
