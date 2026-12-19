@@ -58,6 +58,8 @@ public class GazikHudLayoutScreen extends Screen {
         ClientConfig.save();
     }
 
+    @Override public void renderBackground(DrawContext ctx,int mouseX,int mouseY,float delta) { }
+
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         // Keep the Minecraft world visible behind the HUD layout editor.
         ctx.fill(0,0,width,3,0xFFFFB7D5);
