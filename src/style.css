@@ -144,3 +144,37 @@ footer{color:#927d6b}
 .shop-item small{color:#c3a990}
 .shop-item .btn{margin-top:auto}
 @media(max-width:850px){.api-account-bar{align-items:flex-start;flex-direction:column}.api-account-actions{width:100%}}
+
+
+/* 2.9.2 UI repair: transparent shell, readable surfaces and precise RAM slider */
+html,body{background:transparent!important}
+body{background-color:transparent!important}
+.app,.main,.home-page{background:transparent!important}
+.sidebar{background:rgba(13,10,12,.78)!important;backdrop-filter:blur(16px);border-right-color:rgba(255,255,255,.13)!important}
+.panel,.right-panel,.right-account,.cos-categories,.cos-shop-main,.api-account-bar{
+ background:rgba(25,17,17,.78)!important;backdrop-filter:blur(14px);border-color:rgba(255,255,255,.16)!important
+}
+.home-account,.home-settings{background:rgba(24,17,18,.82)!important}
+.settings input[type=range],input[type=range]{
+ -webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;
+ background:linear-gradient(90deg,#ff4b32 0%,#ff7b32 55%,rgba(255,255,255,.28) 55%,rgba(255,255,255,.28) 100%);
+ border:1px solid rgba(255,255,255,.38);outline:none;cursor:pointer; accent-color:#ff5638;
+}
+input[type=range]::-webkit-slider-thumb{
+ -webkit-appearance:none;appearance:none;width:23px;height:23px;border-radius:50%;
+ background:#fff;border:4px solid #ff5638;box-shadow:0 0 0 2px rgba(0,0,0,.7),0 2px 12px #000b;
+}
+input[type=range]::-moz-range-thumb{
+ width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid #ff5638;
+ box-shadow:0 0 0 2px rgba(0,0,0,.7),0 2px 12px #000b;
+}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.35)}
+input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.home-settings input[type=range]{margin:14px 0 8px;height:10px}
+.accounts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.account-method{min-width:0;padding:20px}
+.account-method p{color:#c3b4b1;font-size:12px;line-height:1.55}
+.account-method .btn{margin:5px 6px 5px 0}
+.account-method input{width:100%;padding:11px;border:1px solid #65504d;border-radius:7px;background:rgba(0,0,0,.38);color:#fff;margin:7px 0}
+.account-method .hint{display:block;line-height:1.5}
+@media(max-width:800px){.accounts-grid{grid-template-columns:1fr}}
