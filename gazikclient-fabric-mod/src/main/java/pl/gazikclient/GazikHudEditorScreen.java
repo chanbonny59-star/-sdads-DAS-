@@ -18,8 +18,8 @@ public class GazikHudEditorScreen extends Screen {
     private int scroll = 0;
     private int panelX, panelY, panelW, panelH;
     private static final int ORANGE = 0xFFFFB7D5;
-    private static final int PANEL = 0xFF2B1D29;
-    private static final int ROW = 0xFF493344;
+    private static final int PANEL = 0xC82B1D29;
+    private static final int ROW = 0xC8493344;
     private static final int MUTED = 0xFFE0B9CD;
 
     private record Module(String name, String group, String description,
@@ -66,8 +66,7 @@ public class GazikHudEditorScreen extends Screen {
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
 
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Fully opaque backdrop: no blur, no world/HUD bleed-through.
-        ctx.fill(0, 0, width, height, 0xFF1C121B);
+        // Transparent screen backdrop: keep the live Minecraft world visible; no vanilla blur.
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 4, ORANGE);
         ctx.drawTextWithShadow(textRenderer, Text.literal("✿  GAZIKCLIENT"), panelX + 14, panelY + 17, 0xFFFFF5FA);
@@ -99,7 +98,7 @@ public class GazikHudEditorScreen extends Screen {
 
     private void drawTab(DrawContext ctx, String label, Tab target, int x, int y, int w) {
         boolean active = tab == target;
-        ctx.fill(x, y, x + w, y + 22, active ? 0xFF70465E : 0xFF3B2938);
+        ctx.fill(x, y, x + w, y + 22, active ? 0xFF70465E : 0xB83B2938);
         ctx.fill(x, y, x + w, y + 1, active ? ORANGE : 0xFF8A6078);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 7, 0xFFFFF5FA);
     }
@@ -114,8 +113,8 @@ public class GazikHudEditorScreen extends Screen {
     private void renderModules(DrawContext ctx, int mx, int my) {
         int lx = panelX + 12, ly = panelY + 48, lw = Math.min(310, panelW / 2 - 20);
         int rx = lx + lw + 16, rw = panelX + panelW - rx - 14;
-        ctx.fill(lx, ly - 5, lx + lw, panelY + panelH - 48, 0xFF342431);
-        ctx.fill(rx, panelY + 48, rx + rw, panelY + panelH - 14, 0xFF3D2B3A);
+        ctx.fill(lx, ly - 5, lx + lw, panelY + panelH - 48, 0xB8342431);
+        ctx.fill(rx, panelY + 48, rx + rw, panelY + panelH - 14, 0xB83D2B3A);
         ctx.drawTextWithShadow(textRenderer, Text.literal("SAKURA  •  HUD  •  PvP"), lx + 8, ly - 1, MUTED);
         List<Module> all = modules();
         int visible = Math.max(4, (panelH - 105) / 34);
@@ -124,7 +123,7 @@ public class GazikHudEditorScreen extends Screen {
             Module mod = all.get(i);
             int yy = ly + 18 + (i - start) * 34;
             boolean hover = mx >= lx && mx <= lx + lw && my >= yy && my <= yy + 29;
-            if (mod.name().equals(selected)) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF604052);
+            if (mod.name().equals(selected)) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xC8604052);
             else if (hover) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF3B2938);
             ctx.fill(lx + 7, yy + 5, lx + 34, yy + 25, mod.group().equals("PvP") ? 0xFF8E526F : 0xFF65465C);
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(mod.group().equals("PvP") ? "⚔" : "▤"), lx + 20, yy + 11, 0xFFFFF5FA);

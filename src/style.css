@@ -178,3 +178,51 @@ input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:5px}
 .account-method input{width:100%;padding:11px;border:1px solid #65504d;border-radius:7px;background:rgba(0,0,0,.38);color:#fff;margin:7px 0}
 .account-method .hint{display:block;line-height:1.5}
 @media(max-width:800px){.accounts-grid{grid-template-columns:1fr}}
+
+
+/* GazikClient Sakura refresh — replace the old orange/red launcher skin. */
+:root{--bg:#160e16;--surface:#241724;--surface2:#302033;--border:#69445f;--accent:#f3a6c8;--accent-dark:#b85f89;--text:#fff0f7;--muted:#c9a9bb}
+body{background:radial-gradient(ellipse at 75% 0%,#4a2946 0%,#1b111c 48%,#120d14 100%);color:var(--text)}
+.accent{background:linear-gradient(90deg,#ffd3e5,#e58ab4,#a84f7c)}
+.sidebar{background:linear-gradient(180deg,#211522,#160f18);border-right-color:#59374f}
+.brand .logo{background:linear-gradient(145deg,#ffd0e3,#d86f9e);color:#54243d;box-shadow:0 8px 26px #e58ab455}
+.nav{color:#e0c3d2}
+.nav:hover,.nav.active{background:linear-gradient(90deg,#58334d,#352035);color:#fff;border-left-color:#f5a9cc}
+.side-label,.eyebrow,.panel-head h3,.toolbar h3{color:#f0a8c9}
+.main{background:transparent}
+.panel,.right-panel,.settings,.account,.cos-categories,.cos-shop-main{background:rgba(42,27,43,.88);border-color:#68445e;box-shadow:0 12px 34px #09050b66}
+.right-account{background:linear-gradient(110deg,#f3c2d8,#d98caf);color:#321a2a;border:1px solid #f7d8e7}
+.right-account small{color:#71455c}
+.hero{border-color:#89536f;background:radial-gradient(ellipse at 75% 55%,#6a3658 0,#352039 42%,#1e1422 82%)}
+.hero em,h1 em{color:#ffc4df}
+.hero .pill{border-color:#9c6381;color:#ffd2e6}
+.hero-mark{color:#f6a8cc;text-shadow:0 0 45px #ef9fc6}
+.btn.primary,.play{background:linear-gradient(135deg,#f6b6d2,#d979a5);color:#3a1c2d;border-color:#f6b6d2}
+.btn.primary:hover,.play:hover:not(:disabled){background:linear-gradient(135deg,#ffd3e5,#e995b9)}
+.btn.secondary,.shortcut,.profile-chip{background:#402941;border-color:#79516e;color:#ffeaf3}
+.secondary:hover,.shortcut:hover{background:#58364f;color:#fff}
+input,select,textarea,.offline input{background:#1b121e!important;color:#fff0f7!important;border-color:#76516d!important}
+input:focus,select:focus{border-color:#f2a9ca!important;box-shadow:0 0 0 2px #f2a9ca33}
+.settings label strong,.status,.cos-equipped-count,.cos-slot h4{color:#f4aaca}
+.settings input[type=range]{accent-color:#e88db5}
+.world-card{border-color:#85516f;box-shadow:0 20px 55px #09050b88}
+.world-glow{background:radial-gradient(circle,#ffd4e880,transparent 65%)}
+.world-sun{background:#ffe5ef;box-shadow:0 0 75px 28px #f6b9d6}
+.world-version{background:#2b1b2bc9;border-color:#ffffff45}
+.play-dock{background:linear-gradient(0deg,#1d1220f2,#1d1220b0,transparent)}
+.mini-avatar{background:#59334c;border-color:#a96d91;color:#ffd7e8}
+.right-panel{background:rgba(35,22,37,.9)}
+.cos-category.active,.cos-category:hover{background:#56334e;color:#fff;border-left-color:#f5b5d2}
+.cos-card{background:#2a1b2c;border-color:#704b67}
+.cos-card:hover{border-color:#f1a9ca}
+.cos-card.is-equipped{border-color:#e995bc;box-shadow:0 0 0 1px #e995bc55}
+.cos-preview{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--cos-color) 45%,#4a2d45),#211522 72%)}
+.cos-check{background:#a84f7c}
+.profile-fire{background:#50304a;color:#ffc6df;border-color:#80536f}
+.launch-profile-card,.shop-item{background:#2b1c2d;border-color:#68445e}
+.profile-state{background:#50334a;color:#ffd8e8}
+.friend-pill{background:#50334a;color:#ffe7f1;border-color:#875b79}
+.btn.discord{background:#5865f2;color:#fff}
+input[type=range]{background:linear-gradient(90deg,#e58ab4 0%,#f6c2d9 55%,rgba(255,255,255,.28) 55%,rgba(255,255,255,.28) 100%)}
+input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb{border-color:#e58ab4}
+@media(max-width:760px){.main{background:transparent}}
