@@ -11,7 +11,7 @@ public class GazikClientDashboardScreen extends Screen {
     private Page page = Page.HOME;
     private int x, y, w;
 
-    public GazikClientDashboardScreen() { super(Text.literal("GazikClient")); }
+    public GazikClientDashboardScreen() { super(Text.literal("SakuraClient")); }
 
     @Override protected void init() {
         w = Math.min(520, width - 36);
@@ -33,8 +33,8 @@ public class GazikClientDashboardScreen extends Screen {
         c.fill(x-20,y-24,x+w+20,y+300,0xC8352432);
         c.fill(x-20,y-24,x+w+20,y-20,0xFFFFB7D5);
         if(page==Page.HOME) {
-            c.drawCenteredTextWithShadow(textRenderer,Text.literal("♨  SAKURA CLIENT"),width/2-5,y+24,0xFFFFC5DE);
-            c.drawCenteredTextWithShadow(textRenderer,Text.literal("GAZIKCLIENT"),width/2,y+65,0xFFFFB7D5);
+            c.drawCenteredTextWithShadow(textRenderer,Text.literal("✿  SAKURACLIENT"),width/2-5,y+24,0xFFFFC5DE);
+            c.drawCenteredTextWithShadow(textRenderer,Text.literal("SAKURACLIENT"),width/2,y+65,0xFFFFB7D5);
             c.drawCenteredTextWithShadow(textRenderer,Text.literal("Twój klient. Twoje ustawienia."),width/2,y+88,0xFFFFEAF2);
             button(c,"⚙  KONFIGURACJA",x+40,y+120,w-80,38,mx,my,true);
             int bw=(w-100)/3;
