@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 /**
- * Fully custom-drawn GazikClient menu. No vanilla ButtonWidgets are used:
+ * Fully custom-drawn cherry-blossom themed GazikClient menu. No vanilla ButtonWidgets are used:
  * this avoids the default grey Minecraft buttons and vanilla background blur.
  */
 public class GazikHudEditorScreen extends Screen {
@@ -17,10 +17,10 @@ public class GazikHudEditorScreen extends Screen {
     private String selected = "FPS";
     private int scroll = 0;
     private int panelX, panelY, panelW, panelH;
-    private static final int ORANGE = 0xFFFF7100;
-    private static final int PANEL = 0xFF0E0E10;
-    private static final int ROW = 0xFF1A1A1D;
-    private static final int MUTED = 0xFF9A9AA2;
+    private static final int ORANGE = 0xFFFFB7D5;
+    private static final int PANEL = 0xFF2B1D29;
+    private static final int ROW = 0xFF493344;
+    private static final int MUTED = 0xFFE0B9CD;
 
     private record Module(String name, String group, String description,
                           java.util.function.Supplier<Boolean> get,
@@ -67,10 +67,10 @@ public class GazikHudEditorScreen extends Screen {
 
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         // Fully opaque backdrop: no blur, no world/HUD bleed-through.
-        ctx.fill(0, 0, width, height, 0xFF08080B);
+        ctx.fill(0, 0, width, height, 0xFF1C121B);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 4, ORANGE);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("♨  GAZIKCLIENT"), panelX + 14, panelY + 17, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("✿  GAZIKCLIENT"), panelX + 14, panelY + 17, 0xFFFFF5FA);
 
         int top = panelY + 10, x = panelX + 12;
         drawTab(ctx, "Moduły", Tab.MODULES, x, top, 88);
@@ -82,7 +82,7 @@ public class GazikHudEditorScreen extends Screen {
         drawButton(ctx, "Edytuj HUD", panelX + panelW - 142, top, 100, 22, mouseX, mouseY);
         drawButton(ctx, "×", panelX + panelW - 34, top, 22, 22, mouseX, mouseY);
 
-        ctx.fill(panelX + 1, panelY + 38, panelX + panelW - 1, panelY + 39, 0xFF343438);
+        ctx.fill(panelX + 1, panelY + 38, panelX + panelW - 1, panelY + 39, 0xFF68475D);
         switch (tab) {
             case MODULES -> renderModules(ctx, mouseX, mouseY);
             case WAYPOINTS -> renderWaypoints(ctx, mouseX, mouseY);
@@ -90,7 +90,7 @@ public class GazikHudEditorScreen extends Screen {
             case ACCOUNTS -> renderAccounts(ctx);
             default -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal(tab == Tab.CHAT ? "Czat" : "Interfejs"),
-                        panelX + 28, panelY + 70, 0xFFFFFFFF);
+                        panelX + 28, panelY + 70, 0xFFFFF5FA);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("Ta sekcja będzie rozwijana w kolejnych aktualizacjach."),
                         panelX + 28, panelY + 96, MUTED);
             }
@@ -99,24 +99,24 @@ public class GazikHudEditorScreen extends Screen {
 
     private void drawTab(DrawContext ctx, String label, Tab target, int x, int y, int w) {
         boolean active = tab == target;
-        ctx.fill(x, y, x + w, y + 22, active ? 0xFF37373B : 0xFF202024);
-        ctx.fill(x, y, x + w, y + 1, active ? ORANGE : 0xFF4A4A4E);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 7, 0xFFFFFFFF);
+        ctx.fill(x, y, x + w, y + 22, active ? 0xFF70465E : 0xFF3B2938);
+        ctx.fill(x, y, x + w, y + 1, active ? ORANGE : 0xFF8A6078);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 7, 0xFFFFF5FA);
     }
 
     private void drawButton(DrawContext ctx, String label, int x, int y, int w, int h, int mx, int my) {
         boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
-        ctx.fill(x, y, x + w, y + h, hover ? 0xFF38383D : 0xFF242428);
-        ctx.fill(x, y, x + w, y + 1, hover ? ORANGE : 0xFF55555A);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
+        ctx.fill(x, y, x + w, y + h, hover ? 0xFF80546D : 0xFF493344);
+        ctx.fill(x, y, x + w, y + 1, hover ? ORANGE : 0xFF9C7188);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + (h - 8) / 2, 0xFFFFF5FA);
     }
 
     private void renderModules(DrawContext ctx, int mx, int my) {
         int lx = panelX + 12, ly = panelY + 48, lw = Math.min(310, panelW / 2 - 20);
         int rx = lx + lw + 16, rw = panelX + panelW - rx - 14;
-        ctx.fill(lx, ly - 5, lx + lw, panelY + panelH - 48, 0xFF111114);
-        ctx.fill(rx, panelY + 48, rx + rw, panelY + panelH - 14, 0xFF171719);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("HUD  •  PvP"), lx + 8, ly - 1, MUTED);
+        ctx.fill(lx, ly - 5, lx + lw, panelY + panelH - 48, 0xFF342431);
+        ctx.fill(rx, panelY + 48, rx + rw, panelY + panelH - 14, 0xFF3D2B3A);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("SAKURA  •  HUD  •  PvP"), lx + 8, ly - 1, MUTED);
         List<Module> all = modules();
         int visible = Math.max(4, (panelH - 105) / 34);
         int start = Math.max(0, Math.min(scroll, Math.max(0, all.size() - visible)));
@@ -124,40 +124,40 @@ public class GazikHudEditorScreen extends Screen {
             Module mod = all.get(i);
             int yy = ly + 18 + (i - start) * 34;
             boolean hover = mx >= lx && mx <= lx + lw && my >= yy && my <= yy + 29;
-            if (mod.name().equals(selected)) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF29292D);
-            else if (hover) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF202024);
-            ctx.fill(lx + 7, yy + 5, lx + 34, yy + 25, mod.group().equals("PvP") ? 0xFF3B2028 : 0xFF1D3442);
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(mod.group().equals("PvP") ? "⚔" : "▤"), lx + 20, yy + 11, 0xFFFFFFFF);
+            if (mod.name().equals(selected)) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF604052);
+            else if (hover) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF3B2938);
+            ctx.fill(lx + 7, yy + 5, lx + 34, yy + 25, mod.group().equals("PvP") ? 0xFF8E526F : 0xFF65465C);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(mod.group().equals("PvP") ? "⚔" : "▤"), lx + 20, yy + 11, 0xFFFFF5FA);
             ctx.drawTextWithShadow(textRenderer, Text.literal(mod.name()), lx + 43, yy + 10, 0xFFF0F0F0);
             boolean on = mod.get().get();
-            ctx.fill(lx + lw - 35, yy + 8, lx + lw - 9, yy + 22, on ? 0xFF238C5A : 0xFF57313A);
-            ctx.fill(lx + lw - (on ? 18 : 31), yy + 10, lx + lw - (on ? 11 : 24), yy + 20, 0xFFFFFFFF);
+            ctx.fill(lx + lw - 35, yy + 8, lx + lw - 9, yy + 22, on ? 0xFFB95E86 : 0xFF674354);
+            ctx.fill(lx + lw - (on ? 18 : 31), yy + 10, lx + lw - (on ? 11 : 24), yy + 20, 0xFFFFF5FA);
         }
         drawButton(ctx, "▲", lx + lw - 28, panelY + panelH - 48, 26, 22, mx, my);
         drawButton(ctx, "▼", lx + lw - 28, panelY + panelH - 24, 26, 22, mx, my);
 
         Module current = all.stream().filter(v -> v.name().equals(selected)).findFirst().orElse(all.get(0));
         ctx.fill(rx, panelY + 48, rx + 4, panelY + 88, ORANGE);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(current.name()), rx + 18, panelY + 59, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(current.name()), rx + 18, panelY + 59, 0xFFFFF5FA);
         ctx.drawTextWithShadow(textRenderer, Text.literal(current.description()), rx + 18, panelY + 75, MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia modułu"), rx + 18, panelY + 112, 0xFFFFA24D);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Stan: " + (current.get().get() ? "Włączony" : "Wyłączony")), rx + 18, panelY + 139, 0xFFE6E6E6);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia modułu"), rx + 18, panelY + 112, 0xFFFFC5DE);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Stan: " + (current.get().get() ? "Włączony" : "Wyłączony")), rx + 18, panelY + 139, 0xFFFFEAF2);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Kliknij moduł po lewej lub przełącznik poniżej."), rx + 18, panelY + 160, MUTED);
         drawButton(ctx, current.get().get() ? "WŁĄCZONY  ✓" : "WYŁĄCZONY",
                 rx + rw - 150, panelY + 52, 136, 28, mx, my);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 190, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Aktywne moduły: " + all.stream().filter(v -> v.get().get()).count() + " / " + all.size()),
-                rx + 18, panelY + panelH - 36, 0xFFB7B7BF);
+                rx + 18, panelY + panelH - 36, 0xFFE7C8D8);
     }
 
     private void renderWaypoints(DrawContext ctx, int mx, int my) {
         int x = panelX + 28, y = panelY + 66;
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Zapisane punkty: " + ClientConfig.get().waypoints.size()), x, y, 0xFFFFA24D);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Zapisane punkty: " + ClientConfig.get().waypoints.size()), x, y, 0xFFFFC5DE);
         drawButton(ctx, "+ Zapisz moją pozycję", x, y + 28, 180, 26, mx, my);
         drawButton(ctx, "Usuń ostatni punkt", x + 190, y + 28, 160, 26, mx, my);
         int yy = y + 68;
         for (var wp : ClientConfig.get().waypoints) {
-            ctx.drawTextWithShadow(textRenderer, Text.literal(wp.name + "  " + wp.x + " " + wp.y + " " + wp.z), x, yy, 0xFFE6E6E6);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(wp.name + "  " + wp.x + " " + wp.y + " " + wp.z), x, yy, 0xFFFFEAF2);
             yy += 18;
             if (yy > panelY + panelH - 20) break;
         }
@@ -165,7 +165,7 @@ public class GazikHudEditorScreen extends Screen {
 
     private void renderProfiles(DrawContext ctx, int mx, int my) {
         int x = panelX + 28, y = panelY + 68;
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Profile ustawień GazikClient"), x, y, 0xFFFFA24D);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Profile ustawień GazikClient"), x, y, 0xFFFFC5DE);
         drawButton(ctx, "Zapisz profil", x, y + 28, 140, 28, mx, my);
         drawButton(ctx, "Wczytaj ostatni", x + 150, y + 28, 150, 28, mx, my);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Profile zapisują ustawienia HUD i modułów lokalnie."), x, y + 72, MUTED);
@@ -175,13 +175,13 @@ public class GazikHudEditorScreen extends Screen {
     private void renderAccounts(DrawContext ctx) {
         int x = panelX + 28, y = panelY + 70;
         String name = MinecraftClient.getInstance().getSession().getUsername();
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Zalogowany gracz: " + name), x, y, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Zalogowany gracz: " + name), x, y, 0xFFFFF5FA);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Zmiana konta Microsoft wymaga ponownego uwierzytelnienia w launcherze."),
                 x, y + 30, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Zamknij Minecraft, wybierz konto w launcherze i uruchom grę ponownie."),
                 x, y + 50, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Nie zapisujemy haseł ani tokenów Microsoft w plikach moda."),
-                x, y + 76, 0xFFFFA24D);
+                x, y + 76, 0xFFFFC5DE);
     }
 
     private void saveSettingsProfile() {

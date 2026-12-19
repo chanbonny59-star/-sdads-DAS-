@@ -5,7 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** Minimal crisp start panel with custom controls, no vanilla widgets or blur. */
+/** Cherry-blossom themed crisp start panel with custom controls and no vanilla blur. */
 public class GazikClientDashboardScreen extends Screen {
     private enum Page { HOME, HUD, TEXT, TAB, FRIENDS }
     private Page page = Page.HOME;
@@ -23,19 +23,19 @@ public class GazikClientDashboardScreen extends Screen {
 
     private void button(DrawContext c,String text,int bx,int by,int bw,int bh,int mx,int my,boolean primary) {
         boolean hover=mx>=bx&&mx<=bx+bw&&my>=by&&my<=by+bh;
-        c.fill(bx,by,bx+bw,by+bh,primary?0xFFB84B0B:(hover?0xFF333338:0xFF1B1B20));
-        c.fill(bx,by,bx+bw,by+2,primary?0xFFFF7A18:0xFF44444A);
+        c.fill(bx,by,bx+bw,by+bh,primary?0xFFB94E79:(hover?0xFF70465E:0xFF493344));
+        c.fill(bx,by,bx+bw,by+2,primary?0xFFFFB7D5:0xFFFFC5DE);
         c.drawCenteredTextWithShadow(textRenderer,Text.literal(text),bx+bw/2,by+(bh-8)/2,0xFFFFFFFF);
     }
 
     @Override public void render(DrawContext c,int mx,int my,float delta) {
-        c.fill(0,0,width,height,0xFF08080B);
-        c.fill(x-20,y-24,x+w+20,y+300,0xFF101014);
-        c.fill(x-20,y-24,x+w+20,y-20,0xFFFF7100);
+        c.fill(0,0,width,height,0xFF21151F);
+        c.fill(x-20,y-24,x+w+20,y+300,0xFF352432);
+        c.fill(x-20,y-24,x+w+20,y-20,0xFFFFB7D5);
         if(page==Page.HOME) {
-            c.drawCenteredTextWithShadow(textRenderer,Text.literal("♨  FIRE CLIENT"),width/2-5,y+24,0xFFFF7418);
+            c.drawCenteredTextWithShadow(textRenderer,Text.literal("♨  SAKURA CLIENT"),width/2-5,y+24,0xFFFFC5DE);
             c.drawCenteredTextWithShadow(textRenderer,Text.literal("GAZIKCLIENT"),width/2,y+65,0xFFFF7418);
-            c.drawCenteredTextWithShadow(textRenderer,Text.literal("Twój klient. Twoje ustawienia."),width/2,y+88,0xFFDDDDDD);
+            c.drawCenteredTextWithShadow(textRenderer,Text.literal("Twój klient. Twoje ustawienia."),width/2,y+88,0xFFFFEAF2);
             button(c,"⚙  KONFIGURACJA",x+40,y+120,w-80,38,mx,my,true);
             int bw=(w-100)/3;
             button(c,"HUD-y",x+40,y+170,bw,40,mx,my,false);
