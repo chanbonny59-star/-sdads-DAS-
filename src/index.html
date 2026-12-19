@@ -7,6 +7,7 @@
 <button class="nav active" data-page="play">♧ &nbsp; Graj</button>
 <button class="nav" data-page="profiles">▤ &nbsp; Moje profile</button>
 <button class="nav" data-page="modrinth">◇ &nbsp; Mody</button>
+<button class="nav" data-page="accounts">♙ &nbsp; Konta</button>
 <button class="nav" data-page="cosmetics">♧ &nbsp; Szafka</button>
 <button class="nav" data-page="shop">▣ &nbsp; Sklep</button>
 <button class="nav" data-page="reward">♙ &nbsp; Nagroda</button>
@@ -66,6 +67,14 @@
 </div>
 </section>
 <section class="page" id="page-packs"><header><div><div class="eyebrow">WYGLĄD GRY</div><h1>Resource <em>packi</em></h1><p>Instaluj paczki tekstur i shader packi.</p></div></header><div class="columns"><div class="panel"><div class="toolbar"><h3>TEXTURE / RESOURCE PACKI</h3><button class="btn primary" id="addPack">＋ Dodaj paczkę</button></div><div id="packsList" class="file-list"></div><small class="hint">Pliki ZIP trafiają do resourcepacks. W grze aktywuj je w Opcje → Pakiety zasobów.</small></div><div class="panel"><div class="toolbar"><h3>SHADER PACKI</h3><button class="btn primary" id="addShader">＋ Dodaj shader</button></div><div id="shadersList" class="file-list"></div><small class="hint">Shadery wymagają zgodnego loadera/moda, np. Iris lub OptiFine.</small></div></div></section>
+<section class="page" id="page-accounts">
+<header><div><div class="eyebrow">GAZIKCLIENT ACCOUNT CENTER</div><h1>Twoje <em>konta</em></h1><p>Logowanie do Minecrafta i osobnego konta GazikClient w jednym miejscu.</p></div></header>
+<div class="accounts-grid">
+ <section class="panel account-method"><h3>KONTO MINECRAFT · MICROSOFT</h3><p>Zaloguj się kontem Microsoft, które posiada Minecraft Java Edition. Otworzy się oficjalne okno wyboru konta.</p><button class="btn microsoft" id="accountsMicrosoft">Zaloguj przez Microsoft</button><small class="hint">To konto służy do uruchamiania Minecrafta.</small></section>
+ <section class="panel account-method"><h3>PROFIL OFFLINE</h3><p>Ustaw nick lokalny. Ten tryb nie loguje do Microsoft i działa tylko na serwerach offline-mode.</p><input id="accountsNickname" maxlength="16" placeholder="Nick Minecraft (3–16 znaków)"><button class="btn secondary" id="accountsOffline">Ustaw nick offline</button></section>
+ <section class="panel account-method"><h3>KONTO GAZIKCLIENT</h3><p>Osobne konto launchera do synchronizacji szafki, kosmetyków i znajomych. Nie zastępuje konta Microsoft.</p><button class="btn secondary" id="accountsRegister">Utwórz konto GazikClient</button><button class="btn primary" id="accountsLogin">Zaloguj do GazikClient</button><button class="btn mini" id="accountsLogout" hidden>Wyloguj</button><small class="hint" id="accountsApiStatus">Sprawdzanie statusu konta…</small></section>
+ <section class="panel account-method"><h3>AKTYWNA SESJA MINECRAFT</h3><p id="accountsCurrentProfile">Nie zalogowano do Minecrafta.</p><button class="btn mini" data-goto="play">Przejdź do ekranu Graj</button><small class="hint">Obecnie launcher przechowuje jedną aktywną sesję Minecraft. Możesz wybrać inne konto przez ponowne logowanie Microsoft.</small></section>
+</div></section>
 <section class="page" id="page-cosmetics">
 <header><div><div class="eyebrow">GAZIKCLIENT STYLE</div><h1>Twoje <em>kosmetyki</em></h1><p>Zarządzaj szafką i wyposażeniem. Wybrane elementy zapisują się lokalnie.</p></div></header>
 <div class="api-account-bar panel">
