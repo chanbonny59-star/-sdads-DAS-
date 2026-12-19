@@ -290,3 +290,25 @@ if (window.gazik?.onUpdateStatus) {
     } else if (status.status === 'error') addLog(`Aktualizator: ${status.message}`);
   });
 }
+
+
+// Account Center: visible shortcuts to the existing authentication flows.
+function syncAccountsCenter(){
+ const current=$('accountsCurrentProfile');
+ if(current)current.textContent=profile?profile.name+' · '+(profile.mode==='microsoft'?'Konto Microsoft':'Profil offline'):'Nie zalogowano do Minecrafta.';
+ const apiStatus=$('accountsApiStatus');
+ if(apiStatus)apiStatus.textContent=cosAccount?'Zalogowano jako '+cosAccount.username+' · '+cosAccount.minecraftName:'Brak aktywnej sesji konta GazikClient.';
+ const logout=$('accountsLogout');if(logout)logout.hidden=!cosAccount;
+}
+if($('accountsMicrosoft'))$('accountsMicrosoft').addEventListener('click',()=>$('msLogin')?.click());
+if($('accountsOffline'))$('accountsOffline').addEventListener('click',()=>{
+ const name=$('accountsNickname').value.trim();$('nickname').value=name;$('offlineLogin')?.click();
+});
+if($('accountsRegister'))$('accountsRegister').addEventListener('click',()=>$('apiRegister')?.click());
+if($('accountsLogin'))$('accountsLogin').addEventListener('click',()=>$('apiLogin')?.click());
+if($('accountsLogout'))$('accountsLogout').addEventListener('click',()=>$('apiLogout')?.click());
+const accountOriginalShowProfile=showProfile;
+showProfile=function(p){accountOriginalShowProfile(p);syncAccountsCenter();};
+const accountOriginalRefresh=refreshGazikAccount;
+refreshGazikAccount=async function(){await accountOriginalRefresh();syncAccountsCenter();};
+syncAccountsCenter();
