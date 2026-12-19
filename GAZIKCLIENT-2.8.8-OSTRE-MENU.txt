@@ -1,0 +1,15 @@
+GazikClient 2.8.8 — poprawa ostrości menu
+
+Poprawka:
+- tło całego menu jest mocniej przyciemnione, żeby elementy gry/HUD nie
+  prześwitywały przez interfejs;
+- panel, lista modułów i panel szczegółów są nieprzezroczyste;
+- ekran startowy również ma nieprzezroczyste tło panelu;
+- dzięki temu nie powinny być widoczne „duchy”/rozmyte elementy poprzedniego
+  ekranu pod przyciskami.
+
+Nie zmieniano logiki przełączników ani modułów.
+
+Status:
+- sprawdzono statycznie zmienione pliki i poprawność metadanych JSON;
+- nie wykonano kompilacji Gradle ani testu w Minecraft.

@@ -1,0 +1,24 @@
+GazikClient 2.9.0 — menu bez vanilla blur i szarych widgetów
+
+Naprawy:
+- GazikHudEditorScreen nie dodaje już ButtonWidget. Zakładki, przełączniki,
+  przewijanie, zamykanie i akcje rysowane są własnym stylem GazikClient.
+- Dashboard również nie korzysta z domyślnych przycisków Minecraft.
+- Nadpisano renderBackground, aby wyłączyć vanilla blur.
+- Tło menu jest nieprzezroczyste, więc nie prześwituje świat gry.
+
+Profile:
+- Dodano w grze zakładkę Profile do zapisu/wczytania lokalnego profilu ustawień
+  modułów i HUD w config/gazikclient/profiles/default.json.
+- To są profile ustawień klienta, oddzielne od profili instalacji launchera.
+
+Konta:
+- Dodano zakładkę Konta pokazującą aktualny nick i wyjaśnienie procedury.
+- Mod Minecraft nie może bezpiecznie podmienić aktywnej sesji Microsoft podczas
+  trwającej gry. Zmiana konta wymaga ponownego uwierzytelnienia w launcherze
+  i ponownego uruchomienia gry. Nie zapisujemy tokenów ani haseł w modzie.
+- Profile kont/instalacji nadal obsługuje launcher.
+
+Status testów:
+- Zmieniono kod źródłowy i sprawdzono statycznie metadane.
+- Nie wykonano kompilacji Gradle ani testu uruchomienia Minecraft.

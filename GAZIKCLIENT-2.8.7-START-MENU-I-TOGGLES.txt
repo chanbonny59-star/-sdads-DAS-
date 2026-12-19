@@ -1,0 +1,16 @@
+GazikClient 2.8.7 — ekran startowy i niezależne przełączniki
+
+Zmiany:
+- Prawy Shift otwiera teraz ekran startowy GazikClient.
+- Ekran startowy ma centralny układ inspirowany przesłanym obrazem:
+  logo, Konfiguracja, HUD-y, Tekst, TAB i Znajomi.
+- Konfiguracja otwiera pełny edytor modułów.
+- Przełączniki w menu startowym zmieniają wyłącznie przypisaną im opcję.
+- W edytorze modułów przełączanie również zapisuje wyłącznie wybrany moduł.
+- Zachowano pozostałe katalogi i pliki projektu.
+
+Status:
+- Sprawdzono statycznie pliki i obecność niezależnych setterów.
+- Nie wykonano kompilacji Gradle ani testu w Minecraft.
+- Przyciski Znajomi i część sekcji TAB nadal są oznaczone jako w przygotowaniu;
+  nie są udawane jako ukończone funkcje.

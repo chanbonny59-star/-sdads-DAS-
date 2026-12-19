@@ -1,0 +1,19 @@
+GAZIKCLIENT 2.8.5 — PEŁNY PROJEKT
+
+To archiwum zawiera pliki projektu:
+- src/ — kod launchera Electron
+- gazikclient-fabric-mod/ — źródła moda Fabric
+- gazikclient-backend/ — backend
+- cosmetics-backend/ — backend kosmetyków
+- .github/workflows/ — workflow GitHub Actions
+- package.json oraz instrukcje i pliki pomocnicze
+
+JAK OTWORZYĆ:
+1. Wypakuj cały ZIP do zwykłego folderu, np. Dokumenty/GazikClient.
+2. Otwórz ten folder w Visual Studio Code.
+3. Instrukcje uruchamiania są w START-TUTAJ-PL.txt i README-PL.txt.
+
+WAŻNE:
+To jest pełny projekt ze źródłami, a nie gotowy instalator EXE ani gotowy
+GazikClient-Mod.jar. Takich skompilowanych plików nie ma w tym archiwum,
+ponieważ kompilacja nie została tutaj zakończona i przetestowana.

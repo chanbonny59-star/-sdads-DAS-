@@ -1,0 +1,14 @@
+GazikClient 2.8.6 — poprawka zduplikowanych przycisków menu
+
+Naprawiono:
+- usunięto niewidoczne już/zbędne vanilla ButtonWidget z listy modułów,
+  które nakładały szare przyciski na własnoręcznie rysowane wiersze;
+- dzięki temu nazwy modułów i tła wierszy nie są rysowane podwójnie;
+- poprawiono położenie obszarów kliknięcia, aby odpowiadały położeniu
+  wierszy widocznych na ekranie.
+
+Pozostałe elementy projektu zostały zachowane.
+
+Status testów:
+- sprawdzono statycznie zmieniony plik;
+- nie wykonano kompilacji Gradle ani testu w Minecraft.

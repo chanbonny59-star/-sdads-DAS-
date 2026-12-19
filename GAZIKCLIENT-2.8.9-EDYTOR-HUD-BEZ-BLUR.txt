@@ -1,0 +1,15 @@
+GazikClient 2.8.9 — przesuwanie HUD i brak bluru w ekranie głównym
+
+- Dodano osobny edytor HUD dostępny przez przycisk „Edytuj HUD”.
+- Włączone elementy (FPS, koordynaty, ping, keystrokes, armor, CPS,
+  efekty i cooldown) można przeciągać myszką.
+- Pozycje są zapisywane do gazikclient.json.
+- Dodano przycisk resetowania pozycji.
+- Główny ekran startowy ma pełne, nieprzezroczyste tło, bez rozmytego
+  obrazu gry prześwitującego pod menu.
+
+Status:
+- Sprawdzono strukturę plików i metadane.
+- Nie wykonano kompilacji Gradle ani testu w Minecraft.
+- Podgląd edytora pokazuje uchwyty/etykiety przeciągania; rzeczywiste HUD-y
+  renderują się w grze na zapisanych pozycjach.

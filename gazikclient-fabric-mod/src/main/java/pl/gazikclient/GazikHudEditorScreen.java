@@ -1,0 +1,280 @@
+package pl.gazikclient;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+
+/**
+ * Fully custom-drawn GazikClient menu. No vanilla ButtonWidgets are used:
+ * this avoids the default grey Minecraft buttons and vanilla background blur.
+ */
+public class GazikHudEditorScreen extends Screen {
+    private enum Tab { MODULES, CHAT, INTERFACE, WAYPOINTS, PROFILES, ACCOUNTS }
+    private Tab tab = Tab.MODULES;
+    private String selected = "FPS";
+    private int scroll = 0;
+    private int panelX, panelY, panelW, panelH;
+    private static final int ORANGE = 0xFFFF7100;
+    private static final int PANEL = 0xFF0E0E10;
+    private static final int ROW = 0xFF1A1A1D;
+    private static final int MUTED = 0xFF9A9AA2;
+
+    private record Module(String name, String group, String description,
+                          java.util.function.Supplier<Boolean> get,
+                          java.util.function.Consumer<Boolean> set) {}
+
+    public GazikHudEditorScreen() { super(Text.literal("GazikClient")); }
+
+    private List<Module> modules() {
+        ClientConfig c = ClientConfig.get();
+        List<Module> m = new ArrayList<>();
+        m.add(new Module("FPS", "HUD", "Licznik klatek na sekundę", () -> c.showFps, v -> c.showFps = v));
+        m.add(new Module("Ping", "HUD", "Opóźnienie połączenia z serwerem", () -> c.showPing, v -> c.showPing = v));
+        m.add(new Module("Współrzędne", "HUD", "Pozycja X, Y i Z gracza", () -> c.showCoords, v -> c.showCoords = v));
+        m.add(new Module("Keystrokes", "HUD", "Podgląd klawiszy WASD i skoku", () -> c.showKeystrokes, v -> c.showKeystrokes = v));
+        m.add(new Module("Armor Status", "HUD", "Trwałość założonej zbroi", () -> c.showArmorStatus, v -> c.showArmorStatus = v));
+        m.add(new Module("Low Fire", "PvP", "Obniżenie widoku ognia", () -> c.lowFire, v -> c.lowFire = v));
+        m.add(new Module("Low Shield", "PvP", "Zmniejszenie zasłaniania tarczą", () -> c.lowShield, v -> c.lowShield = v));
+        m.add(new Module("Toggle Sprint", "PvP", "Automatyczne sprintowanie podczas ruchu", () -> c.toggleSprint, v -> c.toggleSprint = v));
+        m.add(new Module("CPS", "HUD", "Licznik kliknięć lewego i prawego przycisku", () -> c.showCps, v -> c.showCps = v));
+        m.add(new Module("Widoczność efektów", "HUD", "Aktywne efekty mikstur i ich czas", () -> c.showEffects, v -> c.showEffects = v));
+        m.add(new Module("Item cooldown", "HUD", "Wskaźnik odnowienia ataku", () -> c.showItemCooldown, v -> c.showItemCooldown = v));
+        m.add(new Module("Waypoints", "HUD", "Znaczniki zapisanych miejsc", () -> c.showWaypoints, v -> c.showWaypoints = v));
+        m.add(new Module("Zoom", "PvP", "Przybliżenie pod klawiszem C", () -> c.zoomEnabled, v -> c.zoomEnabled = v));
+        m.add(new Module("Gamma", "PvP", "Zwiększona jasność obrazu", () -> c.gammaBoost, v -> c.gammaBoost = v));
+        m.add(new Module("Celownik", "HUD", "Dodatkowy celownik", () -> c.showCrosshair, v -> c.showCrosshair = v));
+        m.add(new Module("Biome", "HUD", "Nazwa biomu", () -> c.showBiome, v -> c.showBiome = v));
+        m.add(new Module("Kierunek", "HUD", "Kierunek patrzenia", () -> c.showDirection, v -> c.showDirection = v));
+        m.add(new Module("Czas świata", "HUD", "Godzina w świecie", () -> c.showWorldTime, v -> c.showWorldTime = v));
+        m.add(new Module("Trwałość przedmiotu", "HUD", "Wytrzymałość przedmiotu w ręce", () -> c.showHeldDurability, v -> c.showHeldDurability = v));
+        m.add(new Module("Prędkość", "HUD", "Prędkość poruszania się", () -> c.showSpeed, v -> c.showSpeed = v));
+        m.add(new Module("Wymiar", "HUD", "Aktualny wymiar", () -> c.showDimension, v -> c.showDimension = v));
+        return m;
+    }
+
+    @Override protected void init() {
+        panelW = Math.min(900, width - 28);
+        panelH = Math.min(570, height - 24);
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
+    }
+
+    // Intentionally suppress vanilla's blurred background renderer.
+    @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+
+    @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        // Fully opaque backdrop: no blur, no world/HUD bleed-through.
+        ctx.fill(0, 0, width, height, 0xFF08080B);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 4, ORANGE);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("♨  GAZIKCLIENT"), panelX + 14, panelY + 17, 0xFFFFFFFF);
+
+        int top = panelY + 10, x = panelX + 12;
+        drawTab(ctx, "Moduły", Tab.MODULES, x, top, 88);
+        drawTab(ctx, "Czat", Tab.CHAT, x + 94, top, 70);
+        drawTab(ctx, "Interfejs", Tab.INTERFACE, x + 170, top, 88);
+        drawTab(ctx, "Waypoints", Tab.WAYPOINTS, x + 264, top, 100);
+        drawTab(ctx, "Profile", Tab.PROFILES, x + 370, top, 76);
+        drawTab(ctx, "Konta", Tab.ACCOUNTS, x + 452, top, 70);
+        drawButton(ctx, "Edytuj HUD", panelX + panelW - 142, top, 100, 22, mouseX, mouseY);
+        drawButton(ctx, "×", panelX + panelW - 34, top, 22, 22, mouseX, mouseY);
+
+        ctx.fill(panelX + 1, panelY + 38, panelX + panelW - 1, panelY + 39, 0xFF343438);
+        switch (tab) {
+            case MODULES -> renderModules(ctx, mouseX, mouseY);
+            case WAYPOINTS -> renderWaypoints(ctx, mouseX, mouseY);
+            case PROFILES -> renderProfiles(ctx, mouseX, mouseY);
+            case ACCOUNTS -> renderAccounts(ctx);
+            default -> {
+                ctx.drawTextWithShadow(textRenderer, Text.literal(tab == Tab.CHAT ? "Czat" : "Interfejs"),
+                        panelX + 28, panelY + 70, 0xFFFFFFFF);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("Ta sekcja będzie rozwijana w kolejnych aktualizacjach."),
+                        panelX + 28, panelY + 96, MUTED);
+            }
+        }
+    }
+
+    private void drawTab(DrawContext ctx, String label, Tab target, int x, int y, int w) {
+        boolean active = tab == target;
+        ctx.fill(x, y, x + w, y + 22, active ? 0xFF37373B : 0xFF202024);
+        ctx.fill(x, y, x + w, y + 1, active ? ORANGE : 0xFF4A4A4E);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 7, 0xFFFFFFFF);
+    }
+
+    private void drawButton(DrawContext ctx, String label, int x, int y, int w, int h, int mx, int my) {
+        boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
+        ctx.fill(x, y, x + w, y + h, hover ? 0xFF38383D : 0xFF242428);
+        ctx.fill(x, y, x + w, y + 1, hover ? ORANGE : 0xFF55555A);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
+    }
+
+    private void renderModules(DrawContext ctx, int mx, int my) {
+        int lx = panelX + 12, ly = panelY + 48, lw = Math.min(310, panelW / 2 - 20);
+        int rx = lx + lw + 16, rw = panelX + panelW - rx - 14;
+        ctx.fill(lx, ly - 5, lx + lw, panelY + panelH - 48, 0xFF111114);
+        ctx.fill(rx, panelY + 48, rx + rw, panelY + panelH - 14, 0xFF171719);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("HUD  •  PvP"), lx + 8, ly - 1, MUTED);
+        List<Module> all = modules();
+        int visible = Math.max(4, (panelH - 105) / 34);
+        int start = Math.max(0, Math.min(scroll, Math.max(0, all.size() - visible)));
+        for (int i = start; i < Math.min(all.size(), start + visible); i++) {
+            Module mod = all.get(i);
+            int yy = ly + 18 + (i - start) * 34;
+            boolean hover = mx >= lx && mx <= lx + lw && my >= yy && my <= yy + 29;
+            if (mod.name().equals(selected)) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF29292D);
+            else if (hover) ctx.fill(lx + 2, yy, lx + lw - 2, yy + 29, 0xFF202024);
+            ctx.fill(lx + 7, yy + 5, lx + 34, yy + 25, mod.group().equals("PvP") ? 0xFF3B2028 : 0xFF1D3442);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(mod.group().equals("PvP") ? "⚔" : "▤"), lx + 20, yy + 11, 0xFFFFFFFF);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(mod.name()), lx + 43, yy + 10, 0xFFF0F0F0);
+            boolean on = mod.get().get();
+            ctx.fill(lx + lw - 35, yy + 8, lx + lw - 9, yy + 22, on ? 0xFF238C5A : 0xFF57313A);
+            ctx.fill(lx + lw - (on ? 18 : 31), yy + 10, lx + lw - (on ? 11 : 24), yy + 20, 0xFFFFFFFF);
+        }
+        drawButton(ctx, "▲", lx + lw - 28, panelY + panelH - 48, 26, 22, mx, my);
+        drawButton(ctx, "▼", lx + lw - 28, panelY + panelH - 24, 26, 22, mx, my);
+
+        Module current = all.stream().filter(v -> v.name().equals(selected)).findFirst().orElse(all.get(0));
+        ctx.fill(rx, panelY + 48, rx + 4, panelY + 88, ORANGE);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(current.name()), rx + 18, panelY + 59, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(current.description()), rx + 18, panelY + 75, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia modułu"), rx + 18, panelY + 112, 0xFFFFA24D);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Stan: " + (current.get().get() ? "Włączony" : "Wyłączony")), rx + 18, panelY + 139, 0xFFE6E6E6);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Kliknij moduł po lewej lub przełącznik poniżej."), rx + 18, panelY + 160, MUTED);
+        drawButton(ctx, current.get().get() ? "WŁĄCZONY  ✓" : "WYŁĄCZONY",
+                rx + rw - 150, panelY + 52, 136, 28, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 190, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Aktywne moduły: " + all.stream().filter(v -> v.get().get()).count() + " / " + all.size()),
+                rx + 18, panelY + panelH - 36, 0xFFB7B7BF);
+    }
+
+    private void renderWaypoints(DrawContext ctx, int mx, int my) {
+        int x = panelX + 28, y = panelY + 66;
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Zapisane punkty: " + ClientConfig.get().waypoints.size()), x, y, 0xFFFFA24D);
+        drawButton(ctx, "+ Zapisz moją pozycję", x, y + 28, 180, 26, mx, my);
+        drawButton(ctx, "Usuń ostatni punkt", x + 190, y + 28, 160, 26, mx, my);
+        int yy = y + 68;
+        for (var wp : ClientConfig.get().waypoints) {
+            ctx.drawTextWithShadow(textRenderer, Text.literal(wp.name + "  " + wp.x + " " + wp.y + " " + wp.z), x, yy, 0xFFE6E6E6);
+            yy += 18;
+            if (yy > panelY + panelH - 20) break;
+        }
+    }
+
+    private void renderProfiles(DrawContext ctx, int mx, int my) {
+        int x = panelX + 28, y = panelY + 68;
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Profile ustawień GazikClient"), x, y, 0xFFFFA24D);
+        drawButton(ctx, "Zapisz profil", x, y + 28, 140, 28, mx, my);
+        drawButton(ctx, "Wczytaj ostatni", x + 150, y + 28, 150, 28, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Profile zapisują ustawienia HUD i modułów lokalnie."), x, y + 72, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Do przełączania instalacji Minecraft użyj profili w launcherze."), x, y + 92, MUTED);
+    }
+
+    private void renderAccounts(DrawContext ctx) {
+        int x = panelX + 28, y = panelY + 70;
+        String name = MinecraftClient.getInstance().getSession().getUsername();
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Zalogowany gracz: " + name), x, y, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Zmiana konta Microsoft wymaga ponownego uwierzytelnienia w launcherze."),
+                x, y + 30, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Zamknij Minecraft, wybierz konto w launcherze i uruchom grę ponownie."),
+                x, y + 50, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Nie zapisujemy haseł ani tokenów Microsoft w plikach moda."),
+                x, y + 76, 0xFFFFA24D);
+    }
+
+    private void saveSettingsProfile() {
+        try {
+            java.nio.file.Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("gazikclient/profiles");
+            java.nio.file.Files.createDirectories(dir);
+            java.nio.file.Path file = dir.resolve("default.json");
+            java.nio.file.Files.writeString(file, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(ClientConfig.get()));
+        } catch (Exception e) {
+            System.err.println("[GazikClient] Nie udało się zapisać profilu: " + e.getMessage());
+        }
+    }
+
+    private void loadSettingsProfile() {
+        try {
+            java.nio.file.Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("gazikclient/profiles/default.json");
+            if (java.nio.file.Files.exists(file)) {
+                ClientConfig loaded = new com.google.gson.Gson().fromJson(java.nio.file.Files.readString(file), ClientConfig.class);
+                if (loaded != null) {
+                    java.nio.file.Path config = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("gazikclient.json");
+                    java.nio.file.Files.writeString(config, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(loaded));
+                    ClientConfig.load();
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("[GazikClient] Nie udało się wczytać profilu: " + e.getMessage());
+        }
+    }
+
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (button != 0) return super.mouseClicked(mx, my, button);
+        int top = panelY + 10, x = panelX + 12;
+        if (hit(mx,my,x,top,88,22)) { tab=Tab.MODULES; return true; }
+        if (hit(mx,my,x+94,top,70,22)) { tab=Tab.CHAT; return true; }
+        if (hit(mx,my,x+170,top,88,22)) { tab=Tab.INTERFACE; return true; }
+        if (hit(mx,my,x+264,top,100,22)) { tab=Tab.WAYPOINTS; return true; }
+        if (hit(mx,my,x+370,top,76,22)) { tab=Tab.PROFILES; return true; }
+        if (hit(mx,my,x+452,top,70,22)) { tab=Tab.ACCOUNTS; return true; }
+        if (hit(mx,my,panelX+panelW-142,top,100,22)) {
+            MinecraftClient.getInstance().setScreen(new GazikHudLayoutScreen()); return true;
+        }
+        if (hit(mx,my,panelX+panelW-34,top,22,22)) { close(); return true; }
+
+        if (tab == Tab.MODULES) {
+            int lx=panelX+12, ly=panelY+48, lw=Math.min(310,panelW/2-20);
+            List<Module> all=modules();
+            int visible=Math.max(4,(panelH-105)/34);
+            int start=Math.max(0,Math.min(scroll,Math.max(0,all.size()-visible)));
+            for(int i=start;i<Math.min(all.size(),start+visible);i++) {
+                int yy=ly+18+(i-start)*34;
+                if(hit(mx,my,lx,yy,lw,29)) {
+                    Module m=all.get(i);
+                    selected=m.name();
+                    m.set().accept(!m.get().get());
+                    ClientConfig.save();
+                    return true;
+                }
+            }
+            if(hit(mx,my,lx+lw-28,panelY+panelH-48,26,22)) { scroll=Math.max(0,scroll-1); return true; }
+            if(hit(mx,my,lx+lw-28,panelY+panelH-24,26,22)) { scroll=Math.min(all.size(),scroll+1); return true; }
+            int rx=lx+lw+16, rw=panelX+panelW-rx-14;
+            if(hit(mx,my,rx+rw-150,panelY+52,136,28)) {
+                Module m=all.stream().filter(v->v.name().equals(selected)).findFirst().orElse(all.get(0));
+                m.set().accept(!m.get().get()); ClientConfig.save(); return true;
+            }
+        } else if (tab == Tab.WAYPOINTS) {
+            int x0=panelX+28, y0=panelY+94;
+            if(hit(mx,my,x0,y0,180,26)) {
+                MinecraftClient c=MinecraftClient.getInstance();
+                if(c.player!=null&&c.world!=null) {
+                    var p=c.player.getBlockPos();
+                    String dim=c.world.getRegistryKey().getValue().toString();
+                    ClientConfig.get().waypoints.add(new ClientConfig.Waypoint("Punkt "+(ClientConfig.get().waypoints.size()+1),dim,p.getX(),p.getY(),p.getZ()));
+                    ClientConfig.save();
+                }
+                return true;
+            }
+            if(hit(mx,my,x0+190,y0,160,26)) {
+                var list=ClientConfig.get().waypoints;
+                if(!list.isEmpty()) list.remove(list.size()-1);
+                ClientConfig.save(); return true;
+            }
+        } else if (tab == Tab.PROFILES) {
+            int x0=panelX+28, y0=panelY+96;
+            if(hit(mx,my,x0,y0,140,28)) { saveSettingsProfile(); return true; }
+            if(hit(mx,my,x0+150,y0,150,28)) { loadSettingsProfile(); return true; }
+        }
+        return super.mouseClicked(mx,my,button);
+    }
+
+    private static boolean hit(double mx,double my,int x,int y,int w,int h) {
+        return mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
+    }
+
+    @Override public boolean shouldPause() { return false; }
+}
