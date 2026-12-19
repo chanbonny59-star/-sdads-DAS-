@@ -29,12 +29,12 @@ public class GazikClientDashboardScreen extends Screen {
     }
 
     @Override public void render(DrawContext c,int mx,int my,float delta) {
-        c.fill(0,0,width,height,0xFF21151F);
-        c.fill(x-20,y-24,x+w+20,y+300,0xFF352432);
+        // No full-screen fill: let the Minecraft world remain visible behind the menu.
+        c.fill(x-20,y-24,x+w+20,y+300,0xC8352432);
         c.fill(x-20,y-24,x+w+20,y-20,0xFFFFB7D5);
         if(page==Page.HOME) {
             c.drawCenteredTextWithShadow(textRenderer,Text.literal("♨  SAKURA CLIENT"),width/2-5,y+24,0xFFFFC5DE);
-            c.drawCenteredTextWithShadow(textRenderer,Text.literal("GAZIKCLIENT"),width/2,y+65,0xFFFF7418);
+            c.drawCenteredTextWithShadow(textRenderer,Text.literal("GAZIKCLIENT"),width/2,y+65,0xFFFFB7D5);
             c.drawCenteredTextWithShadow(textRenderer,Text.literal("Twój klient. Twoje ustawienia."),width/2,y+88,0xFFFFEAF2);
             button(c,"⚙  KONFIGURACJA",x+40,y+120,w-80,38,mx,my,true);
             int bw=(w-100)/3;
