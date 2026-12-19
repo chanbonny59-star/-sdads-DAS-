@@ -58,18 +58,22 @@ public class GazikHudLayoutScreen extends Screen {
         ClientConfig.save();
     }
 
+    @Override public void renderBackground(DrawContext ctx,int mouseX,int mouseY,float delta) { }
+
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         // Keep the Minecraft world visible behind the HUD layout editor.
         ctx.fill(0,0,width,3,0xFFFFB7D5);
         ctx.drawTextWithShadow(textRenderer, Text.literal("SAKURA HUD — przeciągnij elementy myszką"), 12, 16, 0xFFFFF5FA);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Widoczne są tylko włączone moduły. Zmiany zapisują się automatycznie."), 12, 32, 0xFFE0B9CD);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Przeciągnij element. Pozycja X/Y jest widoczna przy każdym HUD."), 12, 32, 0xFFFFDCEC);
+        if(dragging!=null)ctx.drawTextWithShadow(textRenderer,Text.literal("PRZESUWASZ: "+dragging.name+"  X: "+dragging.getX.getAsInt()+"  Y: "+dragging.getY.getAsInt()),12,48,0xFFFFB7D5);
         for (Item item: items) {
             if (!item.enabled.getAsBoolean()) continue;
             int x=item.getX.getAsInt(), y=item.getY.getAsInt();
-            int color = dragging==item ? 0xD89C5578 : 0xC8493344;
+            boolean hover=mouseX>=x-3&&mouseX<=x+item.w+3&&mouseY>=y-3&&mouseY<=y+item.h+3;
+            int color=dragging==item?0xF0D64A91:(hover?0xE0A64E80:0xD02C1B30);
             ctx.fill(x-2,y-2,x+item.w+2,y+item.h+2,color);
             ctx.fill(x-2,y-2,x+item.w+2,y-1,0xFFFFB7D5);
-            ctx.drawTextWithShadow(textRenderer, Text.literal(item.name+"  ⠿"), x+4,y+4,0xFFFFFFFF);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(item.name+"  ⠿  ("+x+", "+y+")"), x+4,y+4,0xFFFFFFFF);
         }
         super.render(ctx,mouseX,mouseY,delta);
     }

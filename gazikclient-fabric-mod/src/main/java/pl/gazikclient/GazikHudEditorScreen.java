@@ -12,7 +12,7 @@ import net.minecraft.text.Text;
  * this avoids the default grey Minecraft buttons and vanilla background blur.
  */
 public class GazikHudEditorScreen extends Screen {
-    private enum Tab { MODULES, CHAT, INTERFACE, WAYPOINTS, PROFILES, ACCOUNTS }
+    private enum Tab { MODULES, CHAT, INTERFACE, WAYPOINTS, PROFILES, ACCOUNTS, FRIENDS }
     private Tab tab = Tab.MODULES;
     private String selected = "FPS";
     private int scroll = 0;
@@ -26,7 +26,7 @@ public class GazikHudEditorScreen extends Screen {
                           java.util.function.Supplier<Boolean> get,
                           java.util.function.Consumer<Boolean> set) {}
 
-    public GazikHudEditorScreen() { super(Text.literal("GazikClient")); }
+    public GazikHudEditorScreen() { super(Text.literal("SakuraClient")); }
 
     private List<Module> modules() {
         ClientConfig c = ClientConfig.get();
@@ -69,7 +69,7 @@ public class GazikHudEditorScreen extends Screen {
         // Transparent screen backdrop: keep the live Minecraft world visible; no vanilla blur.
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 4, ORANGE);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("✿  GAZIKCLIENT"), panelX + 14, panelY + 17, 0xFFFFF5FA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("✿  SAKURACLIENT"), panelX + 14, panelY + 17, 0xFFFFF5FA);
 
         int top = panelY + 10, x = panelX + 12;
         drawTab(ctx, "Moduły", Tab.MODULES, x, top, 88);
@@ -78,6 +78,7 @@ public class GazikHudEditorScreen extends Screen {
         drawTab(ctx, "Waypoints", Tab.WAYPOINTS, x + 264, top, 100);
         drawTab(ctx, "Profile", Tab.PROFILES, x + 370, top, 76);
         drawTab(ctx, "Konta", Tab.ACCOUNTS, x + 452, top, 70);
+        drawTab(ctx, "Znajomi", Tab.FRIENDS, x + 528, top, 78);
         drawButton(ctx, "Edytuj HUD", panelX + panelW - 142, top, 100, 22, mouseX, mouseY);
         drawButton(ctx, "×", panelX + panelW - 34, top, 22, 22, mouseX, mouseY);
 
@@ -87,6 +88,7 @@ public class GazikHudEditorScreen extends Screen {
             case WAYPOINTS -> renderWaypoints(ctx, mouseX, mouseY);
             case PROFILES -> renderProfiles(ctx, mouseX, mouseY);
             case ACCOUNTS -> renderAccounts(ctx);
+            case FRIENDS -> renderFriends(ctx, mouseX, mouseY);
             default -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal(tab == Tab.CHAT ? "Czat" : "Interfejs"),
                         panelX + 28, panelY + 70, 0xFFFFF5FA);
@@ -147,6 +149,15 @@ public class GazikHudEditorScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 190, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Aktywne moduły: " + all.stream().filter(v -> v.get().get()).count() + " / " + all.size()),
                 rx + 18, panelY + panelH - 36, 0xFFE7C8D8);
+    }
+
+    private void renderFriends(DrawContext ctx,int mx,int my) {
+        int x=panelX+28,y=panelY+68;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("ZNAJOMI — lista lokalna"),x,y,0xFFFFB7D5);
+        drawButton(ctx,"+ DODAJ ZNAJOMEGO",x,y+24,190,28,mx,my);
+        int yy=y+64;
+        for(String friend:ClientConfig.get().friends) { ctx.fill(x,yy,x+360,yy+25,0xC83B2938); ctx.drawTextWithShadow(textRenderer,Text.literal("✿  "+friend),x+9,yy+8,0xFFFFF5FA); yy+=29; }
+        if(ClientConfig.get().friends.isEmpty())ctx.drawTextWithShadow(textRenderer,Text.literal("Lista jest pusta — dodaj nick gracza."),x,y+68,MUTED);
     }
 
     private void renderWaypoints(DrawContext ctx, int mx, int my) {
@@ -219,6 +230,7 @@ public class GazikHudEditorScreen extends Screen {
         if (hit(mx,my,x+264,top,100,22)) { tab=Tab.WAYPOINTS; return true; }
         if (hit(mx,my,x+370,top,76,22)) { tab=Tab.PROFILES; return true; }
         if (hit(mx,my,x+452,top,70,22)) { tab=Tab.ACCOUNTS; return true; }
+        if (hit(mx,my,x+528,top,78,22)) { tab=Tab.FRIENDS; return true; }
         if (hit(mx,my,panelX+panelW-142,top,100,22)) {
             MinecraftClient.getInstance().setScreen(new GazikHudLayoutScreen()); return true;
         }
@@ -268,6 +280,7 @@ public class GazikHudEditorScreen extends Screen {
             if(hit(mx,my,x0,y0,140,28)) { saveSettingsProfile(); return true; }
             if(hit(mx,my,x0+150,y0,150,28)) { loadSettingsProfile(); return true; }
         }
+        if(tab==Tab.FRIENDS && hit(mx,my,panelX+28,panelY+92,190,28)){MinecraftClient.getInstance().setScreen(new GazikFriendsScreen(this));return true;}
         return super.mouseClicked(mx,my,button);
     }
 

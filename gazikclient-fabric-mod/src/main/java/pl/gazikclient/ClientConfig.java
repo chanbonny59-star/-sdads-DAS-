@@ -38,6 +38,9 @@ public final class ClientConfig {
     public boolean showDimension = false;
     public boolean showTntCountdown = false;
     public List<Waypoint> waypoints = new ArrayList<>();
+    public List<String> friends = new ArrayList<>();
+    public boolean chatTimestamps=true, chatCompact=false, chatHideSystem=false, chatBackground=true;
+    public boolean interfaceScoreboard=true, interfaceBossbar=true, interfaceTitles=true, interfaceCleanHud=false;
     public static final class Waypoint {
         public String name;
         public String dimension;

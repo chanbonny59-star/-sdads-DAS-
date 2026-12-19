@@ -226,3 +226,9 @@ input:focus,select:focus{border-color:#f2a9ca!important;box-shadow:0 0 0 2px #f2
 input[type=range]{background:linear-gradient(90deg,#e58ab4 0%,#f6c2d9 55%,rgba(255,255,255,.28) 55%,rgba(255,255,255,.28) 100%)}
 input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb{border-color:#e58ab4}
 @media(max-width:760px){.main{background:transparent}}
+
+/* SakuraClient identity and blossom artwork */
+.logo-image{width:48px;height:48px;object-fit:contain;flex:0 0 48px;filter:drop-shadow(0 5px 12px #e58ab455)}
+.brand b{color:#ffe0ed;letter-spacing:1.8px}
+.world-card:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url('assets/sakura-branches.svg');background-size:cover;background-position:center;opacity:.24;mix-blend-mode:screen;z-index:1}
+.world-card .world-caption,.world-card .world-version,.world-card .play-dock,.world-card .player-name,.world-card .player-skin{z-index:3}
