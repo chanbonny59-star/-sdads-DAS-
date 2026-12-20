@@ -163,7 +163,7 @@ function profileFormMarkup(p=null){
   return `<form class="launch-profile-card" id="launchProfileForm" data-edit-id="${escapeHtml(p?.id||'')}">
     <div class="launch-profile-head"><div class="profile-fire">🌸</div><div><h3>${p?'Edytuj profil':'Nowy profil'}</h3><small>Ustawienia tej instalacji Minecrafta</small></div></div>
     <label>Nazwa profilu<input name="name" maxlength="40" required value="${escapeHtml(value.name)}" placeholder="Np. Survival"></label>
-    <label>Wersja Minecrafta<input name="version" required pattern="\d{1,2}\\.\d{1,2}(\\.\d{1,2})?" value="${escapeHtml(value.version)}" placeholder="1.21.4"></label>
+    <label>Wersja Minecrafta<input name="version" required pattern="[0-9]{1,2}[.][0-9]{1,2}([.][0-9]{1,2})?" value="${escapeHtml(value.version)}" placeholder="1.21.4"></label>
     <label>Pamięć RAM<select name="ram">${[2,3,4,5,6,7,8,10,12,16].map(n=>`<option value="${n}" ${Number(value.ram)===n?'selected':''}>${n} GB</option>`).join('')}</select></label>
     <label>Mod loader<select name="loader">${['fabric','forge','neoforge','vanilla'].map(n=>`<option value="${n}" ${value.loader===n?'selected':''}>${n.toUpperCase()}</option>`).join('')}</select></label>
     <div class="profile-card-actions"><button class="btn primary" type="submit">Zapisz profil</button><button class="btn secondary" type="button" data-profile-cancel>Anuluj</button></div>
@@ -201,7 +201,7 @@ function handleLaunchProfileSubmit(form){
   const loader=String(data.get('loader')||'fabric');
   const error=$('profileFormError');
   if(!name||name.length>40){if(error)error.textContent='Podaj nazwę profilu (1–40 znaków).';return;}
-  if(!/^\d{1,2}\\.\d{1,2}(?:\\.\d{1,2})?$/.test(version)){if(error)error.textContent='Podaj poprawną wersję, np. 1.21.4.';return;}
+  if(!/^[0-9]{1,2}[.][0-9]{1,2}(?:[.][0-9]{1,2})?$/.test(version)){if(error)error.textContent='Podaj poprawną wersję, np. 1.21.4.';return;}
   if(!Number.isFinite(ram)||ram<2||ram>16){if(error)error.textContent='Pamięć RAM musi wynosić od 2 do 16 GB.';return;}
   if(!['fabric','forge','neoforge','vanilla'].includes(loader)){if(error)error.textContent='Wybierz prawidłowy mod loader.';return;}
   const profiles=readLaunchProfiles();
