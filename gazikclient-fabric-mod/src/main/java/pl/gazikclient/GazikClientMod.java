@@ -136,7 +136,14 @@ public class GazikClientMod implements ClientModInitializer {
                     if (wp.dimension != null && !wp.dimension.equals(dimension)) continue;
                     double dx=wp.x-client.player.getX(), dy=wp.y-client.player.getY(), dz=wp.z-client.player.getZ();
                     int distance=(int)Math.sqrt(dx*dx+dy*dy+dz*dz);
-                    panel(context, client, (wp.name.equals(cfg.selectedWaypoint)?"✿ ":"")+wp.name+" ["+wp.x+" "+wp.y+" "+wp.z+"] "+distance+"m", 8, wy);
+                    String direction="";
+                    if(wp.name.equals(cfg.selectedWaypoint)){
+                        double targetYaw=Math.toDegrees(Math.atan2(dz,dx))-90.0;
+                        double relative=Math.toRadians(targetYaw-client.player.getYaw());
+                        int sector=Math.floorMod((int)Math.round(relative/(Math.PI/4)),8);
+                        direction=new String[]{"↑","↗","→","↘","↓","↙","←","↖"}[sector]+" ";
+                    }
+                    panel(context, client, (wp.name.equals(cfg.selectedWaypoint)?"✿ "+direction:"")+wp.name+" ["+wp.x+" "+wp.y+" "+wp.z+"] "+distance+"m", 8, wy);
                     wy += 16;
                 }
             }
