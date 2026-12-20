@@ -1,4 +1,4 @@
-name: Build GazikClient for Windows
+name: Build SakuraClient for Windows
 
 on:
   workflow_dispatch:
@@ -106,6 +106,40 @@ jobs:
       - name: Install launcher dependencies
         run: npm install
 
+      - name: Generate SakuraClient Windows icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force 'build' | Out-Null
+          $bmp = New-Object System.Drawing.Bitmap 256,256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::Transparent)
+          $navy = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,24,35,75))
+          $pink = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,90,170))
+          $pale = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,225,245))
+          for ($i=0; $i -lt 5; $i++) {
+            $a = ($i*72-90)*[Math]::PI/180
+            $x = 128+[Math]::Cos($a)*49-39
+            $y = 128+[Math]::Sin($a)*49-39
+            $g.FillEllipse($navy,[single]($x-5),[single]($y-5),[single]88,[single]88)
+            $g.FillEllipse($pink,[single]$x,[single]$y,[single]78,[single]78)
+            $g.FillEllipse($pale,[single]($x+15),[single]($y+15),[single]48,[single]48)
+          }
+          $g.FillEllipse($pale,[single]107,[single]107,[single]42,[single]42)
+          $font = New-Object System.Drawing.Font('Segoe UI',26,[System.Drawing.FontStyle]::Bold)
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+          $g.DrawString('S',$font,[System.Drawing.Brushes]::White,[single]128,[single]128,$format)
+          $hicon = $bmp.GetHicon()
+          $icon = [System.Drawing.Icon]::FromHandle($hicon)
+          $stream = [System.IO.File]::Create('build/sakuraclient.ico')
+          $icon.Save($stream)
+          $stream.Dispose(); $icon.Dispose(); $font.Dispose(); $g.Dispose(); $bmp.Dispose()
+          if ((Get-Item 'build/sakuraclient.ico').Length -lt 1000) { throw 'Generated icon is invalid.' }
+          Write-Host 'SakuraClient ICO generated.'
       - name: Build Windows launcher and publish tagged releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -137,8 +171,8 @@ jobs:
           $exes = @(Get-ChildItem -Path 'release' -Filter '*.exe' -File)
           if ($exes.Count -lt 1) { throw 'Nie znaleziono EXE w folderze release.' }
           $installer = $exes | Where-Object { $_.Name -notlike '*-uninstaller.exe' } | Select-Object -First 1
-          if (-not $installer) { throw 'Nie znaleziono instalatora GazikClient EXE.' }
-          Copy-Item $installer.FullName 'artifact/GazikClient-Setup.exe' -Force
+          if (-not $installer) { throw 'Nie znaleziono instalatora SakuraClient EXE.' }
+          Copy-Item $installer.FullName 'artifact/SakuraClient-Setup.exe' -Force
 
           $allMods = @(Get-ChildItem -Path 'dist-mod/mods' -Filter '*.jar' -File)
           if ($allMods.Count -lt 7) { throw "Oczekiwano GazikClient, Fabric API i pięciu modów wydajnościowych; znaleziono $($allMods.Count) plików." }
@@ -152,10 +186,10 @@ jobs:
           if (-not (Test-Path 'artifact/mods/GazikClient-Mod.jar')) { throw 'Brak GazikClient-Mod.jar w Artifact.' }
           if (@(Get-ChildItem 'artifact/mods/fabric-api*.jar' -File).Count -lt 1) { throw 'Brak Fabric API w Artifact.' }
 
-      - name: Upload complete GazikClient package
+      - name: Upload complete SakuraClient package
         uses: actions/upload-artifact@v4
         with:
-          name: GazikClient-Windows-${{ github.ref_name }}
+          name: SakuraClient-Windows-${{ github.ref_name }}
           path: artifact/**
           if-no-files-found: error
           retention-days: 14
