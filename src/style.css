@@ -244,3 +244,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .world-glow,.world-sun,.mountains,.forest,.ground{display:none!important}
 .world-caption,.world-version,.player-name,.player-skin,.play-dock{z-index:3}
 .right-panel,.panel,.cos-categories,.cos-shop-main{background:rgba(12,9,13,.88)!important;border-color:#55404d!important}
+
+/* Friend requests and accepted-friend label */
+.friend-pill{display:inline-flex;align-items:center;gap:6px;margin:4px;padding:7px 10px;border:1px solid #70445f;border-radius:20px;background:#281a29;color:#f8e9f1;font-size:11px}
+.friend-pill b{color:#ff9bc7;font-weight:800}
+.friend-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #4a3545;color:#f4dce9;font-size:11px}
+.friend-request span{flex:1}
+.friend-request.pending{color:#c8a9bb}
+.local-friends h4{margin:12px 0 5px;color:#f3a5c8;font-size:10px;letter-spacing:1px;text-transform:uppercase}
