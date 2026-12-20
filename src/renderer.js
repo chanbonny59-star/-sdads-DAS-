@@ -145,62 +145,105 @@ $('cosClearAll').addEventListener('click',()=>{cosEquipped={};localStorage.setIt
 cosRender();
 
 
-// Profile cards: locally saved launch configurations, independent of Minecraft accounts.
+// Profile cards: local configurations. Use an in-app dialog (window.prompt is unreliable in Electron).
 const PROFILE_STORE='gazikclient.launchProfiles.v1';
 function readLaunchProfiles(){
-  try { const a=JSON.parse(localStorage.getItem(PROFILE_STORE)||'[]'); return Array.isArray(a)?a:[]; }
-  catch { return []; }
+  try {
+    const value=JSON.parse(localStorage.getItem(PROFILE_STORE)||'[]');
+    return Array.isArray(value)?value.filter(p=>p&&typeof p==='object'&&p.id&&p.name):[];
+  } catch { return []; }
 }
-function saveLaunchProfiles(a){ localStorage.setItem(PROFILE_STORE,JSON.stringify(a)); }
+function saveLaunchProfiles(items){
+  localStorage.setItem(PROFILE_STORE,JSON.stringify(items));
+}
+function openProfileDialog(existing=null){
+  const current=existing||{name:'Mój profil',version:$('gameVersion')?.value||'1.21.4',ram:Number($('ram')?.value)||4,loader:$('loader')?.value||'fabric'};
+  document.getElementById('profileDialog')?.remove();
+  const overlay=document.createElement('div');
+  overlay.id='profileDialog';
+  overlay.className='profile-dialog-overlay';
+  overlay.innerHTML=`
+    <form class="profile-dialog" id="profileDialogForm" role="dialog" aria-modal="true" aria-labelledby="profileDialogTitle">
+      <div class="eyebrow">USTAWIENIA INSTALACJI</div>
+      <h2 id="profileDialogTitle">${existing?'Edytuj profil':'Nowy profil'}</h2>
+      <label>Nazwa profilu<input name="name" maxlength="32" required value="${escapeHtml(current.name)}" placeholder="np. Survival"></label>
+      <label>Wersja Minecraft<input name="version" required pattern="\\d+\\.\\d+(\\.\\d+)?" value="${escapeHtml(current.version)}" placeholder="1.21.4"></label>
+      <label>Mod loader<select name="loader">
+        <option value="fabric" ${current.loader==='fabric'?'selected':''}>Fabric</option>
+        <option value="forge" ${current.loader==='forge'?'selected':''}>Forge</option>
+        <option value="neoforge" ${current.loader==='neoforge'?'selected':''}>NeoForge</option>
+        <option value="vanilla" ${current.loader==='vanilla'?'selected':''}>Vanilla</option>
+      </select></label>
+      <label>Pamięć RAM <span class="profile-ram-value">${Number(current.ram)||4} GB</span><input name="ram" type="range" min="2" max="16" step="1" value="${Math.max(2,Math.min(16,Number(current.ram)||4))}"></label>
+      <p class="profile-dialog-error" id="profileDialogError" aria-live="polite"></p>
+      <div class="profile-dialog-actions"><button type="button" class="btn secondary" id="profileDialogCancel">Anuluj</button><button type="submit" class="btn primary">${existing?'Zapisz zmiany':'Utwórz profil'}</button></div>
+    </form>`;
+  document.body.appendChild(overlay);
+  const form=overlay.querySelector('form'),ram=form.elements.ram,ramText=overlay.querySelector('.profile-ram-value');
+  ram.addEventListener('input',()=>ramText.textContent=ram.value+' GB');
+  const close=()=>overlay.remove();
+  overlay.querySelector('#profileDialogCancel').addEventListener('click',close);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const data=new FormData(form);
+    const name=String(data.get('name')||'').trim();
+    const version=String(data.get('version')||'').trim();
+    const memory=Number(data.get('ram'));
+    const loader=String(data.get('loader'));
+    if(!name||!/^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$/.test(version)||!Number.isInteger(memory)||memory<2||memory>16){
+      overlay.querySelector('#profileDialogError').textContent='Sprawdź nazwę, wersję Minecraft i RAM (2–16 GB).';return;
+    }
+    const items=readLaunchProfiles();
+    if(existing){
+      const updated={...existing,name,version,ram:memory,loader};
+      saveLaunchProfiles(items.map(p=>p.id===existing.id?updated:p));
+    }else{
+      items.push({id:'profile_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,version,ram:memory,loader,lastPlayed:0});
+      saveLaunchProfiles(items);
+    }
+    close();renderLaunchProfiles();
+  });
+  form.elements.name.focus();
+}
 function renderLaunchProfiles(){
-  const box=$('profileCards'); if(!box)return;
+  const box=$('profileCards');if(!box)return;
   const profiles=readLaunchProfiles();
   const q=($('profileSearch')?.value||'').trim().toLowerCase();
-  const visible=profiles.filter(p=>(p.name+' '+p.version+' '+p.loader).toLowerCase().includes(q));
+  const visible=profiles.filter(p=>(String(p.name)+' '+String(p.version)+' '+String(p.loader)).toLowerCase().includes(q));
   box.innerHTML=visible.length?visible.map(p=>`<article class="launch-profile-card">
-    <div class="launch-profile-head"><div class="profile-fire">♨</div><div><h3>${escapeHtml(p.name)}</h3><small>${escapeHtml(p.version)} · ${escapeHtml(p.loader)}</small></div><span class="profile-state">${p.lastPlayed?'Ostatnio uruchomiono':'Nowy profil'}</span></div>
+    <div class="launch-profile-head"><div class="profile-fire">✿</div><div><h3>${escapeHtml(p.name)}</h3><small>${escapeHtml(p.version)} · ${escapeHtml(p.loader)}</small></div><span class="profile-state">${p.lastPlayed?'Ostatnio uruchomiono':'Nowy profil'}</span></div>
     <div class="profile-stat"><span>RAM</span><b>${Number(p.ram)||4} GB</b></div>
     <div class="profile-stat"><span>Mod loader</span><b>${escapeHtml(p.loader)}</b></div>
-    <div class="profile-card-actions"><button class="btn primary" data-profile-play="${escapeHtml(p.id)}">▶ GRAJ</button><button class="btn secondary" data-profile-edit="${escapeHtml(p.id)}">⚙</button><button class="btn mini danger" data-profile-delete="${escapeHtml(p.id)}">♲</button></div>
+    <div class="profile-card-actions"><button class="btn primary" data-profile-play="${escapeHtml(p.id)}">▶ GRAJ</button><button class="btn secondary" data-profile-edit="${escapeHtml(p.id)}">⚙ EDYTUJ</button><button class="btn mini danger" data-profile-delete="${escapeHtml(p.id)}">Usuń</button></div>
   </article>`).join(''):'<div class="empty profile-empty">Nie ma jeszcze profili. Kliknij „Nowy profil”.</div>';
-  box.querySelectorAll('[data-profile-play]').forEach(b=>b.addEventListener('click',async()=>{
-    const p=readLaunchProfiles().find(x=>x.id===b.dataset.profilePlay); if(!p)return;
-    $('gameVersion').value=p.version; $('loader').value=p.loader; $('ram').value=String(p.ram);
-    $('ramValue').textContent=p.ram+' GB'; $('versionBadge').textContent=p.version;
-    $('loaderBadge').textContent=p.loader.toUpperCase()+' LOADER'; $('homeRam').textContent=p.ram+' GB';
+  box.querySelectorAll('[data-profile-play]').forEach(button=>button.addEventListener('click',async()=>{
+    const p=readLaunchProfiles().find(x=>x.id===button.dataset.profilePlay);if(!p)return;
+    $('gameVersion').value=p.version;$('loader').value=p.loader;$('ram').value=String(p.ram);
+    $('ramValue').textContent=p.ram+' GB';$('versionBadge').textContent=p.version;
+    $('loaderBadge').textContent=p.loader.toUpperCase()+' LOADER';if($('homeRam'))$('homeRam').textContent=p.ram+' GB';
     showPage('play');
     if(!profile){alert('Najpierw zaloguj się na konto Microsoft lub ustaw nick offline.');return;}
-    try { await window.gazik.launchGame({ram:Number(p.ram),version:p.version,loader:p.loader}); p.lastPlayed=Date.now(); saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?p:x)); }
-    catch(e){alert('Nie udało się uruchomić profilu: '+e.message);}
+    button.disabled=true;
+    try{
+      await window.gazik.launchGame({ram:Number(p.ram),version:p.version,loader:p.loader});
+      saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?{...x,lastPlayed:Date.now()}:x));
+    }catch(error){alert('Nie udało się uruchomić profilu: '+error.message);}
+    finally{button.disabled=false;}
   }));
-  box.querySelectorAll('[data-profile-edit]').forEach(b=>b.addEventListener('click',()=>{
-    const p=readLaunchProfiles().find(x=>x.id===b.dataset.profileEdit); if(!p)return;
-    const name=prompt('Nazwa profilu:',p.name); if(name===null)return;
-    const version=prompt('Wersja Minecrafta:',p.version); if(version===null)return;
-    const ram=Number(prompt('Pamięć RAM (2–16 GB):',String(p.ram))); 
-    if(!name.trim()||!/^\\d+\\.\\d+(\\.\\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
-    saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?{...p,name:name.trim(),version,ram}:p)); renderLaunchProfiles();
+  box.querySelectorAll('[data-profile-edit]').forEach(button=>button.addEventListener('click',()=>{
+    const p=readLaunchProfiles().find(x=>x.id===button.dataset.profileEdit);if(p)openProfileDialog(p);
   }));
-  box.querySelectorAll('[data-profile-delete]').forEach(b=>b.addEventListener('click',()=>{
-    const p=readLaunchProfiles().find(x=>x.id===b.dataset.profileDelete); if(!p)return;
+  box.querySelectorAll('[data-profile-delete]').forEach(button=>button.addEventListener('click',()=>{
+    const p=readLaunchProfiles().find(x=>x.id===button.dataset.profileDelete);if(!p)return;
     if(confirm('Usunąć profil „'+p.name+'”?')){saveLaunchProfiles(readLaunchProfiles().filter(x=>x.id!==p.id));renderLaunchProfiles();}
   }));
 }
-function createLaunchProfile(){
-  const name=prompt('Nazwa nowego profilu:','Mój profil'); if(name===null)return;
-  const version=prompt('Wersja Minecrafta:',$('gameVersion').value||'1.21.4'); if(version===null)return;
-  const ram=Number(prompt('Pamięć RAM (2–16 GB):',$('ram').value||'4'));
-  const loader=$('loader').value;
-  if(!name.trim()||!/^\\d+\\.\\d+(\\.\\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
-  const a=readLaunchProfiles(); a.push({id:'p_'+Date.now().toString(36),name:name.trim(),version,ram,loader,lastPlayed:0});saveLaunchProfiles(a);renderLaunchProfiles();
-}
+function createLaunchProfile(){openProfileDialog();}
 if($('newProfile'))$('newProfile').addEventListener('click',createLaunchProfile);
 if($('refreshProfileCards'))$('refreshProfileCards').addEventListener('click',renderLaunchProfiles);
 if($('profileSearch'))$('profileSearch').addEventListener('input',renderLaunchProfiles);
-if($('page-profiles')){
-  if(!readLaunchProfiles().length){saveLaunchProfiles([{id:'default',name:'GazikClient',version:'1.21.4',ram:4,loader:'fabric',lastPlayed:0}]);}
-  renderLaunchProfiles();
-}
+if($('page-profiles'))renderLaunchProfiles();
 function renderLocalFriends(){
   const box=$('localFriends');if(!box)return;
   let friends=[];try{friends=JSON.parse(localStorage.getItem('gazikclient.localFriends')||'[]')}catch{}
