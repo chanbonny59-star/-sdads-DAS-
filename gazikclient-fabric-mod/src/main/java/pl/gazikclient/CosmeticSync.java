@@ -20,7 +20,7 @@ public final class CosmeticSync {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
     private static final Map<String, JsonObject> CACHE = new ConcurrentHashMap<>();
     private static final Map<String, Long> LAST_REQUEST = new ConcurrentHashMap<>();
-    private static String apiBase = "http://127.0.0.1:18787";
+    private static String apiBase = "http://127.0.0.1:8787";
     private static long lastConfigRead = 0L;
 
     private static void refreshApiBase() {
