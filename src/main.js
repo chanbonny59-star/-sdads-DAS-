@@ -189,6 +189,11 @@ function saveGazikSession() {
   fs.mkdirSync(app.getPath('userData'), { recursive: true });
   fs.writeFileSync(gazikSessionFile(), JSON.stringify({apiBase:gazikApiBase,token:gazikApiToken}, null, 2), 'utf8');
 }
+function writeModApiConfig() {
+  const configDir = path.join(gameDir(), 'config');
+  fs.mkdirSync(configDir, { recursive: true });
+  fs.writeFileSync(path.join(configDir, 'gazikclient-api.txt'), gazikApiBase.replace(/\/+$/, ''), 'utf8');
+}
 async function gazikApi(route, options={}) {
   const headers={'content-type':'application/json',...(options.headers||{})};
   if(gazikApiToken)headers.authorization=`Bearer ${gazikApiToken}`;
@@ -500,6 +505,7 @@ ipcMain.handle('launch-game', async (_, settings) => {
   if (!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(version)) throw new Error('Wpisz poprawną wersję, np. 1.21.4.');
   const loaderName = ['vanilla', 'fabric', 'forge', 'neoforge'].includes(settings?.loader) ? settings.loader : 'fabric';
   ensureGameFolders();
+  writeModApiConfig();
   launching = true;
   send('launch-state', { busy: true, text: 'SPRAWDZANIE JAVY...' });
   log(`Przygotowuję Minecraft ${version} / ${loaderName}, RAM: ${ram} GB.`);
