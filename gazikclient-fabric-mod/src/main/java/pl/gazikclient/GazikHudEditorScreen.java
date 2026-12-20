@@ -89,12 +89,8 @@ public class GazikHudEditorScreen extends Screen {
             case PROFILES -> renderProfiles(ctx, mouseX, mouseY);
             case ACCOUNTS -> renderAccounts(ctx);
             case FRIENDS -> renderFriends(ctx, mouseX, mouseY);
-            default -> {
-                ctx.drawTextWithShadow(textRenderer, Text.literal(tab == Tab.CHAT ? "Czat" : "Interfejs"),
-                        panelX + 28, panelY + 70, 0xFFFFF5FA);
-                ctx.drawTextWithShadow(textRenderer, Text.literal("Ta sekcja będzie rozwijana w kolejnych aktualizacjach."),
-                        panelX + 28, panelY + 96, MUTED);
-            }
+            case CHAT -> renderChatOptions(ctx, mouseX, mouseY);
+            case INTERFACE -> renderInterfaceOptions(ctx, mouseX, mouseY);
         }
     }
 
@@ -149,6 +145,34 @@ public class GazikHudEditorScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 190, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Aktywne moduły: " + all.stream().filter(v -> v.get().get()).count() + " / " + all.size()),
                 rx + 18, panelY + panelH - 36, 0xFFE7C8D8);
+    }
+
+    
+    private void optionRow(DrawContext ctx,int mx,int my,String label,boolean enabled,int x,int y,int w,int index) {
+        int rowY=y+index*38;
+        boolean hover=mx>=x&&mx<=x+w&&my>=rowY&&my<=rowY+30;
+        ctx.fill(x,rowY,x+w,rowY+30,hover?0xD85A3D55:0xB82B202D);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(label),x+12,rowY+11,0xFFFFF5FA);
+        ctx.fill(x+w-58,rowY+7,x+w-12,rowY+23,enabled?0xFFE58AB4:0xFF554653);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(enabled?"ON":"OFF"),x+w-35,rowY+11,0xFFFFFFFF);
+    }
+    private void renderChatOptions(DrawContext ctx,int mx,int my) {
+        ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA CZATU"),x,y,0xFFFFB7D5);
+        optionRow(ctx,mx,my,"Znaczniki czasu",c.chatTimestamps,x,y+22,w,0);
+        optionRow(ctx,mx,my,"Kompaktowe odstępy wiadomości",c.chatCompact,x,y+22,w,1);
+        optionRow(ctx,mx,my,"Ukrywaj wiadomości systemowe",c.chatHideSystem,x,y+22,w,2);
+        optionRow(ctx,mx,my,"Tło pod wiadomościami",c.chatBackground,x,y+22,w,3);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Zmiany są zapisywane lokalnie."),x,y+190,MUTED);
+    }
+    private void renderInterfaceOptions(DrawContext ctx,int mx,int my) {
+        ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA INTERFEJSU"),x,y,0xFFFFB7D5);
+        optionRow(ctx,mx,my,"Pokaż tablicę wyników",c.interfaceScoreboard,x,y+22,w,0);
+        optionRow(ctx,mx,my,"Pokaż pasek bossów",c.interfaceBossbar,x,y+22,w,1);
+        optionRow(ctx,mx,my,"Pokaż tytuły i napisy",c.interfaceTitles,x,y+22,w,2);
+        optionRow(ctx,mx,my,"Tryb czystego HUD",c.interfaceCleanHud,x,y+22,w,3);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia interfejsu są zapisywane w konfiguracji klienta."),x,y+190,MUTED);
     }
 
     private void renderFriends(DrawContext ctx,int mx,int my) {
@@ -236,6 +260,25 @@ public class GazikHudEditorScreen extends Screen {
         }
         if (hit(mx,my,panelX+panelW-34,top,22,22)) { close(); return true; }
 
+        if (tab == Tab.CHAT || tab == Tab.INTERFACE) {
+            int ox=panelX+28, oy=panelY+90, ow=Math.min(520,panelW-56);
+            int row=(int)((my-oy)/38);
+            if(mx>=ox&&mx<=ox+ow&&row>=0&&row<4&&my>=oy&&my<=oy+4*38){
+                ClientConfig c=ClientConfig.get();
+                if(tab==Tab.CHAT){
+                    if(row==0)c.chatTimestamps=!c.chatTimestamps;
+                    if(row==1)c.chatCompact=!c.chatCompact;
+                    if(row==2)c.chatHideSystem=!c.chatHideSystem;
+                    if(row==3)c.chatBackground=!c.chatBackground;
+                }else{
+                    if(row==0)c.interfaceScoreboard=!c.interfaceScoreboard;
+                    if(row==1)c.interfaceBossbar=!c.interfaceBossbar;
+                    if(row==2)c.interfaceTitles=!c.interfaceTitles;
+                    if(row==3)c.interfaceCleanHud=!c.interfaceCleanHud;
+                }
+                ClientConfig.save();return true;
+            }
+        }
         if (tab == Tab.MODULES) {
             int lx=panelX+12, ly=panelY+48, lw=Math.min(310,panelW/2-20);
             List<Module> all=modules();
