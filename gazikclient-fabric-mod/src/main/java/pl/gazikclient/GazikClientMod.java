@@ -110,22 +110,22 @@ public class GazikClientMod implements ClientModInitializer {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options.hudHidden) return;
             ClientConfig cfg = ClientConfig.get();
-            if (cfg.showFps) panel(context, client, "FPS: " + client.getCurrentFps(), cfg.fpsX, cfg.fpsY);
-            if (cfg.showCoords) { var p = client.player.getBlockPos(); panel(context, client, "X " + p.getX() + "   Y " + p.getY() + "   Z " + p.getZ(), cfg.coordsX, cfg.coordsY); }
-            if (cfg.showPing) { String ping="Ping: --"; try { var e=client.getNetworkHandler().getPlayerListEntry(client.player.getUuid()); if(e!=null) ping="Ping: "+e.getLatency()+" ms"; } catch(Exception ignored){} panel(context,client,ping,cfg.pingX,cfg.pingY); }
-            if (cfg.showArmorStatus) { int y=cfg.armorY; for (var item: client.player.getArmorItems()) if(!item.isEmpty()) { panel(context,client,item.getName().getString()+": "+(item.getMaxDamage()-item.getDamage()),cfg.armorX,y); y+=14; } }
+            if (cfg.showFps) panel(context, client, "FPS", "FPS: " + client.getCurrentFps(), cfg.fpsX, cfg.fpsY);
+            if (cfg.showCoords) { var p = client.player.getBlockPos(); panel(context, client, "Współrzędne", "X " + p.getX() + "   Y " + p.getY() + "   Z " + p.getZ(), cfg.coordsX, cfg.coordsY); }
+            if (cfg.showPing) { String ping="Ping: --"; try { var e=client.getNetworkHandler().getPlayerListEntry(client.player.getUuid()); if(e!=null) ping="Ping: "+e.getLatency()+" ms"; } catch(Exception ignored){} panel(context,client,"Ping",ping,cfg.pingX,cfg.pingY); }
+            if (cfg.showArmorStatus) { int y=cfg.armorY; for (var item: client.player.getArmorItems()) if(!item.isEmpty()) { panel(context,client,"Armor Status",item.getName().getString()+": "+(item.getMaxDamage()-item.getDamage()),cfg.armorX,y); y+=14; } }
             if (cfg.showKeystrokes) { int x=cfg.keysX,y=cfg.keysY; drawKey(context,client,"W",client.options.forwardKey,x+22,y); drawKey(context,client,"A",client.options.leftKey,x,y+21); drawKey(context,client,"S",client.options.backKey,x+22,y+21); drawKey(context,client,"D",client.options.rightKey,x+44,y+21); drawKey(context,client,"JUMP",client.options.jumpKey,x+5,y+42); }
-            if (cfg.showCps) panel(context, client, "LMB " + LEFT_CLICKS.size() + "  |  RMB " + RIGHT_CLICKS.size(), cfg.cpsX, cfg.cpsY);
+            if (cfg.showCps) panel(context, client, "CPS", "LMB " + LEFT_CLICKS.size() + "  |  RMB " + RIGHT_CLICKS.size(), cfg.cpsX, cfg.cpsY);
             if (cfg.showItemCooldown) {
                 int cooldown = Math.round(client.player.getAttackCooldownProgress(0.0f) * 100.0f);
-                panel(context, client, "Attack cooldown: " + cooldown + "%", cfg.cooldownX, cfg.cooldownY);
+                panel(context, client, "Item cooldown", "Attack cooldown: " + cooldown + "%", cfg.cooldownX, cfg.cooldownY);
             }
             if (cfg.showEffects) {
                 int ey = cfg.effectsY;
                 for (var effect : client.player.getStatusEffects()) {
                     String name = effect.getEffectType().value().getName().getString();
                     int seconds = Math.max(0, effect.getDuration() / 20);
-                    panel(context, client, name + " " + seconds + "s", cfg.effectsX, ey);
+                    panel(context, client, "Widoczność efektów", name + " " + seconds + "s", cfg.effectsX, ey);
                     ey += 16;
                 }
             }
@@ -143,7 +143,7 @@ public class GazikClientMod implements ClientModInitializer {
                         int sector=Math.floorMod((int)Math.round(relative/(Math.PI/4)),8);
                         direction=new String[]{"↑","↗","→","↘","↓","↙","←","↖"}[sector]+" ";
                     }
-                    panel(context, client, (wp.name.equals(cfg.selectedWaypoint)?"✿ "+direction:"")+wp.name+" ["+wp.x+" "+wp.y+" "+wp.z+"] "+distance+"m", 8, wy);
+                    panel(context, client, "Waypoints", (wp.name.equals(cfg.selectedWaypoint)?"✿ "+direction:"")+wp.name+" ["+wp.x+" "+wp.y+" "+wp.z+"] "+distance+"m", 8, wy);
                     wy += 16;
                 }
             }
@@ -155,44 +155,46 @@ public class GazikClientMod implements ClientModInitializer {
             if (cfg.showBiome && client.world != null) {
                 String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
                     .map(key -> key.getValue().toString()).orElse("unknown");
-                panel(context, client, "Biome: " + biome, 8, 236);
+                panel(context, client, "Biome", "Biome: " + biome, 8, 236);
             }
             if (cfg.showDirection) {
-                panel(context, client, "Kierunek: " + client.player.getHorizontalFacing().asString().toUpperCase(), 8, 252);
+                panel(context, client, "Kierunek", "Kierunek: " + client.player.getHorizontalFacing().asString().toUpperCase(), 8, 252);
             }
             if (cfg.showWorldTime && client.world != null) {
                 long ticks = Math.floorMod(client.world.getTimeOfDay() + 6000L, 24000L);
                 int hour = (int)(ticks / 1000L);
                 int minute = (int)((ticks % 1000L) * 60L / 1000L);
-                panel(context, client, String.format(java.util.Locale.ROOT, "Czas: %02d:%02d", hour, minute), 8, 268);
+                panel(context, client, "Czas świata", String.format(java.util.Locale.ROOT, "Czas: %02d:%02d", hour, minute), 8, 268);
             }
             if (cfg.showHeldDurability) {
                 var stack = client.player.getMainHandStack();
                 if (!stack.isEmpty() && stack.isDamageable()) {
-                    panel(context, client, "Trwałość: " + (stack.getMaxDamage()-stack.getDamage()) + "/" + stack.getMaxDamage(), 8, 284);
+                    panel(context, client, "Trwałość przedmiotu", "Trwałość: " + (stack.getMaxDamage()-stack.getDamage()) + "/" + stack.getMaxDamage(), 8, 284);
                 }
             }
             if (cfg.showSpeed) {
-                panel(context, client, String.format(java.util.Locale.ROOT, "Prędkość: %.2f bl/s", blocksPerSecond), 8, 300);
+                panel(context, client, "Prędkość", String.format(java.util.Locale.ROOT, "Prędkość: %.2f bl/s", blocksPerSecond), 8, 300);
             }
             if (cfg.showDimension && client.world != null) {
-                panel(context, client, "Wymiar: " + client.world.getRegistryKey().getValue().toString(), 8, 316);
+                panel(context, client, "Wymiar", "Wymiar: " + client.world.getRegistryKey().getValue().toString(), 8, 316);
             }
         });
     }
 
-    private static void panel(net.minecraft.client.gui.DrawContext ctx, MinecraftClient client, String value, int x, int y) {
-        ClientConfig c=ClientConfig.get();
-        float scale=Math.max(0.65f,Math.min(1.75f,c.hudScale));
+    private static void panel(net.minecraft.client.gui.DrawContext ctx, MinecraftClient client, String key, String value, int fallbackX, int fallbackY) {
+        ClientConfig.ModuleHudStyle style=ClientConfig.get().styleFor(key);
+        float scale=Math.max(0.5f,Math.min(2.5f,style.scale));
+        int x=style.x<0?fallbackX:style.x;
+        int y=style.y<0?fallbackY:style.y;
         int w=client.textRenderer.getWidth(value)+10;
         ctx.getMatrices().push();
         ctx.getMatrices().translate(x,y,0);
         ctx.getMatrices().scale(scale,scale,1.0f);
-        int alpha=(int)(Math.max(0.1f,Math.min(1.0f,c.hudBackgroundAlpha))*255.0f);
-        int bg=(alpha<<24)|(c.hudPanelColor&0x00FFFFFF);
+        int alpha=(int)(Math.max(0.1f,Math.min(1.0f,style.backgroundAlpha))*255.0f);
+        int bg=(alpha<<24)|(style.panelColor&0x00FFFFFF);
         ctx.fill(0,0,w,15,bg);
-        ctx.drawBorder(0,0,w,15,c.hudBorderColor);
-        ctx.drawTextWithShadow(client.textRenderer,value,5,4,c.hudTextColor);
+        if(style.style!=3)ctx.drawBorder(0,0,w,15,style.borderColor);
+        ctx.drawTextWithShadow(client.textRenderer,value,5,4,style.textColor);
         ctx.getMatrices().pop();
     }
 
