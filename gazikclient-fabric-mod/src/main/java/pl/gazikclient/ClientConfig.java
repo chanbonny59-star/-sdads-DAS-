@@ -41,6 +41,10 @@ public final class ClientConfig {
     public List<String> friends = new ArrayList<>();
     public boolean chatTimestamps=true, chatCompact=false, chatHideSystem=false, chatBackground=true;
     public boolean interfaceScoreboard=true, interfaceBossbar=true, interfaceTitles=true, interfaceCleanHud=false;
+    public float hudScale=1.0f;
+    public int hudTextColor=0xFFFFF5FA, hudPanelColor=0xFF2B1D29, hudBorderColor=0xFFFFB7D5;
+    public float hudBackgroundAlpha=0.80f;
+    public String selectedWaypoint="";
     public static final class Waypoint {
         public String name;
         public String dimension;
