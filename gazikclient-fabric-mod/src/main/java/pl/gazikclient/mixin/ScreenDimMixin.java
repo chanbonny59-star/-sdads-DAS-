@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Screen.class)
 public abstract class ScreenDimMixin {
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "renderBackground", at = @At("TAIL"))
     private void gazikclient$dimGui(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (ClientConfig.get().interfaceDimGui) {
             Screen screen = (Screen)(Object)this;
