@@ -152,18 +152,53 @@ public class GazikHudEditorScreen extends Screen {
         ctx.fill(x+w-58,rowY+7,x+w-12,rowY+23,enabled?0xFFE58AB4:0xFF554653);
         ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(enabled?"ON":"OFF"),x+w-35,rowY+11,0xFFFFFFFF);
     }
-    private void renderChatOptions(DrawContext ctx,int mx,int my) {
-        ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA CZATU"),x,y,0xFFFFB7D5);
-        optionRow(ctx,mx,my,"Znaczniki czasu",c.chatTimestamps,x,y+22,w,0);
-        optionRow(ctx,mx,my,"Kompaktowe odstępy wiadomości",c.chatCompact,x,y+22,w,1);
-        optionRow(ctx,mx,my,"Ukrywaj wiadomości systemowe",c.chatHideSystem,x,y+22,w,2);
-        optionRow(ctx,mx,my,"Tło pod wiadomościami",c.chatBackground,x,y+22,w,3);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Zmiany są zapisywane lokalnie."),x,y+190,MUTED);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Rozmiar HUD: "+String.format(java.util.Locale.ROOT,"%.2f",c.hudScale)+"x"),x,y+220,MUTED);
-        drawButton(ctx,"−",x,y+242,42,24,mx,my); drawButton(ctx,"+",x+50,y+242,42,24,mx,my);
-        drawButton(ctx,"Zmień kolor",x,y+274,130,24,mx,my);
+    private void chatToggle(DrawContext ctx,int x,int y,int w,String label,String hint,boolean value,int mx,int my) {
+        boolean hover=mx>=x&&mx<=x+w&&my>=y&&my<=y+34;
+        ctx.fill(x,y,x+w,y+34,hover?0xD85A3D55:0xB82B202D);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(label),x+10,y+5,0xFFFFF5FA);
+        if(hint!=null&&!hint.isEmpty())ctx.drawTextWithShadow(textRenderer,Text.literal(hint),x+10,y+19,MUTED);
+        int sx=x+w-42;
+        ctx.fill(sx,y+9,sx+32,y+25,value?0xFFE978A9:0xFF554653);
+        ctx.fill(value?sx+18:sx+3,y+11,value?sx+29:sx+14,y+23,0xFFFFF5FA);
     }
+    private void chatSlider(DrawContext ctx,int x,int y,int w,String label,float value,String suffix,int mx,int my) {
+        ctx.drawTextWithShadow(textRenderer,Text.literal(label),x+2,y,0xFFFFF5FA);
+        String val=Math.round(value*100)+" "+suffix;
+        ctx.fill(x+w-70,y-5,x+w,y+17,0xFF17131A);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(val),x+w-35,y+1,0xFFFFF5FA);
+        int sy=y+27;
+        ctx.fill(x,sy,x+w,sy+4,0xFF51424D);
+        int fill=(int)(w*Math.max(0,Math.min(1,value)));
+        ctx.fill(x,sy,x+fill,sy+4,0xFFFF8DBB);
+        ctx.fill(x+fill-5,sy-4,x+fill+5,sy+9,0xFFFFF5FA);
+        ctx.drawBorder(x+fill-5,sy-4,10,13,0xFFFF8DBB);
+    }
+    private void renderChatOptions(DrawContext ctx,int mx,int my) {
+        ClientConfig c=ClientConfig.get();
+        int x=panelX+22, y=panelY+50, gap=14;
+        int colW=(panelW-58)/2, right=x+colW+gap;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("SKRÓTY I WYGLĄD"),x,y,0xFFFFB7D5);
+        chatToggle(ctx,x,y+18,colW,"Wyłączanie czatu","Ukrywa czat na ekranie",c.chatDisabled,mx,my);
+        chatToggle(ctx,x,y+56,colW,"Kolory tekstu","Zachowuje formatowanie wiadomości",c.chatColoredText,mx,my);
+        chatToggle(ctx,x,y+94,colW,"Godzina przy wiadomościach","Dodaje znacznik czasu",c.chatTimestamps,mx,my);
+        chatSlider(ctx,x,y+146,colW,"Skala czatu",c.chatScale,"% ",mx,my);
+        chatSlider(ctx,x,y+194,colW,"Szerokość",c.chatWidth,"% ",mx,my);
+        chatSlider(ctx,x,y+242,colW,"Widoczność tła",c.chatBackgroundOpacity,"% ",mx,my);
+        chatSlider(ctx,x,y+290,colW,"Krycie tekstu",c.chatTextOpacity,"% ",mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("KOPIOWANIE"),x,y+340,0xFFFFB7D5);
+        ctx.fill(x,y+358,x+colW,y+393,0xB82B202D);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Kliknij wiadomość: "+c.chatCopyShortcut),x+10,y+371,0xFFFFF5FA);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Historia i serwery"),right,y,0xFFFFB7D5);
+        chatToggle(ctx,right,y+18,colW,"Płynny czat","Płynne przesuwanie nowych wiadomości",c.chatSmooth,mx,my);
+        chatToggle(ctx,right,y+56,colW,"Trzymaj historię czatu","Zachowuje wiadomości po zmianie serwera",c.chatKeepHistory,mx,my);
+        chatToggle(ctx,right,y+94,colW,"Nieograniczona historia","Limit do 16 384 wiadomości",c.chatUnlimitedHistory,mx,my);
+        chatToggle(ctx,right,y+132,colW,"Zakładki na serwerach","Oddzielne zakładki czatu",c.chatServerTabs,mx,my);
+        chatToggle(ctx,right,y+170,colW,"Ustawienia czatu na serwerach","Osobna konfiguracja dla serwerów",c.chatServerSettings,mx,my);
+        chatSlider(ctx,right,y+224,colW,"Wielkość przycisków",c.chatButtonScale,"% ",mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia zapisują się automatycznie."),right,y+276,MUTED);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Plik: config/gazikclient.json"),right,y+292,MUTED);
+    }
+
     private void renderInterfaceOptions(DrawContext ctx,int mx,int my) {
         ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
         ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA INTERFEJSU"),x,y,0xFFFFB7D5);
