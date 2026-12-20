@@ -232,3 +232,15 @@ input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb{bord
 .brand b{color:#ffe0ed;letter-spacing:1.8px}
 .world-card:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url('assets/sakura-branches.svg');background-size:cover;background-position:center;opacity:.24;mix-blend-mode:screen;z-index:1}
 .world-card .world-caption,.world-card .world-version,.world-card .play-dock,.world-card .player-name,.world-card .player-skin{z-index:3}
+
+/* Sakura night blossom canopy — monochrome reference background */
+body{background:#030304 url("./assets/sakura-night-branches.svg") center top/cover fixed no-repeat!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.68) 58%,rgba(0,0,0,.9))}
+.app,.main{background:transparent!important}
+.sidebar{background:rgba(8,7,9,.88)!important;backdrop-filter:blur(8px)}
+.world-card{background:#070609 url("./assets/sakura-night-branches.svg") center/cover no-repeat!important}
+.world-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.28) 48%,rgba(0,0,0,.88));z-index:1;pointer-events:none}
+.world-card>*{z-index:2}
+.world-glow,.world-sun,.mountains,.forest,.ground{display:none!important}
+.world-caption,.world-version,.player-name,.player-skin,.play-dock{z-index:3}
+.right-panel,.panel,.cos-categories,.cos-shop-main{background:rgba(12,9,13,.88)!important;border-color:#55404d!important}
