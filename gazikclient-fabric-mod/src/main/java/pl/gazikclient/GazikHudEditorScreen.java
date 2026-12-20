@@ -319,11 +319,11 @@ public class GazikHudEditorScreen extends Screen {
             else if(hit(mx,my,right,y0+170,colW,34))c.chatServerSettings=!c.chatServerSettings;
             else if(hit(mx,my,x0,y0+358,colW,35)) {
                 c.chatCopyShortcut=c.chatCopyShortcut.equals("LEFT CTRL + PPM")?"SHIFT + PPM":"LEFT CTRL + PPM";
-            } else if(hit(mx,my,x0,y0+146,colW,35))c.chatScale=sliderValue(mx,x0,colW,0.25f,1.50f);
-            else if(hit(mx,my,x0,y0+194,colW,35))c.chatWidth=sliderValue(mx,x0,colW,0.30f,1.00f);
-            else if(hit(mx,my,x0,y0+242,colW,35))c.chatBackgroundOpacity=sliderValue(mx,x0,colW,0.0f,1.0f);
-            else if(hit(mx,my,x0,y0+290,colW,35))c.chatTextOpacity=sliderValue(mx,x0,colW,0.10f,1.0f);
-            else if(hit(mx,my,right,y0+224,colW,35))c.chatButtonScale=sliderValue(mx,right,colW,0.50f,1.50f);
+            } else if(hit(mx,my,x0,y0+128,colW,35))c.chatScale=sliderValue(mx,x0,colW,0.25f,1.50f);
+            else if(hit(mx,my,x0,y0+176,colW,35))c.chatWidth=sliderValue(mx,x0,colW,0.30f,1.00f);
+            else if(hit(mx,my,x0,y0+224,colW,35))c.chatBackgroundOpacity=sliderValue(mx,x0,colW,0.0f,1.0f);
+            else if(hit(mx,my,x0,y0+272,colW,35))c.chatTextOpacity=sliderValue(mx,x0,colW,0.10f,1.0f);
+            else if(hit(mx,my,right,y0+206,colW,35))c.chatButtonScale=sliderValue(mx,right,colW,0.50f,1.50f);
             else return true;
             ClientConfig.save();return true;
         }
