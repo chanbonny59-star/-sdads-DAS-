@@ -168,7 +168,7 @@ function stopBundledGazikApi() {
 function makeWindow() {
   win = new BrowserWindow({
     width: 1240, height: 850, minWidth: 980, minHeight: 680,
-    backgroundColor: '#00000000', transparent: true, title: 'GazikClient', autoHideMenuBar: true,
+    backgroundColor: '#00000000', transparent: true, title: 'SakuraClient', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
   });
   win.loadFile(path.join(__dirname, 'index.html'));
