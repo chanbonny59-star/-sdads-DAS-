@@ -71,6 +71,40 @@ const server=http.createServer(async(req,res)=>{
     u.equipment=clean;write(db);return send(res,200,{equipment:clean});
    }
    if(req.method==='GET'&&p==='/v1/me/friends')return send(res,200,{friends:(u.friends||[]).map(id=>publicUser(db.users.find(x=>x.id===id))).filter(Boolean)});
+   if(req.method==='GET'&&p==='/v1/me/friend-requests'){
+    const incoming=(u.friendRequestsIn||[]).map(r=>({id:r.id,from:publicUser(db.users.find(x=>x.id===r.fromId)),createdAt:r.createdAt})).filter(r=>r.from);
+    const outgoing=(u.friendRequestsOut||[]).map(r=>({id:r.id,to:publicUser(db.users.find(x=>x.id===r.toId)),createdAt:r.createdAt})).filter(r=>r.to);
+    return send(res,200,{incoming,outgoing});
+   }
+   if(req.method==='POST'&&p==='/v1/me/friend-requests'){
+    const b=await body(req),name=String(b.minecraftName||'').trim();
+    if(!/^[A-Za-z0-9_]{3,16}$/.test(name))return send(res,400,{error:'Nieprawidłowy nick Minecraft.'});
+    const target=db.users.find(x=>x.minecraftName.toLowerCase()===name.toLowerCase());
+    if(!target||target.id===u.id)return send(res,404,{error:'Nie znaleziono takiego konta.'});
+    u.friends=u.friends||[];target.friends=target.friends||[];
+    if(u.friends.includes(target.id))return send(res,409,{error:'Ten gracz jest już znajomym.'});
+    target.friendRequestsIn=target.friendRequestsIn||[];u.friendRequestsOut=u.friendRequestsOut||[];
+    if(target.friendRequestsIn.some(r=>r.fromId===u.id)||u.friendRequestsOut.some(r=>r.toId===target.id))return send(res,409,{error:'Zaproszenie już oczekuje.'});
+    if((u.friendRequestsIn||[]).some(r=>r.fromId===target.id))return send(res,409,{error:'Ten gracz już wysłał Ci zaproszenie — zaakceptuj je.'});
+    const request={id:crypto.randomUUID(),fromId:u.id,toId:target.id,createdAt:new Date().toISOString()};
+    target.friendRequestsIn.push(request);u.friendRequestsOut.push(request);write(db);
+    return send(res,201,{ok:true,requestId:request.id});
+   }
+   const requestMatch=p.match(/^\\/v1\\/me\\/friend-requests\\/([0-9a-f-]+)\\/(accept|decline)$/);
+   if(req.method==='POST'&&requestMatch){
+    const [,requestId,action]=requestMatch,b=await body(req);
+    u.friendRequestsIn=u.friendRequestsIn||[];
+    const request=u.friendRequestsIn.find(r=>r.id===requestId);
+    if(!request)return send(res,404,{error:'Zaproszenie nie istnieje lub zostało już obsłużone.'});
+    const sender=db.users.find(x=>x.id===request.fromId);
+    if(action==='accept'){
+     u.friends=u.friends||[];if(!u.friends.includes(request.fromId))u.friends.push(request.fromId);
+     if(sender){sender.friends=sender.friends||[];if(!sender.friends.includes(u.id))sender.friends.push(u.id);}
+    }
+    u.friendRequestsIn=u.friendRequestsIn.filter(r=>r.id!==requestId);
+    if(sender)sender.friendRequestsOut=(sender.friendRequestsOut||[]).filter(r=>r.id!==requestId);
+    write(db);return send(res,200,{ok:true,status:action==='accept'?'accepted':'declined'});
+   }
    if(req.method==='POST'&&p==='/v1/me/friends'){
     const b=await body(req),target=db.users.find(x=>x.minecraftName.toLowerCase()===String(b.minecraftName||'').toLowerCase());
     if(!target||target.id===u.id)return send(res,404,{error:'Nie znaleziono takiego konta.'});
