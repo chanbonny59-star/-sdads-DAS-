@@ -246,19 +246,23 @@ if($('apiRegister'))$('apiRegister').addEventListener('click',accountRegister);
 if($('apiLogin'))$('apiLogin').addEventListener('click',accountLogin);
 if($('apiLogout'))$('apiLogout').addEventListener('click',async()=>{await window.gazik.apiLogout();cosAccount=null;cosRemoteItems=null;await refreshGazikAccount();});
 async function refreshFriendsRemote(){
- const box=$('localFriends');if(!box)return;
- try{
-  const r=await window.gazik.apiFriends();box.innerHTML=(r.friends||[]).map(f=>`<span class="friend-pill">${escapeHtml(f.minecraftName)}</span>`).join('')||'<small>Brak znajomych na koncie.</small>';
-  $('friendsSyncStatus').textContent='Lista znajomych zsynchronizowana z kontem GazikClient.';
- }catch(e){$('friendsSyncStatus').textContent='Lista lokalna · '+e.message;}
+  const box=$('localFriends');if(!box)return;
+  try{
+   const [f,r]=await Promise.all([window.gazik.apiFriends(),window.gazik.apiFriendRequests()]);
+   const accepted=(f.friends||[]).map(x=>'<span class="friend-pill">'+escapeHtml(x.minecraftName)+' <b>[Friend]</b></span>').join('');
+   const incoming=(r.incoming||[]).map(x=>'<div class="friend-request"><span>'+escapeHtml(x.from.minecraftName)+'</span><button class="btn mini" data-friend-accept="'+escapeHtml(x.id)+'">Przyjmij</button><button class="btn mini danger" data-friend-decline="'+escapeHtml(x.id)+'">Odrzuć</button></div>').join('');
+   const outgoing=(r.outgoing||[]).map(x=>'<div class="friend-request pending">Zaproszenie do '+escapeHtml(x.to.minecraftName)+' · oczekuje</div>').join('');
+   box.innerHTML=(accepted||'<small>Brak zaakceptowanych znajomych.</small>')+(incoming?'<h4>Otrzymane zaproszenia</h4>'+incoming:'')+(outgoing?'<h4>Wysłane zaproszenia</h4>'+outgoing:'');
+   box.querySelectorAll('[data-friend-accept]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await window.gazik.apiFriendResponse(b.dataset.friendAccept,'accept');await refreshFriendsRemote();}catch(e){alert(e.message);b.disabled=false;}}));
+   box.querySelectorAll('[data-friend-decline]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await window.gazik.apiFriendResponse(b.dataset.friendDecline,'decline');await refreshFriendsRemote();}catch(e){alert(e.message);b.disabled=false;}}));
+   $('friendsSyncStatus').textContent='Znajomi zsynchronizowani · tag [Friend] oznacza zaakceptowaną relację.';
+  }catch(e){$('friendsSyncStatus').textContent='Zaloguj się do konta SakuraClient, aby wysyłać i odbierać zaproszenia.';}
 }
 if($('addFriendLocal'))$('addFriendLocal').addEventListener('click',async()=>{
- const name=prompt('Nick Minecraft znajomego:');if(!name)return;
- try{await window.gazik.apiAddFriend(name);await refreshFriendsRemote();alert('Dodano znajomego.');}
- catch(e){
-  if(!cosAccount){let friends=[];try{friends=JSON.parse(localStorage.getItem('gazikclient.localFriends')||'[]')}catch{};if(!friends.includes(name))friends.push(name);localStorage.setItem('gazikclient.localFriends',JSON.stringify(friends));renderLocalFriends();}
-  else alert('Nie udało się dodać znajomego: '+e.message);
- }
+  const name=prompt('Nick Minecraft osoby, do której wysłać zaproszenie:');if(!name)return;
+  if(!cosAccount){alert('Najpierw zaloguj się do konta SakuraClient w zakładce Szafka.');return;}
+  try{await window.gazik.apiAddFriend(name);await refreshFriendsRemote();alert('Wysłano zaproszenie. Druga osoba musi je zaakceptować.');}
+  catch(e){alert('Nie udało się wysłać zaproszenia: '+e.message);}
 });
 async function refreshShop(){
  const box=$('shopCatalog');if(!box)return;

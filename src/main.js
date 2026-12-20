@@ -210,7 +210,12 @@ ipcMain.handle('gazik-api-catalog', async () => gazikApi('/v1/catalog'));
 ipcMain.handle('gazik-api-equipment', async (_, equipment) => gazikApi('/v1/me/equipment',{method:'PUT',body:JSON.stringify({equipment})}));
 ipcMain.handle('gazik-api-local-equipment', async (_, data) => gazikApi('/v1/local/equipment',{method:'POST',body:JSON.stringify(data||{})}));
 ipcMain.handle('gazik-api-friends', async () => gazikApi('/v1/me/friends'));
-ipcMain.handle('gazik-api-add-friend', async (_, minecraftName) => gazikApi('/v1/me/friends',{method:'POST',body:JSON.stringify({minecraftName})}));
+ipcMain.handle('gazik-api-friend-requests', async () => gazikApi('/v1/me/friend-requests'));
+ipcMain.handle('gazik-api-add-friend', async (_, minecraftName) => gazikApi('/v1/me/friend-requests',{method:'POST',body:JSON.stringify({minecraftName})}));
+ipcMain.handle('gazik-api-friend-response', async (_, requestId, action) => {
+  if(!/^[0-9a-f-]{36}$/i.test(String(requestId)) || !['accept','decline'].includes(action)) throw new Error('Nieprawidłowe zaproszenie.');
+  return gazikApi('/v1/me/friend-requests/'+requestId+'/'+action,{method:'POST',body:'{}'});
+});
 ipcMain.handle('gazik-api-shop', async () => gazikApi('/v1/shop/catalog'));
 ipcMain.handle('gazik-api-purchase', async (_, itemId) => gazikApi('/v1/shop/purchase',{method:'POST',body:JSON.stringify({itemId})}));
 

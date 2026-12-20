@@ -28,3 +28,8 @@ To starter do wdrożenia, a nie gotowa usługa publiczna. Przed wystawieniem w i
 dodaj limitowanie prób logowania, weryfikację e-mail, politykę prywatności, backupy,
 administrację/moderację, ochronę anty-CSRF dla panelu web i monitoring. Wymagany HTTPS.
 Kosmetyki są publiczne tylko dla klientów z modem, który odpytuje ten serwer.
+
+- `GET /v1/me/friend-requests` (Bearer token) — lista przychodzących i wysłanych zaproszeń
+- `POST /v1/me/friend-requests` `{minecraftName}` — wyślij zaproszenie
+- `POST /v1/me/friend-requests/:id/accept` — zaakceptuj
+- `POST /v1/me/friend-requests/:id/decline` — odrzuć

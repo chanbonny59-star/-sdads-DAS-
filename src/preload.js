@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('gazik', {
   apiLocalEquipment: data => ipcRenderer.invoke('gazik-api-local-equipment', data),
   apiFriends: () => ipcRenderer.invoke('gazik-api-friends'),
   apiAddFriend: name => ipcRenderer.invoke('gazik-api-add-friend', name),
+  apiFriendRequests: () => ipcRenderer.invoke('gazik-api-friend-requests'),
+  apiFriendResponse: (id, action) => ipcRenderer.invoke('gazik-api-friend-response', id, action),
   apiShop: () => ipcRenderer.invoke('gazik-api-shop'),
   apiPurchase: itemId => ipcRenderer.invoke('gazik-api-purchase', itemId),
   onLog: cb => ipcRenderer.on('launcher-log', (_, v) => cb(v)),
