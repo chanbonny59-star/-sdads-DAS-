@@ -106,6 +106,75 @@ jobs:
       - name: Install launcher dependencies
         run: npm install
 
+      - name: Create Sakura Windows icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force 'build' | Out-Null
+          $bmp = New-Object System.Drawing.Bitmap 256, 256, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::Transparent)
+          $navy = [System.Drawing.Color]::FromArgb(255, 24, 35, 75)
+          $pink = [System.Drawing.Color]::FromArgb(255, 255, 105, 174)
+          $light = [System.Drawing.Color]::FromArgb(255, 255, 220, 240)
+          $outline = New-Object System.Drawing.Pen($navy, 13)
+          $petalBrush = New-Object System.Drawing.SolidBrush($pink)
+          $lightBrush = New-Object System.Drawing.SolidBrush($light)
+          $center = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 255, 245, 250))
+          for ($i=0; $i -lt 5; $i++) {
+            $angle = $i * 72 * [Math]::PI / 180 - [Math]::PI / 2
+            $cx = 128 + [Math]::Cos($angle) * 55
+            $cy = 128 + [Math]::Sin($angle) * 55
+            $rect = New-Object System.Drawing.RectangleF([single]($cx-48),[single]($cy-48),96,96)
+            $g.FillEllipse($petalBrush,$rect)
+            $g.DrawEllipse($outline,$rect)
+            $inner = New-Object System.Drawing.RectangleF([single]($cx-29),[single]($cy-29),58,58)
+            $g.FillEllipse($lightBrush,$inner)
+          }
+          $g.FillEllipse($center, [single]103, [single]103, [single]50, [single]50)
+          $g.Dispose()
+          $png = 'build/icon.png'
+          $bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)
+          $bmp.Dispose()
+          $sizes = @(16, 24, 32, 48, 64, 128, 256)
+          $stream = [System.IO.File]::Open('build/icon.ico',[System.IO.FileMode]::Create)
+          $writer = New-Object System.IO.BinaryWriter($stream)
+          $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]$sizes.Count)
+          foreach ($size in $sizes) {
+            $small = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            $gg = [System.Drawing.Graphics]::FromImage($small)
+            $gg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $gg.DrawImage($bmp,0,0,$size,$size)
+            $mem = New-Object System.IO.MemoryStream
+            $small.Save($mem,[System.Drawing.Imaging.ImageFormat]::Png)
+            $bytes = $mem.ToArray()
+            $writer.Write([Byte]$(if($size -eq 256){0}else{$size}))
+            $writer.Write([Byte]$(if($size -eq 256){0}else{$size}))
+            $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([UInt16]1); $writer.Write([UInt16]32)
+            $writer.Write([UInt32]$bytes.Length)
+            $small.Dispose(); $gg.Dispose(); $mem.Dispose()
+          }
+          $offset = 6 + 16 * $sizes.Count
+          foreach ($size in $sizes) {
+            $small = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            $gg = [System.Drawing.Graphics]::FromImage($small)
+            $gg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $gg.DrawImage([System.Drawing.Image]::FromFile($png),0,0,$size,$size)
+            $mem = New-Object System.IO.MemoryStream
+            $small.Save($mem,[System.Drawing.Imaging.ImageFormat]::Png)
+            $bytes = $mem.ToArray()
+            $writer.Write([Byte]$(if($size -eq 256){0}else{$size}))
+            $writer.Write([Byte]$(if($size -eq 256){0}else{$size}))
+            $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([UInt16]1); $writer.Write([UInt16]32)
+            $writer.Write([UInt32]$bytes.Length); $writer.Write([UInt32]$offset)
+            $offset += $bytes.Length
+            $writer.Write($bytes)
+            $small.Dispose(); $gg.Dispose(); $mem.Dispose()
+          }
+          $writer.Flush(); $writer.Dispose(); $stream.Dispose()
+          Write-Host 'Generated multi-size Sakura icon: build/icon.ico'
       - name: Build Windows launcher and publish tagged releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
