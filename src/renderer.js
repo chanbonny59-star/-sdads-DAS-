@@ -99,49 +99,50 @@ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.page==='versions')$('launchText').textContent='PROFILE GRY';}));
 
 
-// Simple local cosmetics wardrobe: no separate account or API setup.
-const COS_ITEMS = [
- {id:'hat_classic',type:'hat',name:'Czapka klasyczna',icon:'🧢',rarity:'COMMON',color:'#b72d3b'},
- {id:'hat_santa',type:'hat',name:'Czapka Mikołaja',icon:'🎅',rarity:'EPIC',color:'#c91f35'},
- {id:'hat_crown',type:'hat',name:'Korona królewska',icon:'👑',rarity:'EPIC',color:'#b98a35'},
- {id:'hat_ninja',type:'hat',name:'Maska ninja',icon:'🥷',rarity:'RARE',color:'#56627e'},
- {id:'cape_red',type:'cape',name:'Peleryna Gazik Red',icon:'🧣',rarity:'RARE',color:'#e52d3e'},
- {id:'cape_shadow',type:'cape',name:'Peleryna Cienia',icon:'🌑',rarity:'EPIC',color:'#66527f'},
- {id:'cape_flame',type:'cape',name:'Peleryna Ognia',icon:'🔥',rarity:'LEGENDARY',color:'#d75b27'},
- {id:'pet_dragon',type:'pet',name:'Mały smok',icon:'🐉',rarity:'LEGENDARY',color:'#548b65'},
- {id:'pet_slime',type:'pet',name:'Slime',icon:'🟢',rarity:'COMMON',color:'#64a86c'},
- {id:'pet_bee',type:'pet',name:'Pszczółka',icon:'🐝',rarity:'RARE',color:'#c6a33d'},
- {id:'boots_neon',type:'boots',name:'Neonowe buty',icon:'👟',rarity:'RARE',color:'#398b9d'},
- {id:'boots_fire',type:'boots',name:'Ogniste buty',icon:'🥾',rarity:'EPIC',color:'#c85a31'},
- {id:'boots_diamond',type:'boots',name:'Diamentowe buty',icon:'💎',rarity:'LEGENDARY',color:'#4ba7ba'}
-];
-const COS_LABELS={all:'Wszystkie kosmetyki',hat:'Czapki',cape:'Peleryny',pet:'Pety',boots:'Buty'};
+// SakuraClient wardrobe: one supported cosmetic — the detailed Santa hat.
+const COS_ITEMS=[{id:'hat_santa',type:'hat',name:'Czapka Mikołaja',icon:'🎅',rarity:'LIMITED',color:'#c91f35'}];
+const COS_LABELS={all:'Czapka Mikołaja',hat:'Czapka Mikołaja'};
 let cosCategory='all'; let cosQuery='';
 let cosRemoteItems=null, cosAccount=null;
 let cosEquipped={};
+try {
+  const saved=JSON.parse(localStorage.getItem('gazikclient.cosmetics.loadout')||'{}');
+  if(saved&&saved.hat==='hat_santa') cosEquipped={hat:'hat_santa'};
+  localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
+} catch { localStorage.setItem('gazikclient.cosmetics.loadout','{}'); }
 function syncLocalCosmeticsToGame(playerProfile){
- const mcName=playerProfile?.name;
- if(!mcName||!window.gazik?.apiLocalEquipment)return;
- window.gazik.apiLocalEquipment({minecraftName:mcName,equipment:cosEquipped})
-  .then(()=>addLog('Zestaw kosmetyków zsynchronizowany z Minecraft dla '+mcName+'.'))
-  .catch(e=>addLog('Synchronizacja kosmetyków nie powiodła się: '+e.message));
+  if(!cosAccount||!window.gazik?.apiEquipment)return;
+  window.gazik.apiEquipment(cosEquipped)
+    .then(()=>addLog('Czapka Mikołaja zsynchronizowana z kontem.'))
+    .catch(e=>addLog('Nie udało się zsynchronizować czapki: '+e.message));
 }
-
-try { const saved=JSON.parse(localStorage.getItem('gazikclient.cosmetics.loadout')||'{}'); if(saved&&typeof saved==='object'&&!Array.isArray(saved)) cosEquipped=saved; } catch { localStorage.removeItem('gazikclient.cosmetics.loadout'); }
 function cosRender(){
- const source=cosRemoteItems||COS_ITEMS; const items=source.filter(x=>(cosCategory==='all'||x.type===cosCategory)&&(!cosQuery||(x.name+' '+x.rarity).toLowerCase().includes(cosQuery)));
- $('cosCategoryTitle').textContent=COS_LABELS[cosCategory];
- $('cosmeticCatalog').innerHTML=items.map(x=>{const on=cosEquipped[x.type]===x.id;return `<article class="cos-card ${on?'is-equipped':''}"><div class="cos-preview" style="--cos-color:${x.color}"><span>${x.icon}</span>${on?'<b class="cos-check">✓ ZAŁOŻONO</b>':''}</div><div class="cos-card-info"><small>${x.rarity}</small><strong>${x.name}</strong><button class="btn ${on?'secondary':'primary'} cos-equip" data-cos-id="${x.id}">${on?'Zdejmij':'Załóż'}</button></div></article>`}).join('');
- $('cosEquippedCount').textContent=Object.keys(cosEquipped).length+' ZAŁOŻONYCH';
- $('cosEquippedSummary').textContent=Object.entries(cosEquipped).map(([slot,id])=>COS_ITEMS.find(x=>x.id===id)?.name).filter(Boolean).join(' • ')||'Brak kosmetyków';
- document.querySelectorAll('.cos-category').forEach(b=>b.classList.toggle('active',b.dataset.cosCategory===cosCategory));
- document.querySelectorAll('.cos-equip').forEach(b=>b.addEventListener('click',()=>{const item=COS_ITEMS.find(x=>x.id===b.dataset.cosId);if(!item)return;if(cosEquipped[item.type]===item.id)delete cosEquipped[item.type];else cosEquipped[item.type]=item.id;localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
-    if(cosAccount)window.gazik.apiEquipment(cosEquipped).then(()=>addLog('Wyposażenie zsynchronizowano z kontem GazikClient.')).catch(e=>addLog('Błąd synchronizacji kosmetyków: '+e.message));
-    if(profile)syncLocalCosmeticsToGame(profile);
-    cosRender();}));
+  const item=COS_ITEMS[0], equipped=cosEquipped.hat===item.id;
+  $('cosCategoryTitle').textContent=COS_LABELS.all;
+  $('cosmeticCatalog').innerHTML=(!cosQuery||('czapka mikołaja limited').includes(cosQuery))
+    ? `<article class="cos-card ${equipped?'is-equipped':''}"><div class="cos-preview" style="--cos-color:#c91f35"><span>🎅</span>${equipped?'<b class="cos-check">✓ ZAŁOŻONO</b>':''}</div><div class="cos-card-info"><small>LIMITED · SAKURACLIENT</small><strong>Czapka Mikołaja</strong><p>Dopracowana, trójwymiarowa czapka z miękkim białym futrem, zakrzywionym czerwonym czubkiem i pomponem.</p><button class="btn ${equipped?'secondary':'primary'} cos-equip" data-cos-id="hat_santa">${equipped?'Zdejmij':'Załóż'}</button></div></article>`
+    : '<p class="empty">Nie znaleziono kosmetyku.</p>';
+  $('cosEquippedCount').textContent=equipped?'1 ZAŁOŻONY':'0 ZAŁOŻONYCH';
+  $('cosEquippedSummary').textContent=equipped?'Czapka Mikołaja':'Brak kosmetyków';
+  document.querySelectorAll('.cos-category').forEach(b=>b.classList.toggle('active',b.dataset.cosCategory==='all'));
+  document.querySelectorAll('.cos-equip').forEach(b=>b.addEventListener('click',async()=>{
+    const next=cosEquipped.hat===item.id?{}:{hat:item.id};
+    cosEquipped=next;
+    localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
+    cosRender();
+    if(cosAccount){
+      try{await window.gazik.apiEquipment(cosEquipped);addLog('Czapka Mikołaja zapisana na koncie.');}
+      catch(e){addLog('Błąd zapisu czapki: '+e.message);}
+    } else addLog('Czapka zapisana lokalnie. Zaloguj konto SakuraClient i połącz nick Minecraft, aby inni gracze ją widzieli.');
+  }));
 }
-document.querySelectorAll('.cos-category').forEach(b=>b.addEventListener('click',()=>{cosCategory=b.dataset.cosCategory;cosRender();})); const cosSearch=$('cosSearch'); if(cosSearch)cosSearch.addEventListener('input',()=>{cosQuery=cosSearch.value.trim().toLowerCase();cosRender();});
-$('cosClearAll').addEventListener('click',()=>{cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');if(cosAccount)window.gazik.apiEquipment(cosEquipped).catch(e=>addLog(e.message));if(profile)syncLocalCosmeticsToGame(profile);cosRender();});
+document.querySelectorAll('.cos-category').forEach(b=>b.addEventListener('click',()=>{cosCategory='all';cosRender();}));
+const cosSearch=$('cosSearch');
+if(cosSearch)cosSearch.addEventListener('input',()=>{cosQuery=cosSearch.value.trim().toLowerCase();cosRender();});
+$('cosClearAll').addEventListener('click',async()=>{
+  cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');cosRender();
+  if(cosAccount){try{await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zapisać zdjęcia czapki: '+e.message);}}
+});
 cosRender();
 
 
