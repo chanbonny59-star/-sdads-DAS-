@@ -11,6 +11,8 @@ const { Auth } = require('msmc');
 const { fabric, forge, neoforge } = require('tomate-loaders');
 const { autoUpdater } = require('electron-updater');
 
+// electron-updater pobiera aktualizację w tle i instaluje ją do istniejącego katalogu
+// aplikacji przy zamykaniu launchera — bez pobierania/uruchamiania osobnego Setup.exe.
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 autoUpdater.allowDowngrade = false;
@@ -226,7 +228,7 @@ function updateStatus(status, detail = {}) {
 }
 autoUpdater.on('checking-for-update', () => updateStatus('checking'));
 autoUpdater.on('update-available', info => {
-  log(`Dostępna aktualizacja GazikClient ${info.version}. Pobieram ją w tle.`);
+  log(`Dostępna aktualizacja SakuraClient ${info.version}. Pobieram ją w tle.`);
   updateStatus('available', { version: info.version });
 });
 autoUpdater.on('update-not-available', info => updateStatus('not-available', { version: info?.version }));
@@ -236,7 +238,7 @@ autoUpdater.on('download-progress', progress => updateStatus('downloading', {
   total: progress.total || 0
 }));
 autoUpdater.on('update-downloaded', info => {
-  log(`Aktualizacja GazikClient ${info.version} jest pobrana. Zostanie zainstalowana po zamknięciu launchera.`);
+  log(`Aktualizacja SakuraClient ${info.version} została pobrana. Zostanie automatycznie zainstalowana w tej instalacji po zamknięciu launchera.`);
   updateStatus('downloaded', { version: info.version });
 });
 autoUpdater.on('error', error => {
