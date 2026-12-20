@@ -152,29 +152,75 @@ public class GazikHudEditorScreen extends Screen {
         ctx.fill(x+w-58,rowY+7,x+w-12,rowY+23,enabled?0xFFE58AB4:0xFF554653);
         ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(enabled?"ON":"OFF"),x+w-35,rowY+11,0xFFFFFFFF);
     }
-    private void renderChatOptions(DrawContext ctx,int mx,int my) {
-        ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA CZATU"),x,y,0xFFFFB7D5);
-        optionRow(ctx,mx,my,"Znaczniki czasu",c.chatTimestamps,x,y+22,w,0);
-        optionRow(ctx,mx,my,"Kompaktowe odstępy wiadomości",c.chatCompact,x,y+22,w,1);
-        optionRow(ctx,mx,my,"Ukrywaj wiadomości systemowe",c.chatHideSystem,x,y+22,w,2);
-        optionRow(ctx,mx,my,"Tło pod wiadomościami",c.chatBackground,x,y+22,w,3);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Zmiany są zapisywane lokalnie."),x,y+190,MUTED);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Rozmiar HUD: "+String.format(java.util.Locale.ROOT,"%.2f",c.hudScale)+"x"),x,y+220,MUTED);
-        drawButton(ctx,"−",x,y+242,42,24,mx,my); drawButton(ctx,"+",x+50,y+242,42,24,mx,my);
-        drawButton(ctx,"Zmień kolor",x,y+274,130,24,mx,my);
+    private void chatToggle(DrawContext ctx,int x,int y,int w,String label,String hint,boolean value,int mx,int my) {
+        boolean hover=mx>=x&&mx<=x+w&&my>=y&&my<=y+34;
+        ctx.fill(x,y,x+w,y+34,hover?0xD85A3D55:0xB82B202D);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(label),x+10,y+5,0xFFFFF5FA);
+        if(hint!=null&&!hint.isEmpty())ctx.drawTextWithShadow(textRenderer,Text.literal(hint),x+10,y+19,MUTED);
+        int sx=x+w-42;
+        ctx.fill(sx,y+9,sx+32,y+25,value?0xFFE978A9:0xFF554653);
+        ctx.fill(value?sx+18:sx+3,y+11,value?sx+29:sx+14,y+23,0xFFFFF5FA);
     }
+    private void chatSlider(DrawContext ctx,int x,int y,int w,String label,float value,String suffix,int mx,int my) {
+        ctx.drawTextWithShadow(textRenderer,Text.literal(label),x+2,y,0xFFFFF5FA);
+        String val=Math.round(value*100)+" "+suffix;
+        ctx.fill(x+w-70,y-5,x+w,y+17,0xFF17131A);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(val),x+w-35,y+1,0xFFFFF5FA);
+        int sy=y+27;
+        ctx.fill(x,sy,x+w,sy+4,0xFF51424D);
+        int fill=(int)(w*Math.max(0,Math.min(1,value)));
+        ctx.fill(x,sy,x+fill,sy+4,0xFFFF8DBB);
+        ctx.fill(x+fill-5,sy-4,x+fill+5,sy+9,0xFFFFF5FA);
+        ctx.drawBorder(x+fill-5,sy-4,10,13,0xFFFF8DBB);
+    }
+    private void renderChatOptions(DrawContext ctx,int mx,int my) {
+        ClientConfig c=ClientConfig.get();
+        int x=panelX+22, y=panelY+50, gap=14;
+        int colW=(panelW-58)/2, right=x+colW+gap;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("SKRÓTY I WYGLĄD"),x,y,0xFFFFB7D5);
+        chatToggle(ctx,x,y+18,colW,"Wyłączanie czatu","Ukrywa czat na ekranie",c.chatDisabled,mx,my);
+        chatToggle(ctx,x,y+56,colW,"Kolory tekstu","Zachowuje formatowanie wiadomości",c.chatColoredText,mx,my);
+        chatToggle(ctx,x,y+94,colW,"Godzina przy wiadomościach","Dodaje znacznik czasu",c.chatTimestamps,mx,my);
+        chatSlider(ctx,x,y+146,colW,"Skala czatu",c.chatScale,"% ",mx,my);
+        chatSlider(ctx,x,y+194,colW,"Szerokość",c.chatWidth,"% ",mx,my);
+        chatSlider(ctx,x,y+242,colW,"Widoczność tła",c.chatBackgroundOpacity,"% ",mx,my);
+        chatSlider(ctx,x,y+290,colW,"Krycie tekstu",c.chatTextOpacity,"% ",mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("KOPIOWANIE"),x,y+340,0xFFFFB7D5);
+        ctx.fill(x,y+358,x+colW,y+393,0xB82B202D);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Kliknij wiadomość: "+c.chatCopyShortcut),x+10,y+371,0xFFFFF5FA);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Historia i serwery"),right,y,0xFFFFB7D5);
+        chatToggle(ctx,right,y+18,colW,"Płynny czat","Płynne przesuwanie nowych wiadomości",c.chatSmooth,mx,my);
+        chatToggle(ctx,right,y+56,colW,"Trzymaj historię czatu","Zachowuje wiadomości po zmianie serwera",c.chatKeepHistory,mx,my);
+        chatToggle(ctx,right,y+94,colW,"Nieograniczona historia","Limit do 16 384 wiadomości",c.chatUnlimitedHistory,mx,my);
+        chatToggle(ctx,right,y+132,colW,"Zakładki na serwerach","Oddzielne zakładki czatu",c.chatServerTabs,mx,my);
+        chatToggle(ctx,right,y+170,colW,"Ustawienia czatu na serwerach","Osobna konfiguracja dla serwerów",c.chatServerSettings,mx,my);
+        chatSlider(ctx,right,y+224,colW,"Wielkość przycisków",c.chatButtonScale,"% ",mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia zapisują się automatycznie."),right,y+276,MUTED);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Plik: config/gazikclient.json"),right,y+292,MUTED);
+    }
+
     private void renderInterfaceOptions(DrawContext ctx,int mx,int my) {
-        ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA INTERFEJSU"),x,y,0xFFFFB7D5);
-        optionRow(ctx,mx,my,"Pokaż tablicę wyników",c.interfaceScoreboard,x,y+22,w,0);
-        optionRow(ctx,mx,my,"Pokaż pasek bossów",c.interfaceBossbar,x,y+22,w,1);
-        optionRow(ctx,mx,my,"Pokaż tytuły i napisy",c.interfaceTitles,x,y+22,w,2);
-        optionRow(ctx,mx,my,"Tryb czystego HUD",c.interfaceCleanHud,x,y+22,w,3);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia interfejsu są zapisywane w konfiguracji klienta."),x,y+190,MUTED);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Rozmiar HUD: "+String.format(java.util.Locale.ROOT,"%.2f",c.hudScale)+"x"),x,y+220,MUTED);
-        drawButton(ctx,"−",x,y+242,42,24,mx,my); drawButton(ctx,"+",x+50,y+242,42,24,mx,my);
-        drawButton(ctx,"Zmień kolor",x,y+274,130,24,mx,my);
+        ClientConfig c=ClientConfig.get();
+        int x=panelX+22,y=panelY+48,gap=14,colW=(panelW-58)/2,right=x+colW+gap;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WYGLĄD I OKNO"),x,y,0xFFFFB7D5);
+        chatToggle(ctx,x,y+18,colW,"Przyciemnianie ekranu w GUI","Przyciemnia tło ekranów menu",c.interfaceDimGui,mx,my);
+        chatToggle(ctx,x,y+56,colW,"Pełny ekran bez ramek","Używa trybu pełnoekranowego Minecrafta",c.interfaceBorderlessFullscreen,mx,my);
+        chatToggle(ctx,x,y+94,colW,"Ograniczaj graczy stojących w miejscu","Opcja zarezerwowana — brak bezpiecznego filtra",c.interfaceLimitIdlePlayers,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("KOSMETYKI"),x,y+146,0xFFFFB7D5);
+        chatToggle(ctx,x,y+164,colW,"Widoczność kosmetyków u innych graczy","Pokazuje dodatki z GazikClient",c.interfaceShowCosmetics,mx,my);
+        chatToggle(ctx,x,y+202,colW,"Ukrywaj kosmetyki podczas walki (30 s)","Ukrywa dodatki po zadaniu/otrzymaniu obrażeń",c.interfaceHideCosmeticsInCombat,mx,my);
+        chatToggle(ctx,x,y+240,colW,"Widoczność kosmetyków w podglądzie ekwipunku","Ustawienie podglądu",c.interfacePreviewCosmetics,mx,my);
+        chatToggle(ctx,x,y+278,colW,"Pokazuj rękawice w pierwszej osobie","Brak modelu rękawic w aktualnej wersji",c.interfaceFirstPersonGloves,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WIADOMOŚCI"),right,y,0xFFFFB7D5);
+        chatToggle(ctx,right,y+18,colW,"Powiadomienia o wiadomościach w grze","Powiadomienia klienta",c.interfaceMessageNotifications,mx,my);
+        chatToggle(ctx,right,y+56,colW,"Dźwięk powiadomienia o wiadomości","Sygnał dźwiękowy",c.interfaceMessageSounds,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WIELKOŚĆ TEKSTÓW MINECRAFTA"),right,y+112,0xFFFFB7D5);
+        chatSlider(ctx,right,y+142,colW,"Wielkość tytułu",c.titleTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+190,colW,"Wielkość podtytułu",c.subtitleTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+238,colW,"Wielkość actionbara",c.actionbarTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+286,colW,"Wielkość nazwy przedmiotu",c.itemNameTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+334,colW,"Wielkość TAB",c.tabTextScale,"%",mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia zapisywane lokalnie."),right,y+382,MUTED);
     }
 
     private void renderFriends(DrawContext ctx,int mx,int my) {
@@ -265,11 +311,51 @@ public class GazikHudEditorScreen extends Screen {
         }
         if (hit(mx,my,panelX+panelW-34,top,22,22)) { close(); return true; }
 
-        if(tab==Tab.CHAT||tab==Tab.INTERFACE){
-            int sx=panelX+28,sy=panelY+310;ClientConfig c=ClientConfig.get();
-            if(hit(mx,my,sx,sy,42,24)){c.hudScale=Math.max(0.65f,c.hudScale-0.1f);ClientConfig.save();return true;}
-            if(hit(mx,my,sx+50,sy,42,24)){c.hudScale=Math.min(1.75f,c.hudScale+0.1f);ClientConfig.save();return true;}
-            if(hit(mx,my,sx,sy+32,130,24)){cycleHudColor(c);ClientConfig.save();return true;}
+        if(tab==Tab.INTERFACE) {
+            ClientConfig c=ClientConfig.get();
+            int x0=panelX+22,y0=panelY+66,gap=14,colW=(panelW-58)/2,right=x0+colW+gap;
+            if(hit(mx,my,x0,y0+18,colW,34))c.interfaceDimGui=!c.interfaceDimGui;
+            else if(hit(mx,my,x0,y0+56,colW,34)) {
+                c.interfaceBorderlessFullscreen=!c.interfaceBorderlessFullscreen;
+                MinecraftClient mc=MinecraftClient.getInstance();
+                mc.getWindow().toggleFullscreen();
+                mc.options.getFullscreen().setValue(c.interfaceBorderlessFullscreen);
+            }
+            else if(hit(mx,my,x0,y0+94,colW,34))c.interfaceLimitIdlePlayers=!c.interfaceLimitIdlePlayers;
+            else if(hit(mx,my,x0,y0+164,colW,34))c.interfaceShowCosmetics=!c.interfaceShowCosmetics;
+            else if(hit(mx,my,x0,y0+202,colW,34))c.interfaceHideCosmeticsInCombat=!c.interfaceHideCosmeticsInCombat;
+            else if(hit(mx,my,x0,y0+240,colW,34))c.interfacePreviewCosmetics=!c.interfacePreviewCosmetics;
+            else if(hit(mx,my,x0,y0+278,colW,34))c.interfaceFirstPersonGloves=!c.interfaceFirstPersonGloves;
+            else if(hit(mx,my,right,y0+18,colW,34))c.interfaceMessageNotifications=!c.interfaceMessageNotifications;
+            else if(hit(mx,my,right,y0+56,colW,34))c.interfaceMessageSounds=!c.interfaceMessageSounds;
+            else if(hit(mx,my,right,y0+142,colW,35))c.titleTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+190,colW,35))c.subtitleTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+238,colW,35))c.actionbarTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+286,colW,35))c.itemNameTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+334,colW,35))c.tabTextScale=sliderValue(mx,right,colW,0.25f,1.0f);
+            else return true;
+            ClientConfig.save();return true;
+        }
+        if(tab==Tab.CHAT) {
+            ClientConfig c=ClientConfig.get();
+            int x0=panelX+22,y0=panelY+68,gap=14,colW=(panelW-58)/2,right=x0+colW+gap;
+            if(hit(mx,my,x0,y0+18,colW,34))c.chatDisabled=!c.chatDisabled;
+            else if(hit(mx,my,x0,y0+56,colW,34))c.chatColoredText=!c.chatColoredText;
+            else if(hit(mx,my,x0,y0+94,colW,34))c.chatTimestamps=!c.chatTimestamps;
+            else if(hit(mx,my,right,y0+18,colW,34))c.chatSmooth=!c.chatSmooth;
+            else if(hit(mx,my,right,y0+56,colW,34))c.chatKeepHistory=!c.chatKeepHistory;
+            else if(hit(mx,my,right,y0+94,colW,34))c.chatUnlimitedHistory=!c.chatUnlimitedHistory;
+            else if(hit(mx,my,right,y0+132,colW,34))c.chatServerTabs=!c.chatServerTabs;
+            else if(hit(mx,my,right,y0+170,colW,34))c.chatServerSettings=!c.chatServerSettings;
+            else if(hit(mx,my,x0,y0+358,colW,35)) {
+                c.chatCopyShortcut=c.chatCopyShortcut.equals("LEFT CTRL + PPM")?"SHIFT + PPM":"LEFT CTRL + PPM";
+            } else if(hit(mx,my,x0,y0+128,colW,35))c.chatScale=sliderValue(mx,x0,colW,0.25f,1.50f);
+            else if(hit(mx,my,x0,y0+176,colW,35))c.chatWidth=sliderValue(mx,x0,colW,0.30f,1.00f);
+            else if(hit(mx,my,x0,y0+224,colW,35))c.chatBackgroundOpacity=sliderValue(mx,x0,colW,0.0f,1.0f);
+            else if(hit(mx,my,x0,y0+272,colW,35))c.chatTextOpacity=sliderValue(mx,x0,colW,0.10f,1.0f);
+            else if(hit(mx,my,right,y0+206,colW,35))c.chatButtonScale=sliderValue(mx,right,colW,0.50f,1.50f);
+            else return true;
+            ClientConfig.save();return true;
         }
         if (tab == Tab.CHAT || tab == Tab.INTERFACE) {
             int ox=panelX+28, oy=panelY+90, ow=Math.min(520,panelW-56);
@@ -328,6 +414,11 @@ public class GazikHudEditorScreen extends Screen {
         }
         if(tab==Tab.FRIENDS && hit(mx,my,panelX+28,panelY+92,190,28)){MinecraftClient.getInstance().setScreen(new GazikFriendsScreen(this));return true;}
         return super.mouseClicked(mx,my,button);
+    }
+
+    private float sliderValue(double mouseX,int x,int width,float min,float max) {
+        float amount=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)width));
+        return min+amount*(max-min);
     }
 
     private void cycleHudColor(ClientConfig c){

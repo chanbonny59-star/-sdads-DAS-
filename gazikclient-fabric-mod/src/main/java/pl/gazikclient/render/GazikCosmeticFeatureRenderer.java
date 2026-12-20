@@ -2,6 +2,7 @@ package pl.gazikclient.render;
 
 import com.google.gson.JsonObject;
 import pl.gazikclient.CosmeticSync;
+import pl.gazikclient.ClientConfig;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelData;
@@ -94,6 +95,7 @@ public final class GazikCosmeticFeatureRenderer
     @Override
     public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light,
                        PlayerEntityRenderState state, float limbAngle, float limbDistance) {
+        if (!ClientConfig.get().interfaceShowCosmetics) return;
         if (state == null || state.name == null || state.name.isBlank()) return;
         JsonObject profile = CosmeticSync.get(state.name);
         if (profile == null) return;
