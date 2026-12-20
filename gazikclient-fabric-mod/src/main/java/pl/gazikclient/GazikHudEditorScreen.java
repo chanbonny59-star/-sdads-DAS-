@@ -133,12 +133,21 @@ public class GazikHudEditorScreen extends Screen {
         ctx.fill(rx, panelY + 48, rx + 4, panelY + 88, ORANGE);
         ctx.drawTextWithShadow(textRenderer, Text.literal(current.name()), rx + 18, panelY + 59, 0xFFFFF5FA);
         ctx.drawTextWithShadow(textRenderer, Text.literal(current.description()), rx + 18, panelY + 75, MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia modułu"), rx + 18, panelY + 112, 0xFFFFC5DE);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Stan: " + (current.get().get() ? "Włączony" : "Wyłączony")), rx + 18, panelY + 139, 0xFFFFEAF2);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Kliknij moduł po lewej lub przełącznik poniżej."), rx + 18, panelY + 160, MUTED);
-        drawButton(ctx, current.get().get() ? "WŁĄCZONY  ✓" : "WYŁĄCZONY",
-                rx + rw - 150, panelY + 52, 136, 28, mx, my);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 190, MUTED);
+        ClientConfig.ModuleHudStyle style = ClientConfig.get().styleFor(current.name());
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Stan: " + (current.get().get() ? "Włączony" : "Wyłączony")), rx + 18, panelY + 112, 0xFFFFEAF2);
+        drawButton(ctx, current.get().get() ? "WŁĄCZONY ✓" : "WYŁĄCZONY", rx + rw - 150, panelY + 52, 136, 28, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("USTAWIENIA TYLKO DLA: " + current.name()), rx + 18, panelY + 148, 0xFFFFC5DE);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Pozycja X: " + style.x), rx + 18, panelY + 178, MUTED);
+        drawButton(ctx, "−", rx + 150, panelY + 170, 30, 22, mx, my); drawButton(ctx, "+", rx + 184, panelY + 170, 30, 22, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Pozycja Y: " + style.y), rx + 18, panelY + 208, MUTED);
+        drawButton(ctx, "−", rx + 150, panelY + 200, 30, 22, mx, my); drawButton(ctx, "+", rx + 184, panelY + 200, 30, 22, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Wielkość: " + String.format(java.util.Locale.ROOT, "%.2f", style.scale) + "x"), rx + 18, panelY + 238, MUTED);
+        drawButton(ctx, "−", rx + 150, panelY + 230, 30, 22, mx, my); drawButton(ctx, "+", rx + 184, panelY + 230, 30, 22, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Wygląd / kolor: " + (style.style + 1) + "/4"), rx + 18, panelY + 268, MUTED);
+        drawButton(ctx, "Zmień", rx + 150, panelY + 260, 64, 22, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Przezroczystość tła: " + Math.round(style.backgroundAlpha * 100) + "%"), rx + 18, panelY + 298, MUTED);
+        drawButton(ctx, "−", rx + 190, panelY + 290, 30, 22, mx, my); drawButton(ctx, "+", rx + 224, panelY + 290, 30, 22, mx, my);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Każdy moduł ma własne ustawienia."), rx + 18, panelY + 334, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Aktywne moduły: " + all.stream().filter(v -> v.get().get()).count() + " / " + all.size()),
                 rx + 18, panelY + panelH - 36, 0xFFE7C8D8);
     }
@@ -312,6 +321,16 @@ public class GazikHudEditorScreen extends Screen {
                 Module m=all.stream().filter(v->v.name().equals(selected)).findFirst().orElse(all.get(0));
                 m.set().accept(!m.get().get()); ClientConfig.save(); return true;
             }
+            ClientConfig.ModuleHudStyle style=ClientConfig.get().styleFor(selected);
+            if(hit(mx,my,rx+150,panelY+170,30,22)){style.x=Math.max(0,style.x-5);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+184,panelY+170,30,22)){style.x=Math.min(width-20,style.x+5);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+150,panelY+200,30,22)){style.y=Math.max(0,style.y-5);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+184,panelY+200,30,22)){style.y=Math.min(height-20,style.y+5);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+150,panelY+230,30,22)){style.scale=Math.max(0.5f,style.scale-0.1f);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+184,panelY+230,30,22)){style.scale=Math.min(2.5f,style.scale+0.1f);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+150,panelY+260,64,22)){style.style=(style.style+1)%4;style.textColor=new int[]{0xFFFFF5FA,0xFFFFB7D5,0xFFDCCBFF,0xFFB8F3E5}[style.style];style.borderColor=new int[]{0xFFFFB7D5,0xFFFF78B7,0xFFB69AFF,0xFF82DCC4}[style.style];style.panelColor=new int[]{0xFF2B1D29,0xFF351D2A,0xFF211C35,0xFF1D302D}[style.style];ClientConfig.save();return true;}
+            if(hit(mx,my,rx+190,panelY+290,30,22)){style.backgroundAlpha=Math.max(0.1f,style.backgroundAlpha-0.1f);ClientConfig.save();return true;}
+            if(hit(mx,my,rx+224,panelY+290,30,22)){style.backgroundAlpha=Math.min(1.0f,style.backgroundAlpha+0.1f);ClientConfig.save();return true;}
         } else if (tab == Tab.WAYPOINTS) {
             int x0=panelX+28,y0=panelY+94;
             if(hit(mx,my,x0,y0,180,26)){
