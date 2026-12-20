@@ -182,7 +182,7 @@ jobs:
 
           Write-Host 'ZAWARTOŚĆ GOTOWEGO ARTIFACTU:'
           Get-ChildItem -Path 'artifact' -Recurse -File | Format-Table FullName, Length
-          if (-not (Test-Path 'artifact/GazikClient-Setup.exe')) { throw 'Brak instalatora w Artifact.' }
+          if (-not (Test-Path 'artifact/SakuraClient-Setup.exe')) { throw 'Brak instalatora SakuraClient w Artifact.' }
           if (-not (Test-Path 'artifact/mods/GazikClient-Mod.jar')) { throw 'Brak GazikClient-Mod.jar w Artifact.' }
           if (@(Get-ChildItem 'artifact/mods/fabric-api*.jar' -File).Count -lt 1) { throw 'Brak Fabric API w Artifact.' }
 
