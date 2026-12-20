@@ -1,6 +1,6 @@
 {
   "name": "sakuraclient-launcher",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "description": "SakuraClient Minecraft launcher with automatic updates",
   "main": "src/main.js",
   "scripts": {
@@ -34,13 +34,17 @@
         "nsis",
         "portable"
       ],
-      "artifactName": "SakuraClient-${version}-${arch}.${ext}"
+      "artifactName": "SakuraClient-${version}-${arch}.${ext}",
+      "icon": "build/sakuraclient.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/sakuraclient.ico",
+      "uninstallerIcon": "build/sakuraclient.ico",
+      "installerHeaderIcon": "build/sakuraclient.ico"
     },
     "artifactName": "SakuraClient-${version}-${arch}.${ext}",
     "extraResources": [
