@@ -1,6 +1,6 @@
 {
   "name": "sakuraclient-launcher",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "SakuraClient Minecraft launcher with automatic updates",
   "main": "src/main.js",
   "scripts": {
@@ -20,7 +20,7 @@
     "electron-updater": "^6.6.2"
   },
   "build": {
-    "appId": "pl.sakuraclient.launcher",
+    "appId": "pl.gazikclient.launcher",
     "productName": "SakuraClient",
     "directories": {
       "output": "release"
