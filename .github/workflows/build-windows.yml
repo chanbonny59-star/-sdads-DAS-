@@ -106,6 +106,36 @@ jobs:
       - name: Install launcher dependencies
         run: npm install
 
+      - name: Create Sakura Windows icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force 'build' | Out-Null
+          $bmp = New-Object System.Drawing.Bitmap 256, 256, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::Transparent)
+          $outline = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255,24,35,75),12)
+          $pink = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,105,174))
+          $pale = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,220,240))
+          for ($i=0; $i -lt 5; $i++) {
+            $angle = $i * 72 * [Math]::PI / 180 - [Math]::PI / 2
+            $cx = 128 + [Math]::Cos($angle) * 55
+            $cy = 128 + [Math]::Sin($angle) * 55
+            $rect = New-Object System.Drawing.RectangleF([single]($cx-48),[single]($cy-48),96,96)
+            $g.FillEllipse($pink,$rect); $g.DrawEllipse($outline,$rect)
+            $inner = New-Object System.Drawing.RectangleF([single]($cx-29),[single]($cy-29),58,58)
+            $g.FillEllipse($pale,$inner)
+          }
+          $g.FillEllipse($pale, [single]103, [single]103, [single]50, [single]50)
+          $bmp.Save('build/icon.png',[System.Drawing.Imaging.ImageFormat]::Png)
+          $hicon = $bmp.GetHicon()
+          $icon = [System.Drawing.Icon]::FromHandle($hicon)
+          $stream = [System.IO.File]::Create('build/icon.ico')
+          $icon.Save($stream)
+          $stream.Dispose(); $icon.Dispose(); $g.Dispose(); $bmp.Dispose()
+          Write-Host 'Generated Sakura icon: build/icon.ico'
       - name: Build Windows launcher and publish tagged releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
