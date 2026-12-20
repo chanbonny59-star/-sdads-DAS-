@@ -178,7 +178,7 @@ function renderLaunchProfiles(){
     const name=prompt('Nazwa profilu:',p.name); if(name===null)return;
     const version=prompt('Wersja Minecrafta:',p.version); if(version===null)return;
     const ram=Number(prompt('Pamięć RAM (2–16 GB):',String(p.ram))); 
-    if(!name.trim()||!/^\\d+\\.\\d+(\\.\\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
+    if(!name.trim()||!/^\d+\.\d+(\.\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
     saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?{...p,name:name.trim(),version,ram}:p)); renderLaunchProfiles();
   }));
   box.querySelectorAll('[data-profile-delete]').forEach(b=>b.addEventListener('click',()=>{
@@ -191,7 +191,7 @@ function createLaunchProfile(){
   const version=prompt('Wersja Minecrafta:',$('gameVersion').value||'1.21.4'); if(version===null)return;
   const ram=Number(prompt('Pamięć RAM (2–16 GB):',$('ram').value||'4'));
   const loader=$('loader').value;
-  if(!name.trim()||!/^\\d+\\.\\d+(\\.\\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
+  if(!name.trim()||!/^\d+\.\d+(\.\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
   const a=readLaunchProfiles(); a.push({id:'p_'+Date.now().toString(36),name:name.trim(),version,ram,loader,lastPlayed:0});saveLaunchProfiles(a);renderLaunchProfiles();
 }
 if($('newProfile'))$('newProfile').addEventListener('click',createLaunchProfile);
