@@ -15,10 +15,7 @@ if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify({ users: [
 
 function defaultCatalog() {
   return [
-    { id:"hat_classic", name:"Czapka klasyczna", type:"hat", price:0, enabled:true },
-    { id:"cape_red", name:"Peleryna Gazik Red", type:"cape", price:0, enabled:true },
-    { id:"pet_shoulder_dragon", name:"Smok na ramieniu", type:"pet", price:0, enabled:true },
-    { id:"boots_neon", name:"Neonowe buty", type:"boots", price:0, enabled:true }
+    { id:"hat_santa", name:"Czapka Mikołaja", type:"hat", price:0, enabled:true }
   ];
 }
 function readDb() { return JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
@@ -62,7 +59,11 @@ function userFromToken(req, db) {
     return db.users.find(u => u.id === data.sub) || null;
   } catch { return null; }
 }
-function publicUser(user) { return { id:user.id, username:user.username, minecraftUsername:user.minecraftUsername || null, equipped:user.equipped || {} }; }
+function publicUser(user) {
+  const hat = user.equipped && user.equipped.hat === "hat_santa" ? "hat_santa" : null;
+  const equipment = hat ? { hat } : {};
+  return { id:user.id, username:user.username, minecraftUsername:user.minecraftUsername || null, equipped:equipment, equipment };
+}
 function validName(s) { return typeof s === "string" && /^[A-Za-z0-9_]{3,16}$/.test(s); }
 
 const server = http.createServer(async (req,res) => {
@@ -91,7 +92,7 @@ const server = http.createServer(async (req,res) => {
       if (!user || !safeEqual(hashPassword(String(body.password || ""), user.salt).hash, user.hash)) return send(res,401,{ error:"Nieprawidłowy nick lub hasło." });
       return send(res,200,{ token:tokenFor(user.id), user:publicUser(user) });
     }
-    if (req.method === "GET" && url.pathname === "/v1/cosmetics") return send(res,200,{ cosmetics:db.catalog.filter(c => c.enabled) });
+    if (req.method === "GET" && url.pathname === "/v1/cosmetics") return send(res,200,{ cosmetics:[{ id:"hat_santa", name:"Czapka Mikołaja", type:"hat", price:0, enabled:true }] });
     if (req.method === "PUT" && url.pathname === "/v1/me/link-minecraft") {
       const user = userFromToken(req,db);
       if (!user) return send(res,401,{ error:"Zaloguj się ponownie." });
@@ -119,8 +120,8 @@ const server = http.createServer(async (req,res) => {
       const body = await readBody(req);
       const next = {};
       for (const [slot,id] of Object.entries(body.equipped || {})) {
-        if (!["hat","cape","pet","boots"].includes(slot)) return send(res,400,{ error:"Nieznany slot kosmetyku." });
-        if (id !== null && !db.catalog.some(c => c.id === id && c.type === slot && c.enabled)) return send(res,400,{ error:`Kosmetyk ${id} nie pasuje do slotu ${slot}.` });
+        if (slot !== "hat") return send(res,400,{ error:"Dostępna jest wyłącznie Czapka Mikołaja." });
+        if (id !== null && id !== "hat_santa") return send(res,400,{ error:"Jedynym dostępnym kosmetykiem jest Czapka Mikołaja." });
         if (id !== null) next[slot] = id;
       }
       user.equipped = next; writeDb(db);
