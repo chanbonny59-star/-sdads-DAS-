@@ -34,13 +34,16 @@
         "nsis",
         "portable"
       ],
-      "artifactName": "GazikClient-${version}-${arch}.${ext}"
+      "artifactName": "GazikClient-${version}-${arch}.${ext}",
+      "icon": "build/GazikClient-Sakura.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/GazikClient-Sakura.ico",
+      "uninstallerIcon": "build/GazikClient-Sakura.ico"
     },
     "artifactName": "GazikClient-${version}-${arch}.${ext}",
     "extraResources": [
