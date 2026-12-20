@@ -145,62 +145,125 @@ $('cosClearAll').addEventListener('click',()=>{cosEquipped={};localStorage.setIt
 cosRender();
 
 
-// Profile cards: locally saved launch configurations, independent of Minecraft accounts.
+// Profile cards: reliable local profile management with inline forms and delegated actions.
 const PROFILE_STORE='gazikclient.launchProfiles.v1';
+let editingLaunchProfileId=null;
+let pendingDeleteProfileId=null;
 function readLaunchProfiles(){
-  try { const a=JSON.parse(localStorage.getItem(PROFILE_STORE)||'[]'); return Array.isArray(a)?a:[]; }
-  catch { return []; }
+  try {
+    const value=JSON.parse(localStorage.getItem(PROFILE_STORE)||'[]');
+    return Array.isArray(value)?value.filter(p=>p&&typeof p==='object'&&p.id):[];
+  } catch { return []; }
 }
-function saveLaunchProfiles(a){ localStorage.setItem(PROFILE_STORE,JSON.stringify(a)); }
+function saveLaunchProfiles(items){
+  localStorage.setItem(PROFILE_STORE,JSON.stringify(items));
+}
+function profileFormMarkup(p=null){
+  const value=p||{name:'',version:$('gameVersion')?.value||'1.21.4',ram:Number($('ram')?.value)||4,loader:$('loader')?.value||'fabric'};
+  return `<form class="launch-profile-card" id="launchProfileForm" data-edit-id="${escapeHtml(p?.id||'')}">
+    <div class="launch-profile-head"><div class="profile-fire">🌸</div><div><h3>${p?'Edytuj profil':'Nowy profil'}</h3><small>Ustawienia tej instalacji Minecrafta</small></div></div>
+    <label>Nazwa profilu<input name="name" maxlength="40" required value="${escapeHtml(value.name)}" placeholder="Np. Survival"></label>
+    <label>Wersja Minecrafta<input name="version" required pattern="\\d{1,2}\\.\\d{1,2}(\\.\\d{1,2})?" value="${escapeHtml(value.version)}" placeholder="1.21.4"></label>
+    <label>Pamięć RAM<select name="ram">${[2,3,4,5,6,7,8,10,12,16].map(n=>`<option value="${n}" ${Number(value.ram)===n?'selected':''}>${n} GB</option>`).join('')}</select></label>
+    <label>Mod loader<select name="loader">${['fabric','forge','neoforge','vanilla'].map(n=>`<option value="${n}" ${value.loader===n?'selected':''}>${n.toUpperCase()}</option>`).join('')}</select></label>
+    <div class="profile-card-actions"><button class="btn primary" type="submit">Zapisz profil</button><button class="btn secondary" type="button" data-profile-cancel>Anuluj</button></div>
+    <p class="hint" id="profileFormError" role="alert"></p>
+  </form>`;
+}
 function renderLaunchProfiles(){
   const box=$('profileCards'); if(!box)return;
   const profiles=readLaunchProfiles();
   const q=($('profileSearch')?.value||'').trim().toLowerCase();
-  const visible=profiles.filter(p=>(p.name+' '+p.version+' '+p.loader).toLowerCase().includes(q));
-  box.innerHTML=visible.length?visible.map(p=>`<article class="launch-profile-card">
-    <div class="launch-profile-head"><div class="profile-fire">♨</div><div><h3>${escapeHtml(p.name)}</h3><small>${escapeHtml(p.version)} · ${escapeHtml(p.loader)}</small></div><span class="profile-state">${p.lastPlayed?'Ostatnio uruchomiono':'Nowy profil'}</span></div>
+  const visible=profiles.filter(p=>(String(p.name||'')+' '+String(p.version||'')+' '+String(p.loader||'')).toLowerCase().includes(q));
+  const cards=visible.map(p=>`<article class="launch-profile-card">
+    <div class="launch-profile-head"><div class="profile-fire">♨</div><div><h3>${escapeHtml(p.name||'Profil')}</h3><small>${escapeHtml(p.version||'1.21.4')} · ${escapeHtml(p.loader||'fabric')}</small></div><span class="profile-state">${p.lastPlayed?'Ostatnio uruchomiono':'Nowy profil'}</span></div>
     <div class="profile-stat"><span>RAM</span><b>${Number(p.ram)||4} GB</b></div>
-    <div class="profile-stat"><span>Mod loader</span><b>${escapeHtml(p.loader)}</b></div>
-    <div class="profile-card-actions"><button class="btn primary" data-profile-play="${escapeHtml(p.id)}">▶ GRAJ</button><button class="btn secondary" data-profile-edit="${escapeHtml(p.id)}">⚙</button><button class="btn mini danger" data-profile-delete="${escapeHtml(p.id)}">♲</button></div>
-  </article>`).join(''):'<div class="empty profile-empty">Nie ma jeszcze profili. Kliknij „Nowy profil”.</div>';
-  box.querySelectorAll('[data-profile-play]').forEach(b=>b.addEventListener('click',async()=>{
-    const p=readLaunchProfiles().find(x=>x.id===b.dataset.profilePlay); if(!p)return;
-    $('gameVersion').value=p.version; $('loader').value=p.loader; $('ram').value=String(p.ram);
-    $('ramValue').textContent=p.ram+' GB'; $('versionBadge').textContent=p.version;
-    $('loaderBadge').textContent=p.loader.toUpperCase()+' LOADER'; $('homeRam').textContent=p.ram+' GB';
-    showPage('play');
-    if(!profile){alert('Najpierw zaloguj się na konto Microsoft lub ustaw nick offline.');return;}
-    try { await window.gazik.launchGame({ram:Number(p.ram),version:p.version,loader:p.loader}); p.lastPlayed=Date.now(); saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?p:x)); }
-    catch(e){alert('Nie udało się uruchomić profilu: '+e.message);}
-  }));
-  box.querySelectorAll('[data-profile-edit]').forEach(b=>b.addEventListener('click',()=>{
-    const p=readLaunchProfiles().find(x=>x.id===b.dataset.profileEdit); if(!p)return;
-    const name=prompt('Nazwa profilu:',p.name); if(name===null)return;
-    const version=prompt('Wersja Minecrafta:',p.version); if(version===null)return;
-    const ram=Number(prompt('Pamięć RAM (2–16 GB):',String(p.ram))); 
-    if(!name.trim()||!/^\d+\.\d+(\.\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
-    saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?{...p,name:name.trim(),version,ram}:p)); renderLaunchProfiles();
-  }));
-  box.querySelectorAll('[data-profile-delete]').forEach(b=>b.addEventListener('click',()=>{
-    const p=readLaunchProfiles().find(x=>x.id===b.dataset.profileDelete); if(!p)return;
-    if(confirm('Usunąć profil „'+p.name+'”?')){saveLaunchProfiles(readLaunchProfiles().filter(x=>x.id!==p.id));renderLaunchProfiles();}
-  }));
+    <div class="profile-stat"><span>Mod loader</span><b>${escapeHtml(p.loader||'fabric')}</b></div>
+    <div class="profile-card-actions"><button class="btn primary" type="button" data-profile-play="${escapeHtml(p.id)}">▶ GRAJ</button><button class="btn secondary" type="button" data-profile-edit="${escapeHtml(p.id)}">⚙ Edytuj</button><button class="btn mini danger" type="button" data-profile-delete="${escapeHtml(p.id)}">Usuń</button></div>
+    ${pendingDeleteProfileId===p.id?`<div class="profile-delete-confirm"><span>Usunąć profil „${escapeHtml(p.name)}”?</span><button class="btn mini danger" type="button" data-profile-confirm-delete="${escapeHtml(p.id)}">Tak, usuń</button><button class="btn mini secondary" type="button" data-profile-cancel-delete>Anuluj</button></div>`:''}
+  </article>`).join('');
+  const form=editingLaunchProfileId!==null?profileFormMarkup(profiles.find(p=>p.id===editingLaunchProfileId)||null):'';
+  box.innerHTML=form+cards+(!cards&&!form?'<div class="empty profile-empty">Nie ma jeszcze profili. Kliknij „Nowy profil”.</div>':'');
 }
-function createLaunchProfile(){
-  const name=prompt('Nazwa nowego profilu:','Mój profil'); if(name===null)return;
-  const version=prompt('Wersja Minecrafta:',$('gameVersion').value||'1.21.4'); if(version===null)return;
-  const ram=Number(prompt('Pamięć RAM (2–16 GB):',$('ram').value||'4'));
-  const loader=$('loader').value;
-  if(!name.trim()||!/^\d+\.\d+(\.\d+)?$/.test(version)||!Number.isFinite(ram)||ram<2||ram>16){alert('Nieprawidłowe dane profilu.');return;}
-  const a=readLaunchProfiles(); a.push({id:'p_'+Date.now().toString(36),name:name.trim(),version,ram,loader,lastPlayed:0});saveLaunchProfiles(a);renderLaunchProfiles();
+function openLaunchProfileForm(id=null){
+  editingLaunchProfileId=id===null?'':id;
+  pendingDeleteProfileId=null;
+  renderLaunchProfiles();
+  const form=$('launchProfileForm');
+  form?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  form?.querySelector('[name="name"]')?.focus();
 }
-if($('newProfile'))$('newProfile').addEventListener('click',createLaunchProfile);
-if($('refreshProfileCards'))$('refreshProfileCards').addEventListener('click',renderLaunchProfiles);
-if($('profileSearch'))$('profileSearch').addEventListener('input',renderLaunchProfiles);
-if($('page-profiles')){
-  if(!readLaunchProfiles().length){saveLaunchProfiles([{id:'default',name:'GazikClient',version:'1.21.4',ram:4,loader:'fabric',lastPlayed:0}]);}
+function handleLaunchProfileSubmit(form){
+  const data=new FormData(form);
+  const name=String(data.get('name')||'').trim();
+  const version=String(data.get('version')||'').trim();
+  const ram=Number(data.get('ram'));
+  const loader=String(data.get('loader')||'fabric');
+  const error=$('profileFormError');
+  if(!name||name.length>40){if(error)error.textContent='Podaj nazwę profilu (1–40 znaków).';return;}
+  if(!/^\\d{1,2}\\.\\d{1,2}(?:\\.\\d{1,2})?$/.test(version)){if(error)error.textContent='Podaj poprawną wersję, np. 1.21.4.';return;}
+  if(!Number.isFinite(ram)||ram<2||ram>16){if(error)error.textContent='Pamięć RAM musi wynosić od 2 do 16 GB.';return;}
+  if(!['fabric','forge','neoforge','vanilla'].includes(loader)){if(error)error.textContent='Wybierz prawidłowy mod loader.';return;}
+  const profiles=readLaunchProfiles();
+  if(editingLaunchProfileId){
+    const index=profiles.findIndex(p=>p.id===editingLaunchProfileId);
+    if(index<0){if(error)error.textContent='Nie znaleziono edytowanego profilu.';return;}
+    profiles[index]={...profiles[index],name,version,ram,loader};
+  }else{
+    profiles.push({id:'p_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,version,ram,loader,lastPlayed:0});
+  }
+  saveLaunchProfiles(profiles);
+  editingLaunchProfileId=null;
+  pendingDeleteProfileId=null;
   renderLaunchProfiles();
 }
+function onProfileCardsClick(event){
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.hasAttribute('data-profile-cancel')){editingLaunchProfileId=null;renderLaunchProfiles();return;}
+  if(button.hasAttribute('data-profile-cancel-delete')){pendingDeleteProfileId=null;renderLaunchProfiles();return;}
+  if(button.hasAttribute('data-profile-edit')){openLaunchProfileForm(button.dataset.profileEdit);return;}
+  if(button.hasAttribute('data-profile-delete')){pendingDeleteProfileId=button.dataset.profileDelete;renderLaunchProfiles();return;}
+  if(button.hasAttribute('data-profile-confirm-delete')){
+    const id=button.dataset.profileConfirmDelete;
+    saveLaunchProfiles(readLaunchProfiles().filter(p=>p.id!==id));
+    pendingDeleteProfileId=null;
+    renderLaunchProfiles();
+    return;
+  }
+  if(button.hasAttribute('data-profile-play')){
+    const p=readLaunchProfiles().find(x=>x.id===button.dataset.profilePlay);
+    if(!p)return;
+    $('gameVersion').value=p.version;
+    $('loader').value=p.loader;
+    $('ram').value=String(p.ram);
+    $('ramValue').textContent=p.ram+' GB';
+    $('versionBadge').textContent=p.version;
+    $('loaderBadge').textContent=p.loader.toUpperCase()+' LOADER';
+    $('homeRam').textContent=p.ram+' GB';
+    showPage('play');
+    if(!profile){alert('Najpierw zaloguj się na konto Microsoft lub ustaw nick offline.');return;}
+    window.gazik.launchGame({ram:Number(p.ram),version:p.version,loader:p.loader})
+      .then(()=>{p.lastPlayed=Date.now();saveLaunchProfiles(readLaunchProfiles().map(x=>x.id===p.id?p:x));})
+      .catch(e=>alert('Nie udało się uruchomić profilu: '+e.message));
+  }
+}
+function initLaunchProfiles(){
+  const box=$('profileCards');
+  if(!box||box.dataset.profileActionsReady==='1')return;
+  box.dataset.profileActionsReady='1';
+  box.addEventListener('click',onProfileCardsClick);
+  box.addEventListener('submit',event=>{
+    if(event.target?.id!=='launchProfileForm')return;
+    event.preventDefault();
+    handleLaunchProfileSubmit(event.target);
+  });
+  $('newProfile')?.addEventListener('click',()=>openLaunchProfileForm());
+  $('refreshProfileCards')?.addEventListener('click',renderLaunchProfiles);
+  $('profileSearch')?.addEventListener('input',renderLaunchProfiles);
+  renderLaunchProfiles();
+}
+initLaunchProfiles();
 function renderLocalFriends(){
   const box=$('localFriends');if(!box)return;
   let friends=[];try{friends=JSON.parse(localStorage.getItem('gazikclient.localFriends')||'[]')}catch{}
