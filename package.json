@@ -1,11 +1,11 @@
 {
   "name": "sakuraclient-launcher",
-  "version": "2.9.5",
+  "version": "2.9.6",
   "description": "SakuraClient Minecraft launcher with automatic updates",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis portable",
+    "dist:win": "electron-builder --win nsis",
     "pack:win": "electron-builder --win dir"
   },
   "devDependencies": {
