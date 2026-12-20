@@ -289,7 +289,7 @@ function renderUpdateStatus(status) {
   if(status.status==='checking'){state.textContent='Sprawdzanie aktualizacji…';detail.textContent='Łączenie z serwerem wydań SakuraClient.';}
   else if(status.status==='available'){state.textContent='Dostępna aktualizacja';version.textContent='Wersja '+(status.version||'');detail.textContent='Pobieranie rozpocznie się automatycznie.';}
   else if(status.status==='downloading'){state.textContent='Pobieranie aktualizacji · '+(status.percent||0)+'%';detail.textContent='Nie zamykaj launchera podczas pobierania.';progress.style.width=(status.percent||0)+'%';}
-  else if(status.status==='downloaded'){state.textContent='Aktualizacja gotowa do instalacji';version.textContent='Wersja '+(status.version||'');detail.textContent='Uruchom ponownie SakuraClient, aby zainstalować aktualizację.';progress.style.width='100%';install.hidden=false;}
+  else if(status.status==='downloaded'){state.textContent='Aktualizacja gotowa do instalacji';version.textContent='Wersja '+(status.version||'');detail.textContent='Aktualizacja zastąpi obecną instalację SakuraClient. Kliknij, aby zamknąć launcher i dokończyć instalację — bez osobnego Setup.exe.';progress.style.width='100%';install.hidden=false;}
   else if(status.status==='not-available'){state.textContent='Masz najnowszą wersję';version.textContent='SakuraClient '+(status.version||'');detail.textContent='Nie znaleziono nowszej wersji.';progress.style.width='0%';}
   else if(status.status==='error'){state.textContent='Nie udało się sprawdzić aktualizacji';detail.textContent=status.message||'Spróbuj ponownie później.';}
   else if(status.status==='manual'){state.textContent='Aktualizacje dostępne tylko w instalacji';detail.textContent='Zainstaluj wersję pobraną z oficjalnego instalatora.';}
@@ -299,7 +299,7 @@ if (window.gazik?.onUpdateStatus) window.gazik.onUpdateStatus(status=>{
   if(status.status==='checking')addLog('Sprawdzam aktualizacje SakuraClient...');
   else if(status.status==='available')addLog('Dostępna aktualizacja '+status.version+'; pobieranie w tle.');
   else if(status.status==='downloading')addLog('Pobieranie aktualizacji: '+status.percent+'%');
-  else if(status.status==='downloaded')addLog('Aktualizacja '+status.version+' jest gotowa do instalacji.');
+  else if(status.status==='downloaded')addLog('Aktualizacja '+status.version+' pobrana. Zostanie zastosowana w tej instalacji po zamknięciu launchera.');
   else if(status.status==='error')addLog('Aktualizator: '+status.message);
 });
 if($('checkUpdates'))$('checkUpdates').addEventListener('click',async()=>{
