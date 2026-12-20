@@ -39,7 +39,11 @@ public final class ClientConfig {
     public boolean showTntCountdown = false;
     public List<Waypoint> waypoints = new ArrayList<>();
     public List<String> friends = new ArrayList<>();
-    public boolean chatTimestamps=true, chatCompact=false, chatHideSystem=false, chatBackground=true;
+    public boolean chatTimestamps=false, chatCompact=false, chatHideSystem=false, chatBackground=true;
+    public boolean chatDisabled=false, chatColoredText=true, chatSmooth=true, chatKeepHistory=true;
+    public boolean chatUnlimitedHistory=true, chatServerTabs=true, chatServerSettings=true;
+    public float chatScale=0.52f, chatWidth=0.59f, chatBackgroundOpacity=0.50f, chatTextOpacity=1.0f, chatButtonScale=1.0f;
+    public String chatCopyShortcut="LEFT CTRL + PPM";
     public boolean interfaceScoreboard=true, interfaceBossbar=true, interfaceTitles=true, interfaceCleanHud=false;
     public float hudScale=1.0f;
     public int hudTextColor=0xFFFFF5FA, hudPanelColor=0xFF2B1D29, hudBorderColor=0xFFFFB7D5;
