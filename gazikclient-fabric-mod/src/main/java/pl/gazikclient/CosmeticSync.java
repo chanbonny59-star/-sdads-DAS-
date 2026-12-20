@@ -58,7 +58,19 @@ public final class CosmeticSync {
                     try {
                         JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
                         JsonObject player = root.getAsJsonObject("player");
-                        if (player != null) CACHE.put(key, player);
+                        if (player != null) {
+                            JsonObject normalized = player.deepCopy();
+                            if (!normalized.has("equipment") || !normalized.get("equipment").isJsonObject()) {
+                                JsonObject equipped = normalized.has("equipped") && normalized.get("equipped").isJsonObject()
+                                        ? normalized.getAsJsonObject("equipped") : new JsonObject();
+                                JsonObject equipment = new JsonObject();
+                                if (equipped.has("hat") && "hat_santa".equals(equipped.get("hat").getAsString())) {
+                                    equipment.addProperty("hat", "hat_santa");
+                                }
+                                normalized.add("equipment", equipment);
+                            }
+                            CACHE.put(key, normalized);
+                        }
                     } catch (Exception ignored) { }
                 }
             }).exceptionally(error -> {
