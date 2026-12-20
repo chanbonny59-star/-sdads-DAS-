@@ -252,3 +252,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .friend-request span{flex:1}
 .friend-request.pending{color:#c8a9bb}
 .local-friends h4{margin:12px 0 5px;color:#f3a5c8;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+
+
+/* Sakura profile editor dialog */
+.profile-dialog-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,5,12,.76);backdrop-filter:blur(8px)}
+.profile-dialog{width:min(460px,100%);padding:26px;border:1px solid rgba(255,183,213,.55);border-radius:18px;background:linear-gradient(145deg,#281a2a,#171321);box-shadow:0 24px 80px rgba(0,0,0,.65),0 0 35px rgba(255,105,165,.13);color:#fff3fa}
+.profile-dialog h2{margin:8px 0 22px;font-size:26px}
+.profile-dialog label{display:flex;flex-direction:column;gap:8px;margin:14px 0;color:#e8c9da;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.profile-dialog input:not([type=range]),.profile-dialog select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #67445c;border-radius:9px;background:#1b1421;color:#fff4fa;font:inherit;letter-spacing:normal;text-transform:none;outline:none}
+.profile-dialog input:focus,.profile-dialog select:focus{border-color:#ff9fc6;box-shadow:0 0 0 2px #ff9fc633}
+.profile-dialog input[type=range]{width:100%;accent-color:#ed82b1}
+.profile-ram-value{margin-left:auto;color:#ffb7d5;font-weight:700}
+.profile-dialog-error{min-height:18px;color:#ff9aaf;font-size:12px}
+.profile-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
