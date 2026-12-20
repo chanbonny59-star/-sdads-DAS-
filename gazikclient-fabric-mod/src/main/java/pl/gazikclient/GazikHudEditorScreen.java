@@ -200,16 +200,27 @@ public class GazikHudEditorScreen extends Screen {
     }
 
     private void renderInterfaceOptions(DrawContext ctx,int mx,int my) {
-        ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("USTAWIENIA INTERFEJSU"),x,y,0xFFFFB7D5);
-        optionRow(ctx,mx,my,"Pokaż tablicę wyników",c.interfaceScoreboard,x,y+22,w,0);
-        optionRow(ctx,mx,my,"Pokaż pasek bossów",c.interfaceBossbar,x,y+22,w,1);
-        optionRow(ctx,mx,my,"Pokaż tytuły i napisy",c.interfaceTitles,x,y+22,w,2);
-        optionRow(ctx,mx,my,"Tryb czystego HUD",c.interfaceCleanHud,x,y+22,w,3);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia interfejsu są zapisywane w konfiguracji klienta."),x,y+190,MUTED);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("Rozmiar HUD: "+String.format(java.util.Locale.ROOT,"%.2f",c.hudScale)+"x"),x,y+220,MUTED);
-        drawButton(ctx,"−",x,y+242,42,24,mx,my); drawButton(ctx,"+",x+50,y+242,42,24,mx,my);
-        drawButton(ctx,"Zmień kolor",x,y+274,130,24,mx,my);
+        ClientConfig c=ClientConfig.get();
+        int x=panelX+22,y=panelY+48,gap=14,colW=(panelW-58)/2,right=x+colW+gap;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WYGLĄD I OKNO"),x,y,0xFFFFB7D5);
+        chatToggle(ctx,x,y+18,colW,"Przyciemnianie ekranu w GUI","Przyciemnia tło ekranów menu",c.interfaceDimGui,mx,my);
+        chatToggle(ctx,x,y+56,colW,"Pełny ekran bez ramek","Używa trybu pełnoekranowego Minecrafta",c.interfaceBorderlessFullscreen,mx,my);
+        chatToggle(ctx,x,y+94,colW,"Ograniczaj graczy stojących w miejscu","Opcja zarezerwowana — brak bezpiecznego filtra",c.interfaceLimitIdlePlayers,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("KOSMETYKI"),x,y+146,0xFFFFB7D5);
+        chatToggle(ctx,x,y+164,colW,"Widoczność kosmetyków u innych graczy","Pokazuje dodatki z GazikClient",c.interfaceShowCosmetics,mx,my);
+        chatToggle(ctx,x,y+202,colW,"Ukrywaj kosmetyki podczas walki (30 s)","Ukrywa dodatki po zadaniu/otrzymaniu obrażeń",c.interfaceHideCosmeticsInCombat,mx,my);
+        chatToggle(ctx,x,y+240,colW,"Widoczność kosmetyków w podglądzie ekwipunku","Ustawienie podglądu",c.interfacePreviewCosmetics,mx,my);
+        chatToggle(ctx,x,y+278,colW,"Pokazuj rękawice w pierwszej osobie","Brak modelu rękawic w aktualnej wersji",c.interfaceFirstPersonGloves,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WIADOMOŚCI"),right,y,0xFFFFB7D5);
+        chatToggle(ctx,right,y+18,colW,"Powiadomienia o wiadomościach w grze","Powiadomienia klienta",c.interfaceMessageNotifications,mx,my);
+        chatToggle(ctx,right,y+56,colW,"Dźwięk powiadomienia o wiadomości","Sygnał dźwiękowy",c.interfaceMessageSounds,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WIELKOŚĆ TEKSTÓW MINECRAFTA"),right,y+112,0xFFFFB7D5);
+        chatSlider(ctx,right,y+142,colW,"Wielkość tytułu",c.titleTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+190,colW,"Wielkość podtytułu",c.subtitleTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+238,colW,"Wielkość actionbara",c.actionbarTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+286,colW,"Wielkość nazwy przedmiotu",c.itemNameTextScale,"%",mx,my);
+        chatSlider(ctx,right,y+334,colW,"Wielkość TAB",c.tabTextScale,"%",mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia zapisywane lokalnie."),right,y+382,MUTED);
     }
 
     private void renderFriends(DrawContext ctx,int mx,int my) {
@@ -300,11 +311,30 @@ public class GazikHudEditorScreen extends Screen {
         }
         if (hit(mx,my,panelX+panelW-34,top,22,22)) { close(); return true; }
 
-        if(tab==Tab.INTERFACE){
-            int sx=panelX+28,sy=panelY+310;ClientConfig c=ClientConfig.get();
-            if(hit(mx,my,sx,sy,42,24)){c.hudScale=Math.max(0.65f,c.hudScale-0.1f);ClientConfig.save();return true;}
-            if(hit(mx,my,sx+50,sy,42,24)){c.hudScale=Math.min(1.75f,c.hudScale+0.1f);ClientConfig.save();return true;}
-            if(hit(mx,my,sx,sy+32,130,24)){cycleHudColor(c);ClientConfig.save();return true;}
+        if(tab==Tab.INTERFACE) {
+            ClientConfig c=ClientConfig.get();
+            int x0=panelX+22,y0=panelY+66,gap=14,colW=(panelW-58)/2,right=x0+colW+gap;
+            if(hit(mx,my,x0,y0+18,colW,34))c.interfaceDimGui=!c.interfaceDimGui;
+            else if(hit(mx,my,x0,y0+56,colW,34)) {
+                c.interfaceBorderlessFullscreen=!c.interfaceBorderlessFullscreen;
+                MinecraftClient mc=MinecraftClient.getInstance();
+                mc.getWindow().toggleFullscreen();
+                mc.options.getFullscreen().setValue(c.interfaceBorderlessFullscreen);
+            }
+            else if(hit(mx,my,x0,y0+94,colW,34))c.interfaceLimitIdlePlayers=!c.interfaceLimitIdlePlayers;
+            else if(hit(mx,my,x0,y0+164,colW,34))c.interfaceShowCosmetics=!c.interfaceShowCosmetics;
+            else if(hit(mx,my,x0,y0+202,colW,34))c.interfaceHideCosmeticsInCombat=!c.interfaceHideCosmeticsInCombat;
+            else if(hit(mx,my,x0,y0+240,colW,34))c.interfacePreviewCosmetics=!c.interfacePreviewCosmetics;
+            else if(hit(mx,my,x0,y0+278,colW,34))c.interfaceFirstPersonGloves=!c.interfaceFirstPersonGloves;
+            else if(hit(mx,my,right,y0+18,colW,34))c.interfaceMessageNotifications=!c.interfaceMessageNotifications;
+            else if(hit(mx,my,right,y0+56,colW,34))c.interfaceMessageSounds=!c.interfaceMessageSounds;
+            else if(hit(mx,my,right,y0+142,colW,35))c.titleTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+190,colW,35))c.subtitleTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+238,colW,35))c.actionbarTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+286,colW,35))c.itemNameTextScale=sliderValue(mx,right,colW,0.5f,2.0f);
+            else if(hit(mx,my,right,y0+334,colW,35))c.tabTextScale=sliderValue(mx,right,colW,0.25f,1.0f);
+            else return true;
+            ClientConfig.save();return true;
         }
         if(tab==Tab.CHAT) {
             ClientConfig c=ClientConfig.get();
