@@ -1,7 +1,7 @@
 {
-  "name": "gazikclient-launcher",
+  "name": "sakuraclient-launcher",
   "version": "2.9.1",
-  "description": "GazikClient launcher with automatic local cosmetic profile sync and Fabric 3D renderers",
+  "description": "SakuraClient Minecraft launcher with automatic updates",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -20,8 +20,8 @@
     "electron-updater": "^6.6.2"
   },
   "build": {
-    "appId": "pl.gazikclient.launcher",
-    "productName": "GazikClient",
+    "appId": "pl.sakuraclient.launcher",
+    "productName": "SakuraClient",
     "directories": {
       "output": "release"
     },
@@ -34,7 +34,7 @@
         "nsis",
         "portable"
       ],
-      "artifactName": "GazikClient-${version}-${arch}.${ext}"
+      "artifactName": "SakuraClient-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -42,7 +42,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "artifactName": "GazikClient-${version}-${arch}.${ext}",
+    "artifactName": "SakuraClient-${version}-${arch}.${ext}",
     "extraResources": [
       {
         "from": "dist-mod/mods",
