@@ -300,11 +300,32 @@ public class GazikHudEditorScreen extends Screen {
         }
         if (hit(mx,my,panelX+panelW-34,top,22,22)) { close(); return true; }
 
-        if(tab==Tab.CHAT||tab==Tab.INTERFACE){
+        if(tab==Tab.INTERFACE){
             int sx=panelX+28,sy=panelY+310;ClientConfig c=ClientConfig.get();
             if(hit(mx,my,sx,sy,42,24)){c.hudScale=Math.max(0.65f,c.hudScale-0.1f);ClientConfig.save();return true;}
             if(hit(mx,my,sx+50,sy,42,24)){c.hudScale=Math.min(1.75f,c.hudScale+0.1f);ClientConfig.save();return true;}
             if(hit(mx,my,sx,sy+32,130,24)){cycleHudColor(c);ClientConfig.save();return true;}
+        }
+        if(tab==Tab.CHAT) {
+            ClientConfig c=ClientConfig.get();
+            int x0=panelX+22,y0=panelY+68,gap=14,colW=(panelW-58)/2,right=x0+colW+gap;
+            if(hit(mx,my,x0,y0+18,colW,34))c.chatDisabled=!c.chatDisabled;
+            else if(hit(mx,my,x0,y0+56,colW,34))c.chatColoredText=!c.chatColoredText;
+            else if(hit(mx,my,x0,y0+94,colW,34))c.chatTimestamps=!c.chatTimestamps;
+            else if(hit(mx,my,right,y0+18,colW,34))c.chatSmooth=!c.chatSmooth;
+            else if(hit(mx,my,right,y0+56,colW,34))c.chatKeepHistory=!c.chatKeepHistory;
+            else if(hit(mx,my,right,y0+94,colW,34))c.chatUnlimitedHistory=!c.chatUnlimitedHistory;
+            else if(hit(mx,my,right,y0+132,colW,34))c.chatServerTabs=!c.chatServerTabs;
+            else if(hit(mx,my,right,y0+170,colW,34))c.chatServerSettings=!c.chatServerSettings;
+            else if(hit(mx,my,x0,y0+358,colW,35)) {
+                c.chatCopyShortcut=c.chatCopyShortcut.equals("LEFT CTRL + PPM")?"SHIFT + PPM":"LEFT CTRL + PPM";
+            } else if(hit(mx,my,x0,y0+146,colW,35))c.chatScale=sliderValue(mx,x0,colW,0.25f,1.50f);
+            else if(hit(mx,my,x0,y0+194,colW,35))c.chatWidth=sliderValue(mx,x0,colW,0.30f,1.00f);
+            else if(hit(mx,my,x0,y0+242,colW,35))c.chatBackgroundOpacity=sliderValue(mx,x0,colW,0.0f,1.0f);
+            else if(hit(mx,my,x0,y0+290,colW,35))c.chatTextOpacity=sliderValue(mx,x0,colW,0.10f,1.0f);
+            else if(hit(mx,my,right,y0+224,colW,35))c.chatButtonScale=sliderValue(mx,right,colW,0.50f,1.50f);
+            else return true;
+            ClientConfig.save();return true;
         }
         if (tab == Tab.CHAT || tab == Tab.INTERFACE) {
             int ox=panelX+28, oy=panelY+90, ow=Math.min(520,panelW-56);
@@ -363,6 +384,11 @@ public class GazikHudEditorScreen extends Screen {
         }
         if(tab==Tab.FRIENDS && hit(mx,my,panelX+28,panelY+92,190,28)){MinecraftClient.getInstance().setScreen(new GazikFriendsScreen(this));return true;}
         return super.mouseClicked(mx,my,button);
+    }
+
+    private float sliderValue(double mouseX,int x,int width,float min,float max) {
+        float amount=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)width));
+        return min+amount*(max-min);
     }
 
     private void cycleHudColor(ClientConfig c){
