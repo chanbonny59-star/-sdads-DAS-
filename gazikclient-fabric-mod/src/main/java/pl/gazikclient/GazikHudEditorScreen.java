@@ -12,7 +12,7 @@ import net.minecraft.text.Text;
  * this avoids the default grey Minecraft buttons and vanilla background blur.
  */
 public class GazikHudEditorScreen extends Screen {
-    private enum Tab { MODULES, CHAT, INTERFACE, WAYPOINTS, PROFILES, ACCOUNTS, FRIENDS }
+    private enum Tab { MODULES, CHAT, INTERFACE, WAYPOINTS, FRIENDS }
     private Tab tab = Tab.MODULES;
     private String selected = "FPS";
     private int scroll = 0;
@@ -76,9 +76,7 @@ public class GazikHudEditorScreen extends Screen {
         drawTab(ctx, "Czat", Tab.CHAT, x + 94, top, 70);
         drawTab(ctx, "Interfejs", Tab.INTERFACE, x + 170, top, 88);
         drawTab(ctx, "Waypoints", Tab.WAYPOINTS, x + 264, top, 100);
-        drawTab(ctx, "Profile", Tab.PROFILES, x + 370, top, 76);
-        drawTab(ctx, "Konta", Tab.ACCOUNTS, x + 452, top, 70);
-        drawTab(ctx, "Znajomi", Tab.FRIENDS, x + 528, top, 78);
+        drawTab(ctx, "Znajomi", Tab.FRIENDS, x + 370, top, 78);
         drawButton(ctx, "Edytuj HUD", panelX + panelW - 142, top, 100, 22, mouseX, mouseY);
         drawButton(ctx, "×", panelX + panelW - 34, top, 22, 22, mouseX, mouseY);
 
@@ -86,8 +84,6 @@ public class GazikHudEditorScreen extends Screen {
         switch (tab) {
             case MODULES -> renderModules(ctx, mouseX, mouseY);
             case WAYPOINTS -> renderWaypoints(ctx, mouseX, mouseY);
-            case PROFILES -> renderProfiles(ctx, mouseX, mouseY);
-            case ACCOUNTS -> renderAccounts(ctx);
             case FRIENDS -> renderFriends(ctx, mouseX, mouseY);
             case CHAT -> renderChatOptions(ctx, mouseX, mouseY);
             case INTERFACE -> renderInterfaceOptions(ctx, mouseX, mouseY);
@@ -164,6 +160,9 @@ public class GazikHudEditorScreen extends Screen {
         optionRow(ctx,mx,my,"Ukrywaj wiadomości systemowe",c.chatHideSystem,x,y+22,w,2);
         optionRow(ctx,mx,my,"Tło pod wiadomościami",c.chatBackground,x,y+22,w,3);
         ctx.drawTextWithShadow(textRenderer,Text.literal("Zmiany są zapisywane lokalnie."),x,y+190,MUTED);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Rozmiar HUD: "+String.format(java.util.Locale.ROOT,"%.2f",c.hudScale)+"x"),x,y+220,MUTED);
+        drawButton(ctx,"−",x,y+242,42,24,mx,my); drawButton(ctx,"+",x+50,y+242,42,24,mx,my);
+        drawButton(ctx,"Zmień kolor",x,y+274,130,24,mx,my);
     }
     private void renderInterfaceOptions(DrawContext ctx,int mx,int my) {
         ClientConfig c=ClientConfig.get(); int x=panelX+28,y=panelY+68,w=Math.min(520,panelW-56);
@@ -173,6 +172,9 @@ public class GazikHudEditorScreen extends Screen {
         optionRow(ctx,mx,my,"Pokaż tytuły i napisy",c.interfaceTitles,x,y+22,w,2);
         optionRow(ctx,mx,my,"Tryb czystego HUD",c.interfaceCleanHud,x,y+22,w,3);
         ctx.drawTextWithShadow(textRenderer,Text.literal("Ustawienia interfejsu są zapisywane w konfiguracji klienta."),x,y+190,MUTED);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Rozmiar HUD: "+String.format(java.util.Locale.ROOT,"%.2f",c.hudScale)+"x"),x,y+220,MUTED);
+        drawButton(ctx,"−",x,y+242,42,24,mx,my); drawButton(ctx,"+",x+50,y+242,42,24,mx,my);
+        drawButton(ctx,"Zmień kolor",x,y+274,130,24,mx,my);
     }
 
     private void renderFriends(DrawContext ctx,int mx,int my) {
@@ -184,17 +186,22 @@ public class GazikHudEditorScreen extends Screen {
         if(ClientConfig.get().friends.isEmpty())ctx.drawTextWithShadow(textRenderer,Text.literal("Lista jest pusta — dodaj nick gracza."),x,y+68,MUTED);
     }
 
-    private void renderWaypoints(DrawContext ctx, int mx, int my) {
-        int x = panelX + 28, y = panelY + 66;
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Zapisane punkty: " + ClientConfig.get().waypoints.size()), x, y, 0xFFFFC5DE);
-        drawButton(ctx, "+ Zapisz moją pozycję", x, y + 28, 180, 26, mx, my);
-        drawButton(ctx, "Usuń ostatni punkt", x + 190, y + 28, 160, 26, mx, my);
-        int yy = y + 68;
-        for (var wp : ClientConfig.get().waypoints) {
-            ctx.drawTextWithShadow(textRenderer, Text.literal(wp.name + "  " + wp.x + " " + wp.y + " " + wp.z), x, yy, 0xFFFFEAF2);
-            yy += 18;
-            if (yy > panelY + panelH - 20) break;
+    private void renderWaypoints(DrawContext ctx,int mx,int my) {
+        int x=panelX+28,y=panelY+66;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("PUNKTY NA MAPIE · "+ClientConfig.get().waypoints.size()),x,y,0xFFFFC5DE);
+        drawButton(ctx,"+ Zapisz moją pozycję",x,y+28,180,26,mx,my);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Kliknij punkt, aby ustawić cel. Usuń usuwa wybrany punkt."),x,y+62,MUTED);
+        int yy=y+88;
+        for(var wp:ClientConfig.get().waypoints){
+            boolean active=wp.name.equals(ClientConfig.get().selectedWaypoint);
+            int rowW=Math.min(560,panelW-56);
+            ctx.fill(x,yy,x+rowW,yy+34,active?0xD85A3D55:0xB82B202D);
+            ctx.drawTextWithShadow(textRenderer,Text.literal((active?"✿ ":"")+wp.name+" · "+wp.dimension+" · X "+wp.x+" Y "+wp.y+" Z "+wp.z),x+8,yy+12,0xFFFFF5FA);
+            drawButton(ctx,"Usuń",x+rowW-64,yy+5,56,24,mx,my);
+            yy+=39;
+            if(yy>panelY+panelH-12)break;
         }
+        if(ClientConfig.get().waypoints.isEmpty())ctx.drawTextWithShadow(textRenderer,Text.literal("Nie masz jeszcze zapisanych punktów."),x,y+100,MUTED);
     }
 
     private void renderProfiles(DrawContext ctx, int mx, int my) {
@@ -252,14 +259,18 @@ public class GazikHudEditorScreen extends Screen {
         if (hit(mx,my,x+94,top,70,22)) { tab=Tab.CHAT; return true; }
         if (hit(mx,my,x+170,top,88,22)) { tab=Tab.INTERFACE; return true; }
         if (hit(mx,my,x+264,top,100,22)) { tab=Tab.WAYPOINTS; return true; }
-        if (hit(mx,my,x+370,top,76,22)) { tab=Tab.PROFILES; return true; }
-        if (hit(mx,my,x+452,top,70,22)) { tab=Tab.ACCOUNTS; return true; }
-        if (hit(mx,my,x+528,top,78,22)) { tab=Tab.FRIENDS; return true; }
+        if (hit(mx,my,x+370,top,78,22)) { tab=Tab.FRIENDS; return true; }
         if (hit(mx,my,panelX+panelW-142,top,100,22)) {
             MinecraftClient.getInstance().setScreen(new GazikHudLayoutScreen()); return true;
         }
         if (hit(mx,my,panelX+panelW-34,top,22,22)) { close(); return true; }
 
+        if(tab==Tab.CHAT||tab==Tab.INTERFACE){
+            int sx=panelX+28,sy=panelY+310;ClientConfig c=ClientConfig.get();
+            if(hit(mx,my,sx,sy,42,24)){c.hudScale=Math.max(0.65f,c.hudScale-0.1f);ClientConfig.save();return true;}
+            if(hit(mx,my,sx+50,sy,42,24)){c.hudScale=Math.min(1.75f,c.hudScale+0.1f);ClientConfig.save();return true;}
+            if(hit(mx,my,sx,sy+32,130,24)){cycleHudColor(c);ClientConfig.save();return true;}
+        }
         if (tab == Tab.CHAT || tab == Tab.INTERFACE) {
             int ox=panelX+28, oy=panelY+90, ow=Math.min(520,panelW-56);
             int row=(int)((my-oy)/38);
@@ -302,31 +313,28 @@ public class GazikHudEditorScreen extends Screen {
                 m.set().accept(!m.get().get()); ClientConfig.save(); return true;
             }
         } else if (tab == Tab.WAYPOINTS) {
-            int x0=panelX+28, y0=panelY+94;
-            if(hit(mx,my,x0,y0,180,26)) {
-                MinecraftClient c=MinecraftClient.getInstance();
-                if(c.player!=null&&c.world!=null) {
-                    var p=c.player.getBlockPos();
-                    String dim=c.world.getRegistryKey().getValue().toString();
-                    ClientConfig.get().waypoints.add(new ClientConfig.Waypoint("Punkt "+(ClientConfig.get().waypoints.size()+1),dim,p.getX(),p.getY(),p.getZ()));
-                    ClientConfig.save();
-                }
+            int x0=panelX+28,y0=panelY+94;
+            if(hit(mx,my,x0,y0,180,26)){
+                MinecraftClient mc=MinecraftClient.getInstance();
+                if(mc.player!=null&&mc.world!=null){var p=mc.player.getBlockPos();String dim=mc.world.getRegistryKey().getValue().toString();ClientConfig c=ClientConfig.get();String name="Punkt "+(c.waypoints.size()+1);c.waypoints.add(new ClientConfig.Waypoint(name,dim,p.getX(),p.getY(),p.getZ()));c.selectedWaypoint=name;ClientConfig.save();}
                 return true;
             }
-            if(hit(mx,my,x0+190,y0,160,26)) {
-                var list=ClientConfig.get().waypoints;
-                if(!list.isEmpty()) list.remove(list.size()-1);
-                ClientConfig.save(); return true;
+            int yy=panelY+66+88,rowW=Math.min(560,panelW-56);
+            for(int i=0;i<ClientConfig.get().waypoints.size();i++){
+                if(hit(mx,my,x0,yy,rowW-70,34)){ClientConfig.get().selectedWaypoint=ClientConfig.get().waypoints.get(i).name;ClientConfig.save();return true;}
+                if(hit(mx,my,x0+rowW-64,yy+5,56,24)){var list=ClientConfig.get().waypoints;String removed=list.remove(i).name;if(removed.equals(ClientConfig.get().selectedWaypoint))ClientConfig.get().selectedWaypoint="";ClientConfig.save();return true;}
+                yy+=39;if(yy>panelY+panelH-12)break;
             }
-        } else if (tab == Tab.PROFILES) {
-            int x0=panelX+28, y0=panelY+96;
-            if(hit(mx,my,x0,y0,140,28)) { saveSettingsProfile(); return true; }
-            if(hit(mx,my,x0+150,y0,150,28)) { loadSettingsProfile(); return true; }
         }
         if(tab==Tab.FRIENDS && hit(mx,my,panelX+28,panelY+92,190,28)){MinecraftClient.getInstance().setScreen(new GazikFriendsScreen(this));return true;}
         return super.mouseClicked(mx,my,button);
     }
 
+    private void cycleHudColor(ClientConfig c){
+        if(c.hudTextColor==0xFFFFF5FA){c.hudTextColor=0xFFFFB7D5;c.hudBorderColor=0xFFFF78B7;}
+        else if(c.hudTextColor==0xFFFFB7D5){c.hudTextColor=0xFFDCCBFF;c.hudBorderColor=0xFFB69AFF;}
+        else{c.hudTextColor=0xFFFFF5FA;c.hudBorderColor=0xFFFFB7D5;}
+    }
     private static boolean hit(double mx,double my,int x,int y,int w,int h) {
         return mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
     }

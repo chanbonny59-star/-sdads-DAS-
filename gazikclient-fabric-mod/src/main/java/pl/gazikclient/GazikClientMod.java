@@ -136,7 +136,14 @@ public class GazikClientMod implements ClientModInitializer {
                     if (wp.dimension != null && !wp.dimension.equals(dimension)) continue;
                     double dx=wp.x-client.player.getX(), dy=wp.y-client.player.getY(), dz=wp.z-client.player.getZ();
                     int distance=(int)Math.sqrt(dx*dx+dy*dy+dz*dz);
-                    panel(context, client, wp.name + " ["+wp.x+" "+wp.y+" "+wp.z+"] "+distance+"m", 8, wy);
+                    String direction="";
+                    if(wp.name.equals(cfg.selectedWaypoint)){
+                        double targetYaw=Math.toDegrees(Math.atan2(dz,dx))-90.0;
+                        double relative=Math.toRadians(targetYaw-client.player.getYaw());
+                        int sector=Math.floorMod((int)Math.round(relative/(Math.PI/4)),8);
+                        direction=new String[]{"↑","↗","→","↘","↓","↙","←","↖"}[sector]+" ";
+                    }
+                    panel(context, client, (wp.name.equals(cfg.selectedWaypoint)?"✿ "+direction:"")+wp.name+" ["+wp.x+" "+wp.y+" "+wp.z+"] "+distance+"m", 8, wy);
                     wy += 16;
                 }
             }
@@ -175,7 +182,18 @@ public class GazikClientMod implements ClientModInitializer {
     }
 
     private static void panel(net.minecraft.client.gui.DrawContext ctx, MinecraftClient client, String value, int x, int y) {
-        int w=client.textRenderer.getWidth(value)+10; ctx.fill(x,y,x+w,y+15,0xCC101014); ctx.drawBorder(x,y,w,15,0xFFE6EAF2); ctx.drawTextWithShadow(client.textRenderer,value,x+5,y+4,0xFFFFFFFF);
+        ClientConfig c=ClientConfig.get();
+        float scale=Math.max(0.65f,Math.min(1.75f,c.hudScale));
+        int w=client.textRenderer.getWidth(value)+10;
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x,y,0);
+        ctx.getMatrices().scale(scale,scale,1.0f);
+        int alpha=(int)(Math.max(0.1f,Math.min(1.0f,c.hudBackgroundAlpha))*255.0f);
+        int bg=(alpha<<24)|(c.hudPanelColor&0x00FFFFFF);
+        ctx.fill(0,0,w,15,bg);
+        ctx.drawBorder(0,0,w,15,c.hudBorderColor);
+        ctx.drawTextWithShadow(client.textRenderer,value,5,4,c.hudTextColor);
+        ctx.getMatrices().pop();
     }
 
     private static void drawKey(net.minecraft.client.gui.DrawContext ctx, MinecraftClient client,
