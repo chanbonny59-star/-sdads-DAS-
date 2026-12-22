@@ -36,12 +36,11 @@ async function updateDiscordPresence() {
     const activity = {
       details: ctx.playing ? 'Playing Minecraft' : 'Browsing SakuraClient',
       state: ctx.playing ? (prefs.discordShowServer && ctx.serverName ? 'Server: '+ctx.serverName : 'Minecraft Java Edition') : 'Minecraft Launcher',
-      largeImageKey: 'sakuraclient', largeImageText: 'SakuraClient',
       instance: false
     };
     if (prefs.discordShowFps && Number.isFinite(ctx.fps)) activity.state += ' · '+ctx.fps+' FPS';
     await discordClient.setActivity(activity);
-  } catch (e) { log('Discord Rich Presence: '+(e.message||e)); await stopDiscordPresence(); }
+  } catch (e) { log('Discord Rich Presence — błąd połączenia lub wysyłania aktywności: '+(e.stack||e.message||e)); await stopDiscordPresence(); }
 }
 ipcMain.handle('discord-presence-context', async (_, context) => {
   discordPresenceContext = { ...discordPresenceContext, ...(context||{}) };
