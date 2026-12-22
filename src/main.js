@@ -206,6 +206,14 @@ function writeModApiConfig() {
   fs.mkdirSync(configDir, { recursive: true });
   fs.writeFileSync(path.join(configDir, 'gazikclient-api.txt'), gazikApiBase.replace(/\/+$/, ''), 'utf8');
 }
+function writeLocalCosmetics(equipment) {
+  const configDir = path.join(gameDir(), 'config');
+  fs.mkdirSync(configDir, { recursive: true });
+  const hat = equipment && equipment.hat === 'hat_santa' ? 'hat_santa' : null;
+  fs.writeFileSync(path.join(configDir, 'sakuraclient-cosmetics.json'), JSON.stringify({ hat }), 'utf8');
+  return { hat };
+}
+ipcMain.handle('gazik-local-cosmetics', async (_, equipment) => writeLocalCosmetics(equipment));
 async function gazikApi(route, options={}) {
   const headers={'content-type':'application/json',...(options.headers||{})};
   if(gazikApiToken)headers.authorization=`Bearer ${gazikApiToken}`;
