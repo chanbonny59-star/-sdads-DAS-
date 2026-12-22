@@ -11,6 +11,42 @@ const { Client, Authenticator } = require('minecraft-launcher-core');
 const { Auth } = require('msmc');
 const { fabric, forge, neoforge } = require('tomate-loaders');
 const { autoUpdater } = require('electron-updater');
+const DiscordRPC = require('discord-rpc');
+const DISCORD_CLIENT_ID = '1585002680852418733';
+DiscordRPC.register(DISCORD_CLIENT_ID);
+let discordClient = null, discordReady = false;
+let discordPresenceContext = { playing:false, playerName:null, serverName:null, fps:null };
+async function stopDiscordPresence() {
+  discordReady = false;
+  if (discordClient) { try { await discordClient.clearActivity(); await discordClient.destroy(); } catch {} }
+  discordClient = null;
+}
+async function updateDiscordPresence() {
+  const prefs = readSettings();
+  if (!prefs.discordPresence) { await stopDiscordPresence(); return; }
+  try {
+    if (!discordClient) {
+      discordClient = new DiscordRPC.Client({ transport: 'ipc' });
+      discordClient.on('ready', () => { discordReady = true; updateDiscordPresence().catch(()=>{}); });
+      discordClient.on('disconnected', () => { discordReady = false; discordClient = null; });
+      await discordClient.login({ clientId: DISCORD_CLIENT_ID });
+    }
+    if (!discordReady) return;
+    const ctx = discordPresenceContext;
+    const activity = {
+      details: ctx.playing ? 'Playing Minecraft' : 'Browsing SakuraClient',
+      state: ctx.playing ? (prefs.discordShowServer && ctx.serverName ? 'Server: '+ctx.serverName : 'Minecraft Java Edition') : 'Minecraft Launcher',
+      largeImageKey: 'sakuraclient', largeImageText: 'SakuraClient',
+      instance: false
+    };
+    if (prefs.discordShowFps && Number.isFinite(ctx.fps)) activity.state += ' · '+ctx.fps+' FPS';
+    await discordClient.setActivity(activity);
+  } catch (e) { log('Discord Rich Presence: '+(e.message||e)); await stopDiscordPresence(); }
+}
+ipcMain.handle('discord-presence-context', async (_, context) => {
+  discordPresenceContext = { ...discordPresenceContext, ...(context||{}) };
+  await updateDiscordPresence(); return true;
+});
 
 // electron-updater pobiera aktualizację w tle i instaluje ją do istniejącego katalogu
 // aplikacji przy zamykaniu launchera — bez pobierania/uruchamiania osobnego Setup.exe.
@@ -56,7 +92,7 @@ function cleanupOldLogs(days) {
   }
 }
 ipcMain.handle('settings-get',()=>readSettings());
-ipcMain.handle('settings-save',(_,value)=>writeSettings(value));
+ipcMain.handle('settings-save',async(_,value)=>{ const saved=writeSettings(value); await updateDiscordPresence(); return saved; });
 ipcMain.handle('settings-pick-folder',async(_,current)=>{
   const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],defaultPath:current||app.getPath('documents')});
   return result.canceled?null:result.filePaths[0];
@@ -332,7 +368,7 @@ app.whenReady().then(async () => {
   try { installBundledGazikMod(); }
   catch (e) { log(`AUTOMATYCZNA INSTALACJA MODÓW: ${e.message}`); }
 });
-app.on('before-quit', stopBundledGazikApi);
+app.on('before-quit', () => { stopBundledGazikApi(); stopDiscordPresence(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 ipcMain.handle('open-external', async (_, url) => {
