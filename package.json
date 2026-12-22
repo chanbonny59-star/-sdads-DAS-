@@ -1,6 +1,6 @@
 {
   "name": "sakuraclient-launcher",
-  "version": "2.10.4",
+  "version": "2.10.5",
   "description": "SakuraClient Minecraft launcher with automatic updates",
   "main": "src/main.js",
   "scripts": {
@@ -22,17 +22,10 @@
   "build": {
     "appId": "pl.gazikclient.launcher",
     "productName": "SakuraClient",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "src/**/*",
-      "package.json"
-    ],
+    "directories": { "output": "release" },
+    "files": ["src/**/*", "package.json"],
     "win": {
-      "target": [
-        "nsis"
-      ],
+      "target": ["nsis"],
       "artifactName": "SakuraClient-${version}-${arch}-Setup.${ext}",
       "icon": "build/sakuraclient.ico"
     },
@@ -47,29 +40,11 @@
     },
     "artifactName": "SakuraClient-${version}-${arch}.${ext}",
     "extraResources": [
-      {
-        "from": "dist-mod/mods",
-        "to": "mods",
-        "filter": [
-          "**/*.jar"
-        ]
-      },
-      {
-        "from": "gazikclient-backend",
-        "to": "gazikclient-backend",
-        "filter": [
-          "server.js",
-          "package.json"
-        ]
-      }
+      { "from": "dist-mod/mods", "to": "mods", "filter": ["**/*.jar"] },
+      { "from": "gazikclient-backend", "to": "gazikclient-backend", "filter": ["server.js", "package.json"] }
     ],
     "publish": [
-      {
-        "provider": "github",
-        "owner": "chanbonny59-star",
-        "repo": "-sdads-DAS-",
-        "releaseType": "release"
-      }
+      { "provider": "github", "owner": "chanbonny59-star", "repo": "-sdads-DAS-", "releaseType": "release" }
     ]
   }
 }
