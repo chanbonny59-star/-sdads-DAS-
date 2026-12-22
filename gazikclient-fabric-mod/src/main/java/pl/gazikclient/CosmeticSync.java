@@ -47,21 +47,44 @@ public final class CosmeticSync {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null && client.player != null
                 && client.player.getGameProfile().getName().equalsIgnoreCase(minecraftName)) {
-            try {
-                Path local = FabricLoader.getInstance().getConfigDir().resolve("sakuraclient-cosmetics.json");
-                if (Files.exists(local)) {
-                    JsonObject saved = JsonParser.parseString(Files.readString(local)).getAsJsonObject();
-                    if (saved.has("hat") && "hat_santa".equals(saved.get("hat").getAsString())) {
-                        JsonObject profile = new JsonObject();
-                        JsonObject equipment = new JsonObject();
-                        equipment.addProperty("hat", "hat_santa");
-                        profile.add("equipment", equipment);
-                        return profile;
-                    }
-                }
-            } catch (Exception ignored) { }
+            JsonObject local = getLocalCosmetics();
+            if (local != null) return local;
         }
         return CACHE.get(minecraftName.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /**
+     * Resolve cosmetics by the rendered entity id first. Display names can differ
+     * from the authenticated Minecraft profile name (scoreboard/team formatting,
+     * nick plugins, etc.), so the local player's cosmetic must not depend on state.name.
+     */
+    public static JsonObject get(String minecraftName, int renderedEntityId) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && client.player != null
+                && client.player.getId() == renderedEntityId) {
+            JsonObject local = getLocalCosmetics();
+            if (local != null) return local;
+        }
+        return get(minecraftName);
+    }
+
+    private static JsonObject getLocalCosmetics() {
+        try {
+            Path local = FabricLoader.getInstance().getConfigDir().resolve("sakuraclient-cosmetics.json");
+            if (!Files.exists(local)) return null;
+            JsonObject saved = JsonParser.parseString(Files.readString(local)).getAsJsonObject();
+            if (saved.has("hat") && saved.get("hat").isJsonPrimitive()
+                    && "hat_santa".equals(saved.get("hat").getAsString())) {
+                JsonObject profile = new JsonObject();
+                JsonObject equipment = new JsonObject();
+                equipment.addProperty("hat", "hat_santa");
+                profile.add("equipment", equipment);
+                return profile;
+            }
+        } catch (Exception error) {
+            System.err.println("[GazikClient] Nie można odczytać lokalnych kosmetyków: " + error.getMessage());
+        }
+        return null;
     }
 
     private static void requestProfile(String name, long now) {
