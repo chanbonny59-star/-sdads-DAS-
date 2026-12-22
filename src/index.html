@@ -118,9 +118,9 @@
 <div class="path-setting"><label>Plik wspólnej listy serwerów (servers.dat)</label><div><input id="prefServers" readonly><button class="btn secondary" data-pick="prefServers">📁</button></div></div><small class="hint">Wybór folderu zapisuje ścieżkę. Nie przenosi istniejących plików.</small>
 </section>
 <section class="panel settings-card"><h3>◉ Discord Rich Presence</h3>
-<label class="setting-row"><span>Pokaż aktywność SakuraClient na Discordzie<small>Udostępnianie aktywności wymaga połączenia z aplikacją Discord.</small></span><input id="prefDiscord" type="checkbox" disabled></label>
-<label class="setting-row"><span>Pokaż serwer</span><input id="prefDiscordServer" type="checkbox" disabled></label>
-<label class="setting-row"><span>Pokaż FPS</span><input id="prefDiscordFps" type="checkbox" disabled></label><small class="hint">Integracja Discord Rich Presence nie jest jeszcze dostępna w tej wersji launchera.</small>
+<label class="setting-row"><span>Pokaż aktywność SakuraClient na Discordzie<small>Udostępnianie aktywności wymaga połączenia z aplikacją Discord.</small></span><input id="prefDiscord" type="checkbox"></label>
+<label class="setting-row"><span>Pokaż serwer</span><input id="prefDiscordServer" type="checkbox"></label>
+<label class="setting-row"><span>Pokaż FPS</span><input id="prefDiscordFps" type="checkbox"></label><small class="hint">Wymaga uruchomionej aplikacji Discord na komputerze. Status pokazuje launcher lub grę.</small>
 </section>
 <section class="panel settings-card"><h3>♢ Zapisywanie sesji</h3><div class="setting-options session-options"><label><input type="radio" name="prefSession" value="secure" checked> Magazyn systemowy <small>Zalecane · chronione przez system.</small></label><label><input type="radio" name="prefSession" value="file"> Plik na tym komputerze <small>Bez szyfrowania. Mniej bezpieczne.</small></label></div><small class="hint">Ta opcja zostanie zastosowana do zapisu sesji kont po wdrożeniu obsługi obu magazynów.</small></section>
 <section class="panel settings-card"><h3>📁 Folder launchera</h3><p class="path" id="gamePath">Folder danych SakuraClient</p><button class="btn primary" id="openFolder">Otwórz folder</button></section>
