@@ -91,7 +91,7 @@ public final class GazikCosmeticFeatureRenderer
                        PlayerEntityRenderState state, float limbAngle, float limbDistance) {
         if (!ClientConfig.get().interfaceShowCosmetics) return;
         if (state == null || state.name == null || state.name.isBlank()) return;
-        JsonObject profile = CosmeticSync.get(state.name);
+        JsonObject profile = CosmeticSync.get(state.name, state.id);
         if (profile == null) return;
         JsonObject equipment = profile.has("equipment") && profile.get("equipment").isJsonObject()
                 ? profile.getAsJsonObject("equipment") : new JsonObject();
