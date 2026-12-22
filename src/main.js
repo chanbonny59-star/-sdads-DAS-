@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const os = require('os');
 const { spawnSync, spawn } = require('child_process');
 const { pipeline } = require('stream/promises');
@@ -123,6 +124,17 @@ function installBundledGazikMod() {
 let gazikApiProcess = null;
 const gazikApiPort = 18787;
 const gazikApiData = () => path.join(app.getPath('userData'), 'gazikclient-api-data');
+const gazikSecretFile = () => path.join(app.getPath('userData'), 'gazikclient-secret');
+function getGazikSecret() {
+  try {
+    const saved = fs.readFileSync(gazikSecretFile(), 'utf8').trim();
+    if (saved.length >= 32) return saved;
+  } catch {}
+  const secret = crypto.randomBytes(48).toString('hex');
+  fs.mkdirSync(app.getPath('userData'), { recursive: true });
+  fs.writeFileSync(gazikSecretFile(), secret, { encoding: 'utf8', mode: 0o600 });
+  return secret;
+}
 function bundledApiPath() {
   const candidates = [
     path.join(process.resourcesPath || '', 'gazikclient-backend', 'server.js'),
@@ -146,7 +158,7 @@ async function startBundledGazikApi() {
   }
   gazikApiProcess = spawn(process.execPath, [script], {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', HOST: '127.0.0.1',
-      PORT: String(gazikApiPort), GAZIK_DATA_DIR: gazikApiData() },
+      PORT: String(gazikApiPort), GAZIK_DATA_DIR: gazikApiData(), GAZIK_SECRET: getGazikSecret() },
     windowsHide: true, stdio: 'ignore'
   });
   gazikApiProcess.on('error', e => log(`Nie udało się uruchomić serwera kont: ${e.message}`));
