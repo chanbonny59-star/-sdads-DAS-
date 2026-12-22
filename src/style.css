@@ -261,3 +261,35 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .update-detail{display:block;color:#b49eaa;font-size:10px;line-height:1.5;min-height:30px}
 .update-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .update-actions .btn{font-size:10px}
+
+
+/* Detailed settings layout */
+.settings-grid{display:grid;gap:14px;max-width:980px}
+.settings-card{padding:20px 22px;margin:0}
+.settings-card h3{margin:0 0 15px;font-size:17px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid var(--border);font-size:13px}
+.setting-row:last-child{border-bottom:0}
+.setting-row>span{display:grid;gap:5px;font-weight:650}
+.setting-row small,.path-setting label{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.setting-row>input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto}
+.setting-row select{min-width:190px;padding:10px}
+.setting-options{display:flex;gap:8px;flex-wrap:wrap}
+.setting-options label{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--border);background:var(--surface2);border-radius:7px;font-size:12px}
+.setting-options input{accent-color:var(--accent)}
+.setting-size{display:flex;align-items:end;gap:10px}
+.setting-size label{display:grid;gap:7px;font-size:11px;color:var(--muted)}
+.setting-size input{width:150px;padding:10px}
+.path-setting{display:grid;gap:7px;margin:12px 0}
+.path-setting>div{display:flex;gap:8px}
+.path-setting input{flex:1;min-width:0;padding:10px}
+.path-setting button{min-width:44px}
+.session-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.session-options label{display:grid;grid-template-columns:auto 1fr;align-items:center}
+.session-options small{grid-column:2;color:var(--muted)}
+.settings-savebar{max-width:980px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 25px}
+.theme-light-brown{--bg:#e9d8c6;--surface:#f4e8da;--surface2:#e8d5c0;--border:#b99a7c;--text:#352316;--muted:#755c48;color:#352316}
+.theme-light-brown .main,.theme-light-brown .page{color:#352316}
+.theme-light-brown .panel,.theme-light-brown .settings-card{background:#f4e8da!important;border-color:#b99a7c!important}
+.theme-light-brown .setting-options label{background:#ead8c5;color:#352316}
+.theme-light-brown input,.theme-light-brown select{background:#fff8ef!important;color:#352316!important;border-color:#b99a7c!important}
+@media(max-width:700px){.setting-row{align-items:flex-start;flex-direction:column}.setting-size{width:100%}.setting-size input{width:100%}.setting-size label{flex:1;min-width:0}.session-options{grid-template-columns:1fr}.settings-savebar{align-items:flex-start;flex-direction:column}}
