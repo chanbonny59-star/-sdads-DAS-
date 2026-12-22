@@ -100,7 +100,32 @@
  </div>
 </div></section>
 <section class="page" id="page-versions"><header><div><div class="eyebrow">PROFILE GRY</div><h1>Wersje i <em>instalacje</em></h1><p>Każda wersja korzysta z osobnego katalogu versions.</p></div></header><div class="panel"><div class="toolbar"><h3>POBRANE INSTALACJE</h3><button class="btn secondary" id="refreshVersions">Odśwież</button></div><div id="versionsList" class="file-list"></div><p class="hint">Wybierz wersję Minecrafta i loader na ekranie Graj. Instalacja pobierze się podczas pierwszego uruchomienia.</p></div></section>
-<section class="page" id="page-settings"><header><div><div class="eyebrow">KONFIGURACJA</div><h1>Ustawienia <em>launchera</em></h1><p>Folder danych i pomoc.</p></div></header><div class="panel"><h3>FOLDER GRY</h3><p class="path" id="gamePath">Folder danych GazikClient</p><button class="btn primary" id="openFolder">Otwórz folder gry</button><div class="divider"></div><h3>WAŻNE INFORMACJE</h3><p class="hint">Java: launcher automatycznie pobierze prywatną Javę, jeśli nie znajdzie odpowiedniej wersji. Microsoft: konto musi posiadać Minecraft Java Edition. Profile offline działają wyłącznie na serwerach offline-mode.</p><p class="hint">Mody: pliki .jar. Resource packi: .zip. Pluginy serwerowe nie są modami klienta.</p></div></section>
+<section class="page" id="page-settings">
+<header><div><div class="eyebrow">KONFIGURACJA</div><h1>Ustawienia <em>launchera</em></h1><p>Dostosuj wygląd, uruchamianie gry i wspólne foldery.</p></div></header>
+<div class="settings-grid">
+<section class="panel settings-card"><h3>⚙ Launcher</h3>
+<label class="setting-row"><span>Język</span><select id="prefLanguage"><option value="pl">Polski</option><option value="en">English</option></select></label>
+<div class="setting-row"><span>Kolor</span><div class="setting-options"><label><input type="radio" name="prefTheme" value="light"> Jasny brązowy</label><label><input type="radio" name="prefTheme" value="dark"> Ciemny brązowy</label></div></div>
+<label class="setting-row"><span>Kosmetyki na stronie głównej</span><input id="prefHomeCosmetics" type="checkbox"></label>
+<label class="setting-row"><span>Ukryj launcher podczas gry<small>Okno wróci po zamknięciu Minecrafta.</small></span><input id="prefHideLauncher" type="checkbox"></label>
+<label class="setting-row"><span>Usuwaj stare logi gry<small>Dotyczy spakowanych logów i raportów awarii.</small></span><select id="prefCleanup"><option value="0">Nigdy</option><option value="7">Po 7 dniach</option><option value="30">Po 30 dniach</option><option value="90">Po 90 dniach</option></select></label>
+</section>
+<section class="panel settings-card"><h3>▧ Paczki zasobów</h3><label class="setting-row"><span>Sugeruj mody wymagane przez tekstury<small>Ostrzegaj przed grą, gdy aktywna paczka potrzebuje obsługi CIT.</small></span><input id="prefCIT" type="checkbox"></label></section>
+<section class="panel settings-card"><h3>▣ Okno gry</h3><label class="setting-row"><span>Pełny ekran</span><input id="prefFullscreen" type="checkbox"></label><div class="setting-row"><span>Rozdzielczość okna</span><div class="setting-size"><label>Szerokość (px)<input id="prefWidth" type="number" min="800" max="3840" step="1"></label><b>×</b><label>Wysokość (px)<input id="prefHeight" type="number" min="600" max="2160" step="1"></label></div></div><small class="hint">Puste pola pozostawiają domyślny rozmiar okna.</small></section>
+<section class="panel settings-card"><h3>▱ Wspólne dane gry</h3>
+<div class="path-setting"><label>Folder wspólnych światów</label><div><input id="prefSaves" readonly><button class="btn secondary" data-pick="prefSaves">📁</button></div></div>
+<div class="path-setting"><label>Folder wspólnych texture packów</label><div><input id="prefPacks" readonly><button class="btn secondary" data-pick="prefPacks">📁</button></div></div>
+<div class="path-setting"><label>Plik wspólnej listy serwerów (servers.dat)</label><div><input id="prefServers" readonly><button class="btn secondary" data-pick="prefServers">📁</button></div></div><small class="hint">Wybór folderu zapisuje ścieżkę. Nie przenosi istniejących plików.</small>
+</section>
+<section class="panel settings-card"><h3>◉ Discord Rich Presence</h3>
+<label class="setting-row"><span>Pokaż aktywność SakuraClient na Discordzie<small>Udostępnianie aktywności wymaga połączenia z aplikacją Discord.</small></span><input id="prefDiscord" type="checkbox" disabled></label>
+<label class="setting-row"><span>Pokaż serwer</span><input id="prefDiscordServer" type="checkbox" disabled></label>
+<label class="setting-row"><span>Pokaż FPS</span><input id="prefDiscordFps" type="checkbox" disabled></label><small class="hint">Integracja Discord Rich Presence nie jest jeszcze dostępna w tej wersji launchera.</small>
+</section>
+<section class="panel settings-card"><h3>♢ Zapisywanie sesji</h3><div class="setting-options session-options"><label><input type="radio" name="prefSession" value="secure" checked> Magazyn systemowy <small>Zalecane · chronione przez system.</small></label><label><input type="radio" name="prefSession" value="file"> Plik na tym komputerze <small>Bez szyfrowania. Mniej bezpieczne.</small></label></div><small class="hint">Ta opcja zostanie zastosowana do zapisu sesji kont po wdrożeniu obsługi obu magazynów.</small></section>
+<section class="panel settings-card"><h3>📁 Folder launchera</h3><p class="path" id="gamePath">Folder danych SakuraClient</p><button class="btn primary" id="openFolder">Otwórz folder</button></section>
+</div><div class="settings-savebar"><span id="settingsSaved" class="hint">Zmiany są zapisywane automatycznie.</span><button class="btn primary" id="savePreferences">Zapisz ustawienia</button></div>
+</section>
 <section class="page" id="page-profiles">
 <header class="page-toolbar"><div><div class="eyebrow">TWOJE INSTALACJE</div><h1>Moje <em>profile</em></h1><p>Zarządzaj osobnymi konfiguracjami Minecrafta.</p></div><button class="btn primary" id="newProfile">＋ Nowy profil</button></header>
 <div class="profile-tools"><input id="profileSearch" placeholder="Szukaj profilu"><button class="btn secondary" id="refreshProfileCards">⟳ Odśwież</button></div>
