@@ -20,6 +20,48 @@ autoUpdater.allowDowngrade = false;
 autoUpdater.logger = console;
 
 let win, currentAuthorization = null, currentProfile = null, gameProcess = null, launching = false;
+
+// Persistent launcher preferences (kept separately from game files).
+const settingsFile = () => path.join(app.getPath('userData'), 'launcher-settings.json');
+const defaultSettings = {
+  language:'pl', theme:'dark', homeCosmetics:true, hideLauncherDuringGame:false,
+  cleanupDays:30, warnCIT:true, fullscreen:false, windowWidth:1280, windowHeight:720,
+  sharedSaves:'', sharedResourcepacks:'', sharedServers:'', discordPresence:false,
+  discordShowServer:true, discordShowFps:true, sessionStorage:'secure'
+};
+function readSettings() {
+  try { return { ...defaultSettings, ...JSON.parse(fs.readFileSync(settingsFile(),'utf8')) }; }
+  catch { return { ...defaultSettings }; }
+}
+function writeSettings(value) {
+  const clean={...defaultSettings,...value};
+  clean.language=['pl','en'].includes(clean.language)?clean.language:'pl';
+  clean.theme=['light','dark'].includes(clean.theme)?clean.theme:'dark';
+  clean.cleanupDays=[0,7,30,90].includes(Number(clean.cleanupDays))?Number(clean.cleanupDays):30;
+  clean.windowWidth=Math.max(800,Math.min(3840,Number(clean.windowWidth)||1280));
+  clean.windowHeight=Math.max(600,Math.min(2160,Number(clean.windowHeight)||720));
+  fs.mkdirSync(path.dirname(settingsFile()),{recursive:true});
+  fs.writeFileSync(settingsFile(),JSON.stringify(clean,null,2),'utf8');
+  return clean;
+}
+function cleanupOldLogs(days) {
+  if (!days) return;
+  const cutoff=Date.now()-days*86400000;
+  const roots=[path.join(gameDir(),'logs'),path.join(gameDir(),'crash-reports')];
+  for (const root of roots) {
+    try { for (const name of fs.readdirSync(root)) {
+      const file=path.join(root,name); const stat=fs.statSync(file);
+      if(stat.isFile() && stat.mtimeMs<cutoff) fs.unlinkSync(file);
+    }} catch {}
+  }
+}
+ipcMain.handle('settings-get',()=>readSettings());
+ipcMain.handle('settings-save',(_,value)=>writeSettings(value));
+ipcMain.handle('settings-pick-folder',async(_,current)=>{
+  const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],defaultPath:current||app.getPath('documents')});
+  return result.canceled?null:result.filePaths[0];
+});
+
 const gameDir = () => path.join(app.getPath('userData'), 'minecraft');
 const folders = {
   mods: 'mods',
@@ -546,19 +588,24 @@ ipcMain.handle('launch-game', async (_, settings) => {
       log(`Minecraft zakończył działanie (kod ${code}).`);
       launching = false; gameProcess = null;
       send('launch-state', { busy: false, text: 'Minecraft został zamknięty.' });
+      if(win && !win.isDestroyed()) win.show();
     });
     launcher.on('error', e => log(`BŁĄD GRY: ${e?.message || e}`));
     const options = {
       ...config, authorization: currentAuthorization, root: gameDir(), javaPath,
       ...(loaderName === 'vanilla' ? { version: { number: version, type: 'release' } } : {}),
       memory: { min: '2G', max: `${ram}G` },
-      window: { width: 1280, height: 720, fullscreen: false }
+      window: (() => { const prefs=readSettings(); return { width:prefs.windowWidth, height:prefs.windowHeight, fullscreen:prefs.fullscreen }; })()
     };
+    const prefs=readSettings();
+    if(prefs.cleanupDays) cleanupOldLogs(prefs.cleanupDays);
+    if(prefs.hideLauncherDuringGame && win) win.hide();
     gameProcess = await launcher.launch(options);
     log('Polecenie uruchomienia gry zostało przekazane.');
     return { started: true };
   } catch (e) {
     launching = false;
+    if(win && !win.isDestroyed()) win.show();
     send('launch-state', { busy: false, text: 'NIE UDAŁO SIĘ URUCHOMIĆ GRY.' });
     log(`BŁĄD STARTU: ${e?.stack || e?.message || e}`);
     throw new Error(e?.message || String(e));
