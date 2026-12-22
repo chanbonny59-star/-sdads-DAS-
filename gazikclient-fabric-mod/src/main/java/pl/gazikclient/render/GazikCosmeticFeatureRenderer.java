@@ -20,70 +20,84 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.client.render.OverlayTexture;
 
-/** Renders the only SakuraClient cosmetic: a detailed Santa hat attached to the player head. */
+/** A layered, plush Santa hat cosmetic for SakuraClient players. */
 public final class GazikCosmeticFeatureRenderer
         extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
     private static final Identifier WHITE = Identifier.of("gazikclient", "textures/cosmetics/white.png");
     private final ModelPart furBrim;
-    private final ModelPart brimPuffs;
-    private final ModelPart redCrown;
-    private final ModelPart bentTip;
+    private final ModelPart furTufts;
+    private final ModelPart crown;
+    private final ModelPart crownFold;
+    private final ModelPart tip;
     private final ModelPart pompom;
-    private final ModelPart seam;
+    private final ModelPart piping;
 
     public GazikCosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
         super(context);
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
 
-        // Wide soft-looking fur cuff sitting just above the player's forehead.
+        // Thick, slightly oversized cuff with a soft lower lip.
         root.addChild("fur_brim", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-4.95F, -9.45F, -4.95F, 9.9F, 2.15F, 9.9F)
-                .uv(0, 24).cuboid(-4.55F, -9.65F, -4.55F, 9.1F, 0.45F, 9.1F),
+                .uv(0, 0).cuboid(-5.05F, -9.35F, -5.05F, 10.1F, 2.15F, 10.1F)
+                .uv(0, 24).cuboid(-4.75F, -9.62F, -4.75F, 9.5F, 0.55F, 9.5F),
                 ModelTransform.NONE);
 
-        // Separate puffs break the cuff silhouette into soft fur tufts.
-        root.addChild("brim_puffs", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-4.8F, -8.45F, -4.9F, 2.0F, 1.15F, 2.0F)
-                .uv(0, 0).cuboid(-1.9F, -8.55F, -4.95F, 2.0F, 1.2F, 2.0F)
-                .uv(0, 0).cuboid(1.0F, -8.48F, -4.9F, 2.0F, 1.15F, 2.0F)
-                .uv(0, 0).cuboid(3.0F, -8.5F, -3.2F, 1.7F, 1.15F, 2.0F)
-                .uv(0, 0).cuboid(-4.8F, -8.5F, 2.8F, 1.8F, 1.15F, 2.0F)
-                .uv(0, 0).cuboid(-1.9F, -8.55F, 3.0F, 2.0F, 1.2F, 2.0F)
-                .uv(0, 0).cuboid(1.0F, -8.48F, 3.0F, 2.0F, 1.15F, 2.0F)
-                .uv(0, 0).cuboid(3.0F, -8.5F, 1.1F, 1.7F, 1.15F, 2.0F),
+        // Rounded tufts around the visible front and sides; these soften the square silhouette.
+        root.addChild("fur_tufts", ModelPartBuilder.create()
+                .uv(0, 0).cuboid(-4.65F, -8.55F, -5.12F, 2.25F, 1.15F, 1.45F)
+                .uv(0, 0).cuboid(-2.35F, -8.72F, -5.18F, 2.25F, 1.25F, 1.45F)
+                .uv(0, 0).cuboid(0.05F, -8.68F, -5.18F, 2.25F, 1.25F, 1.45F)
+                .uv(0, 0).cuboid(2.35F, -8.52F, -5.08F, 2.15F, 1.15F, 1.5F)
+                .uv(0, 0).cuboid(-5.12F, -8.55F, -3.9F, 1.45F, 1.15F, 2.0F)
+                .uv(0, 0).cuboid(3.72F, -8.55F, -3.9F, 1.45F, 1.15F, 2.0F)
+                .uv(0, 0).cuboid(-4.55F, -8.5F, 3.65F, 2.0F, 1.1F, 1.45F)
+                .uv(0, 0).cuboid(-2.25F, -8.62F, 3.72F, 2.1F, 1.2F, 1.4F)
+                .uv(0, 0).cuboid(0.1F, -8.6F, 3.72F, 2.1F, 1.2F, 1.4F)
+                .uv(0, 0).cuboid(2.45F, -8.48F, 3.62F, 2.0F, 1.1F, 1.45F),
                 ModelTransform.NONE);
 
-        // Red crown tapers in several padded sections instead of a plain cube.
-        root.addChild("red_crown", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-3.55F, -11.15F, -3.55F, 7.1F, 2.45F, 7.1F)
-                .uv(0, 0).cuboid(-2.75F, -13.05F, -2.75F, 5.5F, 2.25F, 5.5F)
-                .uv(0, 0).cuboid(-1.75F, -14.55F, -1.75F, 3.5F, 1.9F, 3.5F),
+        // Three overlapping padded tiers create a rounded, tailored taper.
+        root.addChild("crown", ModelPartBuilder.create()
+                .uv(0, 0).cuboid(-3.65F, -11.2F, -3.65F, 7.3F, 2.25F, 7.3F)
+                .uv(0, 0).cuboid(-3.05F, -12.95F, -3.05F, 6.1F, 2.15F, 6.1F)
+                .uv(0, 0).cuboid(-2.25F, -14.55F, -2.35F, 4.5F, 2.0F, 4.7F)
+                .uv(0, 0).cuboid(-1.35F, -15.75F, -2.65F, 2.7F, 1.65F, 3.5F),
                 ModelTransform.NONE);
 
-        // The soft end bends forward and slightly to one side.
-        root.addChild("bent_tip", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-0.75F, -15.55F, -2.25F, 2.4F, 2.0F, 2.4F)
-                .uv(0, 0).cuboid(0.35F, -16.45F, -2.55F, 2.1F, 1.8F, 2.1F),
+        // Darker inset fold on the front gives the red fabric depth and a clean silhouette.
+        root.addChild("crown_fold", ModelPartBuilder.create()
+                .uv(0, 0).cuboid(-2.45F, -11.15F, -3.72F, 4.9F, 0.28F, 0.16F)
+                .uv(0, 0).cuboid(-1.95F, -12.9F, -3.13F, 3.9F, 0.24F, 0.16F),
                 ModelTransform.NONE);
 
+        // The end leans forward, then curls back toward the pom-pom.
+        root.addChild("tip", ModelPartBuilder.create()
+                .uv(0, 0).cuboid(-1.05F, -16.35F, -2.85F, 2.55F, 1.65F, 2.75F)
+                .uv(0, 0).cuboid(-0.2F, -17.05F, -2.35F, 2.0F, 1.45F, 2.15F),
+                ModelTransform.NONE);
+
+        // Multi-lobed pom-pom reads as fluffy rather than a single square block.
         root.addChild("pompom", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(0.25F, -17.25F, -2.75F, 3.1F, 3.1F, 3.1F)
-                .uv(0, 0).cuboid(0.65F, -17.65F, -2.35F, 2.3F, 2.3F, 2.3F),
+                .uv(0, 0).cuboid(-0.55F, -18.05F, -2.75F, 2.7F, 2.7F, 2.7F)
+                .uv(0, 0).cuboid(-0.95F, -17.35F, -2.35F, 1.45F, 1.55F, 1.55F)
+                .uv(0, 0).cuboid(1.05F, -17.4F, -2.45F, 1.45F, 1.5F, 1.5F)
+                .uv(0, 0).cuboid(0.0F, -18.35F, -1.65F, 1.55F, 1.4F, 1.55F),
                 ModelTransform.NONE);
 
-        // A thin red seam above the fur cuff adds a tailored edge.
-        root.addChild("seam", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-3.7F, -11.25F, -3.7F, 7.4F, 0.35F, 7.4F),
+        // Fine piping separates the plush white cuff from the red fabric.
+        root.addChild("piping", ModelPartBuilder.create()
+                .uv(0, 0).cuboid(-3.78F, -11.23F, -3.78F, 7.56F, 0.32F, 7.56F),
                 ModelTransform.NONE);
 
         ModelPart baked = TexturedModelData.of(data, 64, 64).createModel();
         furBrim = baked.getChild("fur_brim");
-        brimPuffs = baked.getChild("brim_puffs");
-        redCrown = baked.getChild("red_crown");
-        bentTip = baked.getChild("bent_tip");
+        furTufts = baked.getChild("fur_tufts");
+        crown = baked.getChild("crown");
+        crownFold = baked.getChild("crown_fold");
+        tip = baked.getChild("tip");
         pompom = baked.getChild("pompom");
-        seam = baked.getChild("seam");
+        piping = baked.getChild("piping");
     }
 
     @Override
@@ -102,12 +116,13 @@ public final class GazikCosmeticFeatureRenderer
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE));
         matrices.push();
         getContextModel().head.rotate(matrices);
-        renderPart(furBrim, matrices, vertices, light, 0xFFF4EEE5);
-        renderPart(brimPuffs, matrices, vertices, light, 0xFFFFFAF2);
-        renderPart(redCrown, matrices, vertices, light, 0xFFC71935);
-        renderPart(seam, matrices, vertices, light, 0xFF9E1028);
-        renderPart(bentTip, matrices, vertices, light, 0xFFB91430);
-        renderPart(pompom, matrices, vertices, light, 0xFFFFFCF5);
+        renderPart(furBrim, matrices, vertices, light, 0xFFF0E8DC);
+        renderPart(furTufts, matrices, vertices, light, 0xFFFFFAF1);
+        renderPart(crown, matrices, vertices, light, 0xFFC51B35);
+        renderPart(crownFold, matrices, vertices, light, 0xFF9E1028);
+        renderPart(piping, matrices, vertices, light, 0xFF8F1025);
+        renderPart(tip, matrices, vertices, light, 0xFFB91430);
+        renderPart(pompom, matrices, vertices, light, 0xFFFFFCF6);
         matrices.pop();
     }
 
