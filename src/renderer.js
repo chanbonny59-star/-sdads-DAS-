@@ -395,3 +395,65 @@ const accountOriginalRefresh=refreshGazikAccount;
 refreshGazikAccount=async function(){await accountOriginalRefresh();syncAccountsCenter();};
 refreshGazikAccount();
 syncAccountsCenter();
+
+
+/* Launcher preferences */
+let launcherPrefs = null;
+function applyLauncherPrefs(p) {
+  document.body.classList.toggle('theme-light-brown', p.theme === 'light');
+  const skin=$('playerSkin'), name=$('playerName');
+  if(skin) skin.hidden = !p.homeCosmetics;
+  if(name) name.hidden = !p.homeCosmetics;
+  document.documentElement.lang=p.language==='en'?'en':'pl';
+}
+async function loadLauncherPrefs() {
+  try {
+    launcherPrefs=await window.gazik.getSettings();
+    $('prefLanguage').value=launcherPrefs.language;
+    document.querySelectorAll('input[name="prefTheme"]').forEach(x=>x.checked=x.value===launcherPrefs.theme);
+    $('prefHomeCosmetics').checked=!!launcherPrefs.homeCosmetics;
+    $('prefHideLauncher').checked=!!launcherPrefs.hideLauncherDuringGame;
+    $('prefCleanup').value=String(launcherPrefs.cleanupDays);
+    $('prefCIT').checked=!!launcherPrefs.warnCIT;
+    $('prefFullscreen').checked=!!launcherPrefs.fullscreen;
+    $('prefWidth').value=launcherPrefs.windowWidth;
+    $('prefHeight').value=launcherPrefs.windowHeight;
+    $('prefSaves').value=launcherPrefs.sharedSaves||'';
+    $('prefPacks').value=launcherPrefs.sharedResourcepacks||'';
+    $('prefServers').value=launcherPrefs.sharedServers||'';
+    applyLauncherPrefs(launcherPrefs);
+  } catch(e) { addLog('Nie udało się wczytać ustawień: '+e.message); }
+}
+async function saveLauncherPrefs() {
+  const theme=document.querySelector('input[name="prefTheme"]:checked')?.value||'dark';
+  const next={
+    ...launcherPrefs,
+    language:$('prefLanguage').value, theme,
+    homeCosmetics:$('prefHomeCosmetics').checked,
+    hideLauncherDuringGame:$('prefHideLauncher').checked,
+    cleanupDays:Number($('prefCleanup').value),
+    warnCIT:$('prefCIT').checked,
+    fullscreen:$('prefFullscreen').checked,
+    windowWidth:Number($('prefWidth').value)||1280,
+    windowHeight:Number($('prefHeight').value)||720,
+    sharedSaves:$('prefSaves').value,
+    sharedResourcepacks:$('prefPacks').value,
+    sharedServers:$('prefServers').value
+  };
+  try {
+    launcherPrefs=await window.gazik.saveSettings(next);
+    applyLauncherPrefs(launcherPrefs);
+    $('settingsSaved').textContent='Ustawienia zapisane.';
+  } catch(e) { $('settingsSaved').textContent='Błąd zapisu: '+e.message; }
+}
+if($('savePreferences')) $('savePreferences').addEventListener('click',saveLauncherPrefs);
+if($('prefLanguage')) {
+  ['prefLanguage','prefHomeCosmetics','prefHideLauncher','prefCleanup','prefCIT','prefFullscreen','prefWidth','prefHeight'].forEach(id=>$(id).addEventListener('change',()=>{applyLauncherPrefs({...launcherPrefs,language:$('prefLanguage').value,homeCosmetics:$('prefHomeCosmetics').checked});}));
+  document.querySelectorAll('input[name="prefTheme"]').forEach(x=>x.addEventListener('change',()=>applyLauncherPrefs({...launcherPrefs,theme:x.value})));
+  document.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',async()=>{
+    const id=button.dataset.pick;
+    try { const selected=await window.gazik.pickSettingsFolder($(id).value); if(selected)$(id).value=selected; }
+    catch(e){alert('Nie udało się wybrać folderu: '+e.message);}
+  }));
+  loadLauncherPrefs();
+}
