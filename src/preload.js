@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('gazik', {
   getSettings: () => ipcRenderer.invoke('settings-get'),
   saveSettings: settings => ipcRenderer.invoke('settings-save', settings),
   pickSettingsFolder: current => ipcRenderer.invoke('settings-pick-folder', current),
+  setDiscordPresenceContext: context => ipcRenderer.invoke('discord-presence-context', context),
   listContent: kind => ipcRenderer.invoke('list-content', kind),
   addContent: kind => ipcRenderer.invoke('add-content', kind),
   toggleMod: name => ipcRenderer.invoke('toggle-mod', name),
