@@ -421,6 +421,9 @@ async function loadLauncherPrefs() {
     $('prefSaves').value=launcherPrefs.sharedSaves||'';
     $('prefPacks').value=launcherPrefs.sharedResourcepacks||'';
     $('prefServers').value=launcherPrefs.sharedServers||'';
+    $('prefDiscord').checked=!!launcherPrefs.discordPresence;
+    $('prefDiscordServer').checked=!!launcherPrefs.discordShowServer;
+    $('prefDiscordFps').checked=!!launcherPrefs.discordShowFps;
     applyLauncherPrefs(launcherPrefs);
   } catch(e) { addLog('Nie udało się wczytać ustawień: '+e.message); }
 }
@@ -438,17 +441,21 @@ async function saveLauncherPrefs() {
     windowHeight:Number($('prefHeight').value)||720,
     sharedSaves:$('prefSaves').value,
     sharedResourcepacks:$('prefPacks').value,
-    sharedServers:$('prefServers').value
+    sharedServers:$('prefServers').value,
+    discordPresence:$('prefDiscord').checked,
+    discordShowServer:$('prefDiscordServer').checked,
+    discordShowFps:$('prefDiscordFps').checked
   };
   try {
     launcherPrefs=await window.gazik.saveSettings(next);
     applyLauncherPrefs(launcherPrefs);
+    await window.gazik.setDiscordPresenceContext({playing:false,playerName:profile?.name||null});
     $('settingsSaved').textContent='Ustawienia zapisane.';
   } catch(e) { $('settingsSaved').textContent='Błąd zapisu: '+e.message; }
 }
 if($('savePreferences')) $('savePreferences').addEventListener('click',saveLauncherPrefs);
 if($('prefLanguage')) {
-  ['prefLanguage','prefHomeCosmetics','prefHideLauncher','prefCleanup','prefCIT','prefFullscreen','prefWidth','prefHeight'].forEach(id=>$(id).addEventListener('change',()=>{applyLauncherPrefs({...launcherPrefs,language:$('prefLanguage').value,homeCosmetics:$('prefHomeCosmetics').checked});}));
+  ['prefLanguage','prefHomeCosmetics','prefHideLauncher','prefCleanup','prefCIT','prefFullscreen','prefWidth','prefHeight','prefDiscord','prefDiscordServer','prefDiscordFps'].forEach(id=>$(id).addEventListener('change',()=>{applyLauncherPrefs({...launcherPrefs,language:$('prefLanguage').value,homeCosmetics:$('prefHomeCosmetics').checked});}));
   document.querySelectorAll('input[name="prefTheme"]').forEach(x=>x.addEventListener('change',()=>applyLauncherPrefs({...launcherPrefs,theme:x.value})));
   document.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',async()=>{
     const id=button.dataset.pick;
@@ -456,4 +463,9 @@ if($('prefLanguage')) {
     catch(e){alert('Nie udało się wybrać folderu: '+e.message);}
   }));
   loadLauncherPrefs();
+}
+
+// Keep Discord Rich Presence informed about the signed-in profile and launcher state.
+if(window.gazik?.setDiscordPresenceContext){
+  window.gazik.setDiscordPresenceContext({playing:false,playerName:profile?.name||null}).catch(()=>{});
 }
