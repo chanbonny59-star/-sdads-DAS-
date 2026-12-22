@@ -623,6 +623,8 @@ ipcMain.handle('launch-game', async (_, settings) => {
     launcher.on('close', code => {
       log(`Minecraft zakończył działanie (kod ${code}).`);
       launching = false; gameProcess = null;
+      discordPresenceContext = { ...discordPresenceContext, playing:false, serverName:null, fps:null };
+      updateDiscordPresence().catch(()=>{});
       send('launch-state', { busy: false, text: 'Minecraft został zamknięty.' });
       if(win && !win.isDestroyed()) win.show();
     });
@@ -637,6 +639,8 @@ ipcMain.handle('launch-game', async (_, settings) => {
     if(prefs.cleanupDays) cleanupOldLogs(prefs.cleanupDays);
     if(prefs.hideLauncherDuringGame && win) win.hide();
     gameProcess = await launcher.launch(options);
+    discordPresenceContext = { ...discordPresenceContext, playing:true, playerName:currentProfile?.name||null };
+    updateDiscordPresence().catch(()=>{});
     log('Polecenie uruchomienia gry zostało przekazane.');
     return { started: true };
   } catch (e) {
