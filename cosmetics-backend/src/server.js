@@ -62,7 +62,7 @@ function userFromToken(req, db) {
 function publicUser(user) {
   const hat = user.equipped && user.equipped.hat === "hat_santa" ? "hat_santa" : null;
   const equipment = hat ? { hat } : {};
-  return { id:user.id, username:user.username, minecraftUsername:user.minecraftUsername || null, equipped:equipment, equipment };
+  return { id:user.id, username:user.username, minecraftUsername:user.minecraftUsername || null, minecraftName:user.minecraftUsername || null, equipped:equipment, equipment, coins:0, owned:["hat_santa"] };
 }
 function validName(s) { return typeof s === "string" && /^[A-Za-z0-9_]{3,16}$/.test(s); }
 
@@ -80,7 +80,8 @@ const server = http.createServer(async (req,res) => {
       if (password.length < 10) return send(res,400,{ error:"Hasło musi mieć co najmniej 10 znaków." });
       if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) return send(res,409,{ error:"Ten nick jest już zajęty." });
       const pw = hashPassword(password);
-      const minecraftUsername = validName(body.minecraftUsername) ? body.minecraftUsername : null;
+      const requestedMinecraftName = body.minecraftUsername || body.minecraftName;
+      const minecraftUsername = validName(requestedMinecraftName) ? requestedMinecraftName : null;
       const user = { id:crypto.randomUUID(), username, minecraftUsername, ...pw, equipped:{} };
       db.users.push(user); writeDb(db);
       return send(res,201,{ token:tokenFor(user.id), user:publicUser(user) });
@@ -92,7 +93,10 @@ const server = http.createServer(async (req,res) => {
       if (!user || !safeEqual(hashPassword(String(body.password || ""), user.salt).hash, user.hash)) return send(res,401,{ error:"Nieprawidłowy nick lub hasło." });
       return send(res,200,{ token:tokenFor(user.id), user:publicUser(user) });
     }
-    if (req.method === "GET" && url.pathname === "/v1/cosmetics") return send(res,200,{ cosmetics:[{ id:"hat_santa", name:"Czapka Mikołaja", type:"hat", price:0, enabled:true }] });
+    if (req.method === "GET" && (url.pathname === "/v1/cosmetics" || url.pathname === "/v1/catalog")) {
+      const cosmetics = [{ id:"hat_santa", name:"Czapka Mikołaja", type:"hat", price:0, enabled:true }];
+      return send(res,200,{ cosmetics, items:cosmetics });
+    }
     if (req.method === "PUT" && url.pathname === "/v1/me/link-minecraft") {
       const user = userFromToken(req,db);
       if (!user) return send(res,401,{ error:"Zaloguj się ponownie." });
