@@ -469,3 +469,22 @@ if($('prefLanguage')) {
 if(window.gazik?.setDiscordPresenceContext){
   window.gazik.setDiscordPresenceContext({playing:false,playerName:profile?.name||null}).catch(()=>{});
 }
+
+
+/* Discord connection status — visible in Settings, no log hunting required. */
+function showDiscordStatus(status) {
+  const el=$('discordConnectionStatus');
+  if(!el)return;
+  const value=status||{state:'error',message:'Brak odpowiedzi z launchera.'};
+  el.textContent=value.message||'Nieznany stan Discord.';
+  el.dataset.state=value.state||'unknown';
+}
+if(window.gazik?.onDiscordStatus) window.gazik.onDiscordStatus(showDiscordStatus);
+if($('discordRetry')) $('discordRetry').addEventListener('click',async()=>{
+  $('discordRetry').disabled=true;
+  showDiscordStatus({state:'connecting',message:'Ponawiam połączenie z Discordem…'});
+  try { showDiscordStatus(await window.gazik.retryDiscord()); }
+  catch(e) { showDiscordStatus({state:'error',message:'Błąd: '+e.message}); }
+  finally { $('discordRetry').disabled=false; }
+});
+if(window.gazik?.getDiscordStatus) window.gazik.getDiscordStatus().then(showDiscordStatus).catch(e=>showDiscordStatus({state:'error',message:e.message}));
