@@ -111,10 +111,10 @@ try {
   localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
 } catch { localStorage.setItem('gazikclient.cosmetics.loadout','{}'); }
 function syncLocalCosmeticsToGame(playerProfile){
-  if(!cosAccount||!window.gazik?.apiEquipment)return;
-  window.gazik.apiEquipment(cosEquipped)
-    .then(()=>addLog('Czapka Mikołaja zsynchronizowana z kontem.'))
-    .catch(e=>addLog('Nie udało się zsynchronizować czapki: '+e.message));
+  if(window.gazik?.setLocalCosmetics){
+    window.gazik.setLocalCosmetics(cosEquipped)
+      .catch(e=>addLog('Nie udało się zapisać czapki lokalnie: '+e.message));
+  }
 }
 function cosRender(){
   const item=COS_ITEMS[0], equipped=cosEquipped.hat===item.id;
@@ -130,10 +130,11 @@ function cosRender(){
     cosEquipped=next;
     localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
     cosRender();
-    if(cosAccount){
-      try{await window.gazik.apiEquipment(cosEquipped);addLog('Czapka Mikołaja zapisana na koncie.');}
-      catch(e){addLog('Błąd zapisu czapki: '+e.message);}
-    } else addLog('Czapka zapisana lokalnie. Zaloguj konto SakuraClient i połącz nick Minecraft, aby inni gracze ją widzieli.');
+    try{
+      await window.gazik.setLocalCosmetics(cosEquipped);
+      if(cosAccount) await window.gazik.apiEquipment(cosEquipped);
+      addLog('Czapka Mikołaja założona. Logowanie konta SakuraClient nie jest wymagane.');
+    }catch(e){addLog('Błąd zapisu czapki: '+e.message);}
   }));
 }
 document.querySelectorAll('.cos-category').forEach(b=>b.addEventListener('click',()=>{cosCategory='all';cosRender();}));
@@ -141,7 +142,7 @@ const cosSearch=$('cosSearch');
 if(cosSearch)cosSearch.addEventListener('input',()=>{cosQuery=cosSearch.value.trim().toLowerCase();cosRender();});
 $('cosClearAll').addEventListener('click',async()=>{
   cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');cosRender();
-  if(cosAccount){try{await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zapisać zdjęcia czapki: '+e.message);}}
+  try{await window.gazik.setLocalCosmetics({});if(cosAccount)await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zdjąć czapki: '+e.message);}
 });
 cosRender();
 
@@ -289,7 +290,7 @@ async function refreshGazikAccount(){
   cosRemoteItems=(catalog.items||[]).filter(x=>owned.has(x.id));
   cosRender();await refreshFriendsRemote();await refreshShop();
  }catch(e){
-  cosAccount=null;title.textContent='KONTO GAZIKCLIENT';status.textContent='Serwer lokalny działa automatycznie · zaloguj się lub utwórz konto GazikClient.';
+  cosAccount=null;title.textContent='KONTO GAZIKCLIENT';status.textContent='Tryb lokalny aktywny — czapka działa bez logowania.';
   logout.hidden=true;cosRemoteItems=null;
  }
 }
