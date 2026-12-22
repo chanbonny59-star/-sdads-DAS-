@@ -14,38 +14,70 @@ const { autoUpdater } = require('electron-updater');
 const DiscordRPC = require('discord-rpc');
 const DISCORD_CLIENT_ID = '1585002680852418733';
 DiscordRPC.register(DISCORD_CLIENT_ID);
-let discordClient = null, discordReady = false;
+let discordClient = null, discordReady = false, discordConnecting = false;
+let discordStatus = { state:'disabled', message:'Integracja Discord jest wyłączona.' };
 let discordPresenceContext = { playing:false, playerName:null, serverName:null, fps:null };
+function publishDiscordStatus(state, message) {
+  discordStatus = { state, message };
+  if (win && !win.isDestroyed()) win.webContents.send('discord-status', discordStatus);
+  log('Discord Rich Presence: ' + message);
+}
 async function stopDiscordPresence() {
   discordReady = false;
-  if (discordClient) { try { await discordClient.clearActivity(); await discordClient.destroy(); } catch {} }
+  const client = discordClient;
   discordClient = null;
+  if (client) { try { await client.clearActivity(); } catch {} try { await client.destroy(); } catch {} }
+  publishDiscordStatus('disabled', 'Aktywność Discord jest wyłączona.');
 }
 async function updateDiscordPresence() {
   const prefs = readSettings();
   if (!prefs.discordPresence) { await stopDiscordPresence(); return; }
+  if (discordConnecting) return;
+  discordConnecting = true;
   try {
     if (!discordClient) {
-      discordClient = new DiscordRPC.Client({ transport: 'ipc' });
-      discordClient.on('ready', () => { discordReady = true; updateDiscordPresence().catch(()=>{}); });
-      discordClient.on('disconnected', () => { discordReady = false; discordClient = null; });
-      await discordClient.login({ clientId: DISCORD_CLIENT_ID });
+      publishDiscordStatus('connecting', 'Łączenie z aplikacją Discord…');
+      const client = new DiscordRPC.Client({ transport: 'ipc' });
+      discordClient = client;
+      client.on('ready', () => {
+        if (discordClient !== client) return;
+        discordReady = true;
+        publishDiscordStatus('connected', 'Połączono z Discordem — aktywność SakuraClient jest wysyłana.');
+        updateDiscordPresence().catch(()=>{});
+      });
+      client.on('disconnected', () => {
+        if (discordClient !== client) return;
+        discordReady = false;
+        discordClient = null;
+        publishDiscordStatus('error', 'Discord rozłączył połączenie. Ponawiam próbę…');
+      });
+      await client.login({ clientId: DISCORD_CLIENT_ID });
     }
-    if (!discordReady) return;
-    const ctx = discordPresenceContext;
-    const activity = {
-      details: ctx.playing ? 'Playing Minecraft' : 'Browsing SakuraClient',
-      state: ctx.playing ? (prefs.discordShowServer && ctx.serverName ? 'Server: '+ctx.serverName : 'Minecraft Java Edition') : 'Minecraft Launcher',
-      instance: false
-    };
-    if (prefs.discordShowFps && Number.isFinite(ctx.fps)) activity.state += ' · '+ctx.fps+' FPS';
-    await discordClient.setActivity(activity);
-  } catch (e) { log('Discord Rich Presence — błąd połączenia lub wysyłania aktywności: '+(e.stack||e.message||e)); await stopDiscordPresence(); }
+    if (discordReady && discordClient) {
+      const ctx = discordPresenceContext;
+      const activity = {
+        details: ctx.playing ? 'Playing Minecraft' : 'Browsing SakuraClient',
+        state: ctx.playing ? (prefs.discordShowServer && ctx.serverName ? 'Server: '+ctx.serverName : 'Minecraft Java Edition') : 'Minecraft Launcher',
+        instance: false
+      };
+      if (prefs.discordShowFps && Number.isFinite(ctx.fps)) activity.state += ' · '+ctx.fps+' FPS';
+      await discordClient.setActivity(activity);
+      publishDiscordStatus('connected', ctx.playing ? 'Połączono — wyświetlam grę Minecraft.' : 'Połączono — wyświetlam SakuraClient.');
+    }
+  } catch (e) {
+    discordReady = false;
+    const client = discordClient;
+    discordClient = null;
+    if (client) { try { await client.destroy(); } catch {} }
+    publishDiscordStatus('error', 'Nie udało się połączyć z Discordem: ' + (e.message || String(e)));
+  } finally { discordConnecting = false; }
 }
 ipcMain.handle('discord-presence-context', async (_, context) => {
   discordPresenceContext = { ...discordPresenceContext, ...(context||{}) };
   await updateDiscordPresence(); return true;
 });
+ipcMain.handle('discord-status-get', () => discordStatus);
+ipcMain.handle('discord-retry', async () => { await updateDiscordPresence(); return discordStatus; });
 
 // electron-updater pobiera aktualizację w tle i instaluje ją do istniejącego katalogu
 // aplikacji przy zamykaniu launchera — bez pobierania/uruchamiania osobnego Setup.exe.
@@ -361,6 +393,8 @@ app.whenReady().then(async () => {
   ensureGameFolders();
   await startBundledGazikApi();
   makeWindow();
+  setTimeout(() => updateDiscordPresence().catch(()=>{}), 2500);
+  setInterval(() => { if (readSettings().discordPresence && !discordReady && !discordConnecting) updateDiscordPresence().catch(()=>{}); }, 12000);
   if (app.isPackaged) {
     setTimeout(() => autoUpdater.checkForUpdates().catch(e => log(`Nie udało się sprawdzić aktualizacji: ${e.message}`)), 4000);
   }
