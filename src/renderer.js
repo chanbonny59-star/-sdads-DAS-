@@ -171,16 +171,36 @@ function saveLaunchProfiles(items){
   localStorage.setItem(PROFILE_STORE,JSON.stringify(items));
 }
 function profileFormMarkup(p=null){
-  const value=p||{name:'',version:$('gameVersion')?.value||'1.21.4',ram:Number($('ram')?.value)||4,loader:$('loader')?.value||'fabric'};
-  return `<form class="launch-profile-card" id="launchProfileForm" data-edit-id="${escapeHtml(p?.id||'')}">
-    <div class="launch-profile-head"><div class="profile-fire">🌸</div><div><h3>${p?'Edytuj profil':'Nowy profil'}</h3><small>Ustawienia tej instalacji Minecrafta</small></div></div>
-    <label>Nazwa profilu<input name="name" maxlength="40" required value="${escapeHtml(value.name)}" placeholder="Np. Survival"></label>
-    <label>Wersja Minecrafta<input name="version" required pattern="[0-9]{1,2}[.][0-9]{1,2}([.][0-9]{1,2})?" value="${escapeHtml(value.version)}" placeholder="1.21.4"></label>
-    <label>Pamięć RAM<select name="ram">${[2,3,4,5,6,7,8,10,12,16].map(n=>`<option value="${n}" ${Number(value.ram)===n?'selected':''}>${n} GB</option>`).join('')}</select></label>
-    <label>Mod loader<select name="loader">${['fabric','forge','neoforge','vanilla'].map(n=>`<option value="${n}" ${value.loader===n?'selected':''}>${n.toUpperCase()}</option>`).join('')}</select></label>
-    <div class="profile-card-actions"><button class="btn primary" type="submit">Zapisz profil</button><button class="btn secondary" type="button" data-profile-cancel>Anuluj</button></div>
-    <p class="hint" id="profileFormError" role="alert"></p>
-  </form>`;
+  const value=p||{name:'',version:$('gameVersion')?.value||'1.21.4',ram:Number($('ram')?.value)||4,loader:$('loader')?.value||'fabric',javaPath:'',javaArgs:'',worldMode:'shared',resourceMode:'shared',serverMode:'shared'};
+  const tab=window.profileEditorTab||'general';
+  const tabs=[['general','☷','Ogólne'],['mods','⬡','Mody'],['worlds','◉','Światy'],['packs','▧','Texturpacki'],['servers','▤','Serwery'],['console','›_','Konsola']];
+  const body=tab==='general'? `
+    <div class="pe-section"><h3>Ustawienia profilu</h3>
+      <label>Nazwa profilu<input name="name" maxlength="40" required value="${escapeHtml(value.name)}" placeholder="Np. Survival"></label>
+      <label>Wersja Minecrafta<input name="version" required pattern="[0-9]{1,2}[.][0-9]{1,2}([.][0-9]{1,2})?" value="${escapeHtml(value.version)}" placeholder="1.21.4"></label>
+      <div class="pe-two"><label>Mod loader<select name="loader">${['fabric','forge','neoforge','vanilla'].map(n=>`<option value="${n}" ${value.loader===n?'selected':''}>${n.toUpperCase()}</option>`).join('')}</select></label>
+      <label>Pamięć RAM<select name="ram">${[2,3,4,5,6,7,8,10,12,16].map(n=>`<option value="${n}" ${Number(value.ram)===n?'selected':''}>${n} GB</option>`).join('')}</select></label></div>
+      <label>Argumenty Java<textarea name="javaArgs" rows="4" placeholder="Jeden argument w wierszu">${escapeHtml(value.javaArgs||'')}</textarea><small class="hint">Opcjonalne argumenty uruchomieniowe dla tego profilu.</small></label>
+      <label>Ścieżka do Java / java.exe<input name="javaPath" value="${escapeHtml(value.javaPath||'')}" placeholder="Wybór automatyczny"></label>
+    </div>
+    <div class="pe-section"><h3>Światy, texturpacki i serwery</h3>
+      ${[['worldMode','Zapisy światów'],['resourceMode','Paczki zasobów'],['serverMode','Lista serwerów']].map(([n,l])=>`<div class="pe-sharing"><b>${l}</b><div class="pe-segment"><label><input type="radio" name="${n}" value="shared" ${(value[n]||'shared')==='shared'?'checked':''}> Wspólne dla wszystkich</label><label><input type="radio" name="${n}" value="profile" ${value[n]==='profile'?'checked':''}> Osobne dla tego profilu</label></div></div>`).join('')}
+    </div>
+    <div class="pe-section"><h3>Java</h3><p>Minecraft ${escapeHtml(value.version)} · ${value.version.startsWith('1.21')?'wymaga Java 21 lub nowszej.':'launcher dobierze zgodną wersję Java.'}</p><button class="btn secondary" type="button" data-profile-detect-java>⟳ Wykryj Javę</button><small class="hint">Puste pole ścieżki włącza automatyczny wybór.</small></div>`
+  : tab==='mods'?'<div class="pe-section"><h3>Mody tego profilu</h3><p>Mody dodane do profilu będą widoczne po włączeniu osobnego katalogu profilu. Obecna instalacja przechowuje listę modów we wspólnym folderze gry.</p><button class="btn secondary" type="button" data-open-mods>Otwórz zarządzanie modami</button></div>'
+  : tab==='worlds'?'<div class="pe-section"><h3>Światy</h3><p>Wybierz w zakładce Ogólne, czy zapisy mają być wspólne, czy osobne dla tego profilu. Oddzielny katalog światów wymaga jeszcze migracji danych.</p></div>'
+  : tab==='packs'?'<div class="pe-section"><h3>Texturpacki</h3><p>Ustaw tryb wspólny lub osobny w zakładce Ogólne. Aktualna lista paczek jest zarządzana w sekcji Texturpacki launchera.</p><button class="btn secondary" type="button" data-open-packs>Otwórz texturpacki</button></div>'
+  : tab==='servers'?'<div class="pe-section"><h3>Serwery</h3><p>Lista serwerów jest obecnie wspólna dla instalacji. Wybierz tryb osobny w ustawieniach profilu, aby zaznaczyć docelowy sposób organizacji.</p><button class="btn secondary" type="button" data-open-servers>Otwórz serwery</button></div>'
+  : '<div class="pe-section"><h3>Konsola profilu</h3><p>Logi ostatniego uruchomienia gry są dostępne w zakładce Konsola po uruchomieniu profilu.</p><button class="btn secondary" type="button" data-open-console>Otwórz konsolę</button></div>';
+  return `<div class="profile-editor-shell">
+    <div class="pe-top"><button class="btn secondary" type="button" data-profile-back>←</button><div class="pe-profile-chip"><span>🌸</span><div><b>${escapeHtml(value.name||'Nowy profil')}</b><small>${escapeHtml(value.loader||'fabric')} ${escapeHtml(value.version||'1.21.4')}</small></div></div><button class="btn primary" type="button" data-profile-play-editor="${escapeHtml(p?.id||'')}">▶ GRAJ</button></div>
+    <nav class="pe-tabs">${tabs.map(([id,ico,label])=>`<button type="button" data-profile-tab="${id}" class="${tab===id?'active':''}">${ico} ${label}</button>`).join('')}</nav>
+    <div class="pe-layout"><form class="launch-profile-card pe-main" id="launchProfileForm" data-edit-id="${escapeHtml(p?.id||'')}">
+      <input type="hidden" name="editorTab" value="${tab}">
+      ${body}
+      <div class="profile-card-actions"><button class="btn primary" type="submit">Zapisz profil</button><button class="btn secondary" type="button" data-profile-back>Anuluj</button></div><p class="hint" id="profileFormError" role="alert"></p>
+    </form><aside class="pe-aside"><div class="pe-info"><small>SAKURACLIENT</small><b>${escapeHtml(value.version||'1.21.4')}</b><span>Wersja Minecrafta</span><hr><b>${Number(value.ram)||4} GB</b><span>Pamięć RAM</span><hr><b>${escapeHtml((value.loader||'fabric').toUpperCase())}</b><span>Mod loader</span><hr><b>${p?.lastPlayed?new Date(p.lastPlayed).toLocaleString('pl-PL'):'Jeszcze nie uruchomiono'}</b><span>Ostatnie uruchomienie</span></div><button class="btn secondary" type="button" data-profile-back>← Wróć do profili</button></aside></div>
+  </div>`;
 }
 function renderLaunchProfiles(){
   const box=$('profileCards'); if(!box)return;
@@ -194,10 +214,11 @@ function renderLaunchProfiles(){
     <div class="profile-card-actions"><button class="btn primary" type="button" data-profile-play="${escapeHtml(p.id)}">▶ GRAJ</button><button class="btn secondary" type="button" data-profile-edit="${escapeHtml(p.id)}">⚙ Edytuj</button><button class="btn mini danger" type="button" data-profile-delete="${escapeHtml(p.id)}">Usuń</button></div>
     ${pendingDeleteProfileId===p.id?`<div class="profile-delete-confirm"><span>Usunąć profil „${escapeHtml(p.name)}”?</span><button class="btn mini danger" type="button" data-profile-confirm-delete="${escapeHtml(p.id)}">Tak, usuń</button><button class="btn mini secondary" type="button" data-profile-cancel-delete>Anuluj</button></div>`:''}
   </article>`).join('');
-  const form=editingLaunchProfileId!==null?profileFormMarkup(profiles.find(p=>p.id===editingLaunchProfileId)||null):'';
+  const form=editingLaunchProfileId!==null?profileFormMarkup(editingLaunchProfileId?profiles.find(p=>p.id===editingLaunchProfileId)||null:null):'';
   box.innerHTML=form+cards+(!cards&&!form?'<div class="empty profile-empty">Nie ma jeszcze profili. Kliknij „Nowy profil”.</div>':'');
 }
 function openLaunchProfileForm(id=null){
+  window.profileEditorTab='general';
   editingLaunchProfileId=id===null?'':id;
   pendingDeleteProfileId=null;
   renderLaunchProfiles();
@@ -211,6 +232,9 @@ function handleLaunchProfileSubmit(form){
   const version=String(data.get('version')||'').trim();
   const ram=Number(data.get('ram'));
   const loader=String(data.get('loader')||'fabric');
+  const javaPath=String(data.get('javaPath')||'').trim();
+  const javaArgs=String(data.get('javaArgs')||'');
+  const worldMode=String(data.get('worldMode')||'shared'),resourceMode=String(data.get('resourceMode')||'shared'),serverMode=String(data.get('serverMode')||'shared');
   const error=$('profileFormError');
   if(!name||name.length>40){if(error)error.textContent='Podaj nazwę profilu (1–40 znaków).';return;}
   if(!/^[0-9]{1,2}[.][0-9]{1,2}(?:[.][0-9]{1,2})?$/.test(version)){if(error)error.textContent='Podaj poprawną wersję, np. 1.21.4.';return;}
@@ -220,9 +244,9 @@ function handleLaunchProfileSubmit(form){
   if(editingLaunchProfileId){
     const index=profiles.findIndex(p=>p.id===editingLaunchProfileId);
     if(index<0){if(error)error.textContent='Nie znaleziono edytowanego profilu.';return;}
-    profiles[index]={...profiles[index],name,version,ram,loader};
+    profiles[index]={...profiles[index],name,version,ram,loader,javaPath,javaArgs,worldMode,resourceMode,serverMode};
   }else{
-    profiles.push({id:'p_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,version,ram,loader,lastPlayed:0});
+    profiles.push({id:'p_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,version,ram,loader,javaPath,javaArgs,worldMode,resourceMode,serverMode,lastPlayed:0});
   }
   saveLaunchProfiles(profiles);
   editingLaunchProfileId=null;
@@ -232,7 +256,14 @@ function handleLaunchProfileSubmit(form){
 function onProfileCardsClick(event){
   const button=event.target.closest('button');
   if(!button)return;
-  if(button.hasAttribute('data-profile-cancel')){editingLaunchProfileId=null;renderLaunchProfiles();return;}
+  if(button.hasAttribute('data-profile-back')||button.hasAttribute('data-profile-cancel')){editingLaunchProfileId=null;renderLaunchProfiles();return;}
+  if(button.hasAttribute('data-profile-tab')){window.profileEditorTab=button.dataset.profileTab;renderLaunchProfiles();return;}
+  if(button.hasAttribute('data-open-mods')){showPage('mods');return;}
+  if(button.hasAttribute('data-open-packs')){showPage('packs');return;}
+  if(button.hasAttribute('data-open-servers')){showPage('servers');return;}
+  if(button.hasAttribute('data-open-console')){showPage('console');return;}
+  if(button.hasAttribute('data-profile-detect-java')){alert('Automatyczne wykrywanie Java jest dostępne w Ustawieniach launchera.');return;}
+  if(button.hasAttribute('data-profile-play-editor')){const id=button.dataset.profilePlayEditor;const p=readLaunchProfiles().find(x=>x.id===id);if(p){editingLaunchProfileId=null;renderLaunchProfiles();const playButton=document.querySelector('[data-profile-play="'+CSS.escape(id)+'"]');if(playButton)playButton.click();}return;}
   if(button.hasAttribute('data-profile-cancel-delete')){pendingDeleteProfileId=null;renderLaunchProfiles();return;}
   if(button.hasAttribute('data-profile-edit')){openLaunchProfileForm(button.dataset.profileEdit);return;}
   if(button.hasAttribute('data-profile-delete')){pendingDeleteProfileId=button.dataset.profileDelete;renderLaunchProfiles();return;}
