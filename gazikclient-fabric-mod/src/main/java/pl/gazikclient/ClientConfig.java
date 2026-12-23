@@ -52,6 +52,20 @@ public final class ClientConfig {
     public float hudScale=1.0f;
     public int hudTextColor=0xFFFFF5FA, hudPanelColor=0xFF2B1D29, hudBorderColor=0xFFFFB7D5;
     public float hudBackgroundAlpha=0.80f;
+    public static final class HudStyle {
+        public float scale = 1.0f;
+        public float backgroundOpacity = 0.80f;
+        public int textColor = 0xFFFFF5FA;
+        public int backgroundColor = 0xFF2B1D29;
+        public int borderColor = 0xFFFFB7D5;
+        public boolean background = true;
+        public boolean textShadow = true;
+    }
+    public java.util.Map<String, HudStyle> hudStyles = new java.util.HashMap<>();
+    public HudStyle style(String key) {
+        if (hudStyles == null) hudStyles = new java.util.HashMap<>();
+        return hudStyles.computeIfAbsent(key, k -> new HudStyle());
+    }
     public String selectedWaypoint="";
     public static final class Waypoint {
         public String name;
