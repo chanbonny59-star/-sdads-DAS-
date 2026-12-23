@@ -11,7 +11,7 @@
 <button class="nav" data-page="cosmetics">♧ &nbsp; Szafka</button>
 <button class="nav" data-page="shop">▣ &nbsp; Sklep</button>
 <button class="nav" data-page="reward">♙ &nbsp; Nagroda</button>
-<button class="nav" data-page="packs">▧ &nbsp; Resource packi</button>
+
 <button class="nav" data-page="settings">⚙ &nbsp; Ustawienia</button>
 <div class="side-bottom"><span class="dot"></span> Launcher gotowy <small>v1.1.0 · SakuraClient</small></div></aside>
 <main class="main">
@@ -48,22 +48,26 @@
 </section>
 <section class="page" id="page-mods"><header><div><div class="eyebrow">PERSONALIZACJA</div><h1>Mody <em>Minecraft</em></h1><p>Dodawaj pliki .jar do folderu mods wybranej instalacji.</p></div></header><div class="panel"><div class="toolbar"><div><h3>ZAINSTALOWANE MODY</h3><small class="hint">Mody muszą pasować do wersji gry i loadera.</small></div><button class="btn primary" id="addMod">＋ Dodaj mody .jar</button></div><div id="modsList" class="file-list"></div><p class="hint">Uwaga: pluginy Bukkit/Spigot/Paper są przeznaczone na serwery, nie do folderu mods klienta.</p></div></section>
 <section class="page" id="page-modrinth">
-<header><div><div class="eyebrow">OFICJALNY KATALOG MODRINTH</div><h1>Modyfikacje <em>Modrinth</em></h1><p>Instaluj mody, texture packi, shadery i pakiety danych.</p></div></header>
+<header><div><div class="eyebrow">KATALOG DODATKÓW MINECRAFT</div><h1>Mody <em>Minecraft</em></h1><p>Wyszukuj i instaluj mody, texturpacki, shadery oraz pakiety danych w jednym miejscu.</p></div></header>
 <div class="panel">
-  <div class="modrinth-search">
-    <select id="mrType" aria-label="Typ dodatku">
-      <option value="mods">Mody (Fabric / Forge / NeoForge)</option>
-      <option value="plugins">Pluginy serwerowe (Paper / Spigot)</option>
-      <option value="resourcepacks">Texture / Resource packi</option>
-      <option value="shaders">Shadery</option>
-      <option value="datapacks">Datapacki</option>
-    </select>
-    <input id="mrQuery" placeholder="Wpisz nazwę, np. Sodium, Iris, Faithful...">
-    <button class="btn primary" id="mrSearch">Szukaj w Modrinth</button>
+  <div class="mr-type-tabs" role="tablist" aria-label="Rodzaj dodatku">
+    <button class="mr-type-tab active" data-mr-type="mods">◇ Modyfikacje</button>
+    <button class="mr-type-tab" data-mr-type="resourcepacks">▧ Texturpacki</button>
+    <button class="mr-type-tab" data-mr-type="shaders">✧ Shadery</button>
+    <button class="mr-type-tab" data-mr-type="datapacks">▤ Pakiety danych</button>
   </div>
-  <div class="mr-filters"><span>Minecraft: <b id="mrGameVersion">1.21.4</b></span><span>Loader: <b id="mrLoader">Fabric</b></span><small>Wyniki są filtrowane pod wybraną wersję gry.</small></div>
-  <div id="mrResults" class="mr-results"><p class="empty">Wpisz nazwę dodatku i kliknij „Szukaj w Modrinth”.</p></div>
-  <p class="hint">Pluginy są pobierane do folderu server-files/plugins (dla własnego serwera Paper/Spigot), a datapacki do server-files/datapacks. Nie są instalowane jako mody klienta. Shadery wymagają Iris lub innego zgodnego dodatku.</p>
+  <input type="hidden" id="mrType" value="mods">
+  <div class="mr-catalog-tools">
+    <aside class="mr-filter-panel">
+      <label>Kategoria<select id="mrCategory"><option value="">Wszystkie kategorie</option></select></label>
+      <label>Wersja Minecrafta<select id="mrVersion"><option value="">Wszystkie wersje</option></select></label>
+      <label>Sortowanie<select id="mrSort"><option value="downloads">Trafność / pobrania</option><option value="updated">Ostatnio aktualizowane</option><option value="newest">Najnowsze</option></select></label>
+    </aside>
+    <div class="mr-catalog-main">
+      <div class="mr-search-row"><input id="mrQuery" placeholder="⌕  Szukaj dodatków"><button class="btn primary" id="mrSearch">Szukaj</button></div>
+      <div class="mr-filters"><span>Wersja: <b id="mrGameVersion">1.21.4</b></span><span>Loader: <b id="mrLoader">Fabric</b></span></div>
+  <div id="mrResults" class="mr-results"><p class="empty">Wpisz nazwę dodatku i kliknij „Szukaj w Modrinth”.</p></div></div>
+  <p class="hint">Dodatki są instalowane do odpowiednich folderów wybranej instalacji. Shadery wymagają Iris lub innego zgodnego dodatku.</p>
 </div>
 </section>
 <section class="page" id="page-packs"><header><div><div class="eyebrow">WYGLĄD GRY</div><h1>Resource <em>packi</em></h1><p>Instaluj paczki tekstur i shader packi.</p></div></header><div class="columns"><div class="panel"><div class="toolbar"><h3>TEXTURE / RESOURCE PACKI</h3><button class="btn primary" id="addPack">＋ Dodaj paczkę</button></div><div id="packsList" class="file-list"></div><small class="hint">Pliki ZIP trafiają do resourcepacks. W grze aktywuj je w Opcje → Pakiety zasobów.</small></div><div class="panel"><div class="toolbar"><h3>SHADER PACKI</h3><button class="btn primary" id="addShader">＋ Dodaj shader</button></div><div id="shadersList" class="file-list"></div><small class="hint">Shadery wymagają zgodnego loadera/moda, np. Iris lub OptiFine.</small></div></div></section>
