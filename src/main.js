@@ -514,15 +514,19 @@ ipcMain.handle('modrinth-search', async (_, params) => {
   const type = String(params?.type || 'mods');
   const spec = modrinthType(type);
   const query = String(params?.query || '').trim().slice(0, 100);
-  const mcVersion = String(params?.gameVersion || '1.21.4').trim();
+  const mcVersion = String(params?.gameVersion || '').trim();
   const loader = String(params?.loader || 'fabric').toLowerCase();
-  const facets = [[spec.facet], [`versions:${mcVersion}`]];
+  const category = String(params?.category || '').trim();
+  const sort = ['relevance','downloads','updated','newest'].includes(params?.sort) ? params.sort : 'downloads';
+  const facets = [[spec.facet]];
+  if (mcVersion) facets.push([`versions:${mcVersion}`]);
   if (type === 'mods' && ['fabric', 'forge', 'neoforge', 'quilt'].includes(loader)) facets.push([`categories:${loader}`]);
+  if (category) facets.push([`categories:${category}`]);
   const url = new URL(`${MODRINTH}/search`);
   url.searchParams.set('query', query);
   url.searchParams.set('facets', JSON.stringify(facets));
   url.searchParams.set('limit', '20');
-  url.searchParams.set('index', 'downloads');
+  url.searchParams.set('index', sort);
   const data = await (await mrFetch(url)).json();
   return (data.hits || []).map(p => ({
     id: p.project_id, slug: p.slug, title: p.title, author: p.author,
