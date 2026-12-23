@@ -183,16 +183,33 @@ public class GazikClientMod implements ClientModInitializer {
 
     private static void panel(net.minecraft.client.gui.DrawContext ctx, MinecraftClient client, String value, int x, int y) {
         ClientConfig c=ClientConfig.get();
-        float scale=Math.max(0.65f,Math.min(1.75f,c.hudScale));
+        String key = "HUD";
+        if(value.startsWith("FPS")) key="FPS";
+        else if(value.startsWith("X ")) key="Współrzędne";
+        else if(value.startsWith("Ping")) key="Ping";
+        else if(value.startsWith("LMB")) key="CPS";
+        else if(value.startsWith("Attack cooldown")) key="Item cooldown";
+        else if(value.startsWith("Biome")) key="Biome";
+        else if(value.startsWith("Kierunek")) key="Kierunek";
+        else if(value.startsWith("Czas")) key="Czas świata";
+        else if(value.startsWith("Trwałość")) key="Trwałość przedmiotu";
+        else if(value.startsWith("Prędkość")) key="Prędkość";
+        else if(value.startsWith("Wymiar")) key="Wymiar";
+        else if(value.contains(":")) key="Armor Status";
+        ClientConfig.HudStyle s=c.style(key);
+        float scale=Math.max(0.50f,Math.min(2.00f,s.scale));
         int w=client.textRenderer.getWidth(value)+10;
         ctx.getMatrices().push();
         ctx.getMatrices().translate(x,y,0);
         ctx.getMatrices().scale(scale,scale,1.0f);
-        int alpha=(int)(Math.max(0.1f,Math.min(1.0f,c.hudBackgroundAlpha))*255.0f);
-        int bg=(alpha<<24)|(c.hudPanelColor&0x00FFFFFF);
-        ctx.fill(0,0,w,15,bg);
-        ctx.drawBorder(0,0,w,15,c.hudBorderColor);
-        ctx.drawTextWithShadow(client.textRenderer,value,5,4,c.hudTextColor);
+        if(s.background){
+            int alpha=(int)(Math.max(0.0f,Math.min(1.0f,s.backgroundOpacity))*255.0f);
+            int bg=(alpha<<24)|(s.backgroundColor&0x00FFFFFF);
+            ctx.fill(0,0,w,15,bg);
+            ctx.drawBorder(0,0,w,15,s.borderColor);
+        }
+        if(s.textShadow) ctx.drawTextWithShadow(client.textRenderer,value,5,4,s.textColor);
+        else ctx.drawText(client.textRenderer,value,5,4,s.textColor,false);
         ctx.getMatrices().pop();
     }
 
