@@ -133,22 +133,40 @@ public class GazikHudEditorScreen extends Screen {
         ctx.fill(rx, panelY + 48, rx + 4, panelY + 88, ORANGE);
         ctx.drawTextWithShadow(textRenderer, Text.literal(current.name()), rx + 18, panelY + 59, 0xFFFFF5FA);
         ctx.drawTextWithShadow(textRenderer, Text.literal(current.description()), rx + 18, panelY + 75, MUTED);
-        ClientConfig.HudStyle style = ClientConfig.get().style(current.name());
         ctx.drawTextWithShadow(textRenderer, Text.literal("Stan: " + (current.get().get() ? "Włączony" : "Wyłączony")), rx + 18, panelY + 105, 0xFFFFEAF2);
         drawButton(ctx, current.get().get() ? "WŁĄCZONY  ✓" : "WYŁĄCZONY",
                 rx + rw - 150, panelY + 52, 136, 28, mx, my);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Skala: " + Math.round(style.scale*100) + "%"), rx + 18, panelY + 139, 0xFFFFF5FA);
-        ctx.fill(rx+18,panelY+156,rx+rw-18,panelY+160,0xFF51424D);
-        int scaleX=rx+18+(int)((rw-36)*((style.scale-0.5f)/1.5f));
-        ctx.fill(scaleX-5,panelY+152,scaleX+5,panelY+164,ORANGE);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Widoczność tła: " + Math.round(style.backgroundOpacity*100) + "%"), rx + 18, panelY + 179, 0xFFFFF5FA);
-        ctx.fill(rx+18,panelY+196,rx+rw-18,panelY+200,0xFF51424D);
-        int alphaX=rx+18+(int)((rw-36)*style.backgroundOpacity);
-        ctx.fill(alphaX-5,panelY+192,alphaX+5,panelY+204,ORANGE);
-        chatToggle(ctx,rx+18,panelY+216,rw-36,"Tło modułu","Włącz / wyłącz tło HUD",style.background,mx,my);
-        chatToggle(ctx,rx+18,panelY+254,rw-36,"Cień tekstu","Czytelniejszy tekst HUD",style.textShadow,mx,my);
-        drawButton(ctx,"Zmień kolory",rx+18,panelY+296,130,26,mx,my);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 336, MUTED);
+        if (current.group().equals("HUD")) {
+            ClientConfig.HudStyle style = ClientConfig.get().style(current.name());
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Wygląd HUD"), rx + 18, panelY + 126, 0xFFFFB7D5);
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Skala: " + Math.round(style.scale*100) + "%"), rx + 18, panelY + 149, 0xFFFFF5FA);
+            ctx.fill(rx+18,panelY+166,rx+rw-18,panelY+170,0xFF51424D);
+            int scaleX=rx+18+(int)((rw-36)*((style.scale-0.5f)/1.5f));
+            ctx.fill(scaleX-5,panelY+162,scaleX+5,panelY+174,ORANGE);
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Widoczność tła: " + Math.round(style.backgroundOpacity*100) + "%"), rx + 18, panelY + 189, 0xFFFFF5FA);
+            ctx.fill(rx+18,panelY+206,rx+rw-18,panelY+210,0xFF51424D);
+            int alphaX=rx+18+(int)((rw-36)*style.backgroundOpacity);
+            ctx.fill(alphaX-5,panelY+202,alphaX+5,panelY+214,ORANGE);
+            chatToggle(ctx,rx+18,panelY+226,rw-36,"Tło modułu","Włącz / wyłącz tło HUD",style.background,mx,my);
+            chatToggle(ctx,rx+18,panelY+264,rw-36,"Cień tekstu","Czytelniejszy tekst HUD",style.textShadow,mx,my);
+            drawButton(ctx,"Zmień kolory",rx+18,panelY+306,130,26,mx,my);
+        } else {
+            String hint = current.name().equals("Low Fire")
+                ? "Low Fire zmienia wyłącznie sposób wyświetlania ognia."
+                : current.name().equals("Low Shield")
+                    ? "Low Shield zmienia zasłanianie ekranu przez tarczę."
+                    : current.name().equals("Toggle Sprint")
+                        ? "Toggle Sprint steruje automatycznym sprintem."
+                        : current.name().equals("Zoom")
+                            ? "Zoom steruje przybliżeniem obrazu."
+                            : current.name().equals("Gamma")
+                                ? "Gamma steruje jasnością obrazu."
+                                : "Ten moduł nie wyświetla elementu HUD.";
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia działania"), rx + 18, panelY + 132, 0xFFFFB7D5);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(hint), rx + 18, panelY + 153, MUTED);
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Opcje wyglądu HUD nie dotyczą tego modułu."), rx + 18, panelY + 178, MUTED);
+        }
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 350, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Aktywne moduły: " + all.stream().filter(v -> v.get().get()).count() + " / " + all.size()),
                 rx + 18, panelY + panelH - 36, 0xFFE7C8D8);
     }
@@ -404,20 +422,22 @@ public class GazikHudEditorScreen extends Screen {
             if(hit(mx,my,lx+lw-28,panelY+panelH-48,26,22)) { scroll=Math.max(0,scroll-1); return true; }
             if(hit(mx,my,lx+lw-28,panelY+panelH-24,26,22)) { scroll=Math.min(all.size(),scroll+1); return true; }
             int rx=lx+lw+16, rw=panelX+panelW-rx-14;
-            ClientConfig.HudStyle style=ClientConfig.get().style(selected);
+            Module selectedModule=all.stream().filter(v->v.name().equals(selected)).findFirst().orElse(all.get(0));
             if(hit(mx,my,rx+rw-150,panelY+52,136,28)) {
-                Module m=all.stream().filter(v->v.name().equals(selected)).findFirst().orElse(all.get(0));
-                m.set().accept(!m.get().get()); ClientConfig.save(); return true;
+                selectedModule.set().accept(!selectedModule.get().get()); ClientConfig.save(); return true;
             }
-            if(hit(mx,my,rx+18,panelY+148,rw-36,22)){style.scale=sliderValue(mx,rx+18,rw-36,0.5f,2.0f);ClientConfig.save();return true;}
-            if(hit(mx,my,rx+18,panelY+188,rw-36,22)){style.backgroundOpacity=sliderValue(mx,rx+18,rw-36,0.0f,1.0f);ClientConfig.save();return true;}
-            if(hit(mx,my,rx+18,panelY+216,rw-36,34)){style.background=!style.background;ClientConfig.save();return true;}
-            if(hit(mx,my,rx+18,panelY+254,rw-36,34)){style.textShadow=!style.textShadow;ClientConfig.save();return true;}
-            if(hit(mx,my,rx+18,panelY+296,130,26)){
-                if(style.textColor==0xFFFFF5FA){style.textColor=0xFFFFB7D5;style.borderColor=0xFFFF78B7;}
-                else if(style.textColor==0xFFFFB7D5){style.textColor=0xFFDCCBFF;style.borderColor=0xFFB69AFF;}
-                else{style.textColor=0xFFFFF5FA;style.borderColor=0xFFFFB7D5;}
-                ClientConfig.save();return true;
+            if(selectedModule.group().equals("HUD")) {
+                ClientConfig.HudStyle style=ClientConfig.get().style(selected);
+                if(hit(mx,my,rx+18,panelY+158,rw-36,22)){style.scale=sliderValue(mx,rx+18,rw-36,0.5f,2.0f);ClientConfig.save();return true;}
+                if(hit(mx,my,rx+18,panelY+198,rw-36,22)){style.backgroundOpacity=sliderValue(mx,rx+18,rw-36,0.0f,1.0f);ClientConfig.save();return true;}
+                if(hit(mx,my,rx+18,panelY+226,rw-36,34)){style.background=!style.background;ClientConfig.save();return true;}
+                if(hit(mx,my,rx+18,panelY+264,rw-36,34)){style.textShadow=!style.textShadow;ClientConfig.save();return true;}
+                if(hit(mx,my,rx+18,panelY+306,130,26)){
+                    if(style.textColor==0xFFFFF5FA){style.textColor=0xFFFFB7D5;style.borderColor=0xFFFF78B7;}
+                    else if(style.textColor==0xFFFFB7D5){style.textColor=0xFFDCCBFF;style.borderColor=0xFFB69AFF;}
+                    else{style.textColor=0xFFFFF5FA;style.borderColor=0xFFFFB7D5;}
+                    ClientConfig.save();return true;
+                }
             }
         } else if (tab == Tab.WAYPOINTS) {
             int x0=panelX+28,y0=panelY+94;
