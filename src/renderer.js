@@ -22,7 +22,7 @@ function updatePlayerSkin(p){
   img.src=`https://mc-heads.net/body/${lookup}/300`;
 }
 function showProfile(p){profile=p;updatePlayerSkin(p);$('profile').innerHTML=`<div class="avatar">${escapeHtml(p.name.slice(0,1).toUpperCase())}</div><div><b>${escapeHtml(p.name)}</b><small>${p.mode==='microsoft'?'KONTO MICROSOFT':'PROFIL OFFLINE'}</small></div>`;$('accountStatus').textContent=p.mode==='microsoft'?'ZALOGOWANO':'OFFLINE';$('play').disabled=false;$('launchText').textContent='GOTOWY DO GRY';syncLocalCosmeticsToGame(p);}
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='cosmetics')cosRender();if(name==='profiles')renderLaunchProfiles();if(name==='shop')refreshShop();if(name==='mods')refreshFiles('mods','modsList');if(name==='packs')refreshFiles('resourcepacks','packsList');if(name==='packs')refreshFiles('shaderpacks','shadersList');if(name==='versions')refreshVersions();if(name==='modrinth')syncModrinthFilters();}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='cosmetics')cosRender();if(name==='profiles')renderLaunchProfiles();if(name==='shop')refreshShop();if(name==='mods')refreshFiles('mods','modsList');if(name==='packs')refreshFiles('resourcepacks','packsList');if(name==='packs')refreshFiles('shaderpacks','shadersList');if(name==='versions')refreshVersions();if(name==='modrinth'){syncModrinthFilters();loadModrinthPopular();}}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('ram').addEventListener('input',()=> $('ramValue').textContent=`${$('ram').value} GB`);
 $('loader').addEventListener('change',()=> $('loaderBadge').textContent=$('loader').selectedOptions[0].text.toUpperCase()+' LOADER');
@@ -47,20 +47,27 @@ window.gazik.onProgress(p=>{if(p&&p.task)addLog(`Postęp: ${p.task}`);});
 
 
 function syncModrinthFilters(){
-  $('mrGameVersion').textContent=$('gameVersion').value||'1.21.4';
+  $('mrGameVersion').textContent=$('mrVersion').value||$('gameVersion').value||'1.21.4';
+  const versionSelect=$('mrVersion');
+  if(versionSelect && versionSelect.options.length===1){['1.21.4','1.21.3','1.21.1','1.20.1','1.19.2','1.18.2','1.16.5'].forEach(v=>versionSelect.add(new Option(v,v)));versionSelect.value='';}
+  const category=$('mrCategory');
+  if(category && category.options.length===1){const categories={mods:['Adventure','Cursed','Decoration','Economy','Equipment','Food','Game Mechanics','Library','Magic','Mobs','Optimization','Technology','Transportation','Utility','World Generation'],resourcepacks:['16x','32x','64x','128x','256x','Realistic','Simplified','Traditional','Vanilla-like'],shaders:['Fantasy','Realistic','Vanilla-like','Lightweight'],datapacks:['Adventure','Game Mechanics','World Generation','Utility']};(categories[$('mrType').value]||[]).forEach(v=>category.add(new Option(v,v.toLowerCase().replaceAll(' ','-'))));}
+
   $('mrLoader').textContent=$('loader').selectedOptions[0]?.text||'Fabric';
 }
 $('gameVersion').addEventListener('change',syncModrinthFilters);
+$('mrVersion').addEventListener('change',searchModrinth);
+$('mrSort').addEventListener('change',searchModrinth);
 $('loader').addEventListener('change',syncModrinthFilters);
-$('mrType').addEventListener('change',()=>{$('mrResults').innerHTML='<p class="empty">Wpisz nazwę dodatku i wyszukaj.</p>';});
+document.querySelectorAll('[data-mr-type]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-mr-type]').forEach(x=>x.classList.toggle('active',x===tab));$('mrType').value=tab.dataset.mrType;syncModrinthFilters();searchModrinth();}));
 async function searchModrinth(){
   const button=$('mrSearch'), box=$('mrResults');
   button.disabled=true;button.textContent='Szukam...';box.innerHTML='<p class="empty">Łączenie z Modrinth...</p>';
   const type=$('mrType').value, query=$('mrQuery').value;
-  const gameVersion=$('gameVersion').value||'1.21.4', loader=$('loader').value;
+  const gameVersion=$('mrVersion').value||$('gameVersion').value||'1.21.4', loader=$('loader').value;
   syncModrinthFilters();
   try{
-    const hits=await window.gazik.modrinthSearch({type,query,gameVersion,loader});
+    const hits=await window.gazik.modrinthSearch({type,query,gameVersion,loader,category:$('mrCategory').value,sort:$('mrSort').value});
     if(!hits.length){box.innerHTML='<p class="empty">Nie znaleziono dodatków zgodnych z wybraną wersją. Spróbuj innej frazy lub wersji Minecrafta.</p>';return;}
     box.innerHTML=hits.map(p=>`<article class="mr-card">
       ${p.icon?`<img class="mr-icon" src="${escapeHtml(p.icon)}" alt="">`:'<div class="mr-icon"></div>'}
@@ -77,9 +84,11 @@ async function searchModrinth(){
       }catch(e){install.disabled=false;install.textContent='Pobierz';alert(`Nie udało się pobrać dodatku:\n${e.message}`);}
     }));
   }catch(e){box.innerHTML=`<p class="empty">Błąd połączenia z Modrinth: ${escapeHtml(e.message)}</p>`;}
-  finally{button.disabled=false;button.textContent='Szukaj w Modrinth';}
+  finally{button.disabled=false;button.textContent='Szukaj';}
 }
 $('mrSearch').addEventListener('click',searchModrinth);
+async function loadModrinthPopular(){if($('mrResults').dataset.loaded==='1')return;$('mrResults').dataset.loaded='1';await searchModrinth();}
+
 $('mrQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchModrinth();});
 
 // Home dashboard bindings
