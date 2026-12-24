@@ -1,6 +1,6 @@
 {
   "name": "sakuraclient-launcher",
-  "version": "2.11.9",
+  "version": "2.11.10",
   "description": "SakuraClient Minecraft launcher with automatic updates",
   "main": "src/main.js",
   "scripts": {
