@@ -344,6 +344,10 @@ ipcMain.handle('gazik-api-logout', async () => {gazikApiToken=null;saveGazikSess
 ipcMain.handle('gazik-api-me', async () => gazikApi('/v1/me'));
 ipcMain.handle('gazik-api-catalog', async () => gazikApi('/v1/catalog'));
 ipcMain.handle('gazik-api-equipment', async (_, equipment) => gazikApi('/v1/me/equipped',{method:'PUT',body:JSON.stringify({equipped:equipment})}));
+ipcMain.handle('gazik-api-skin-upload', async (_, skinPngBase64) => {
+  if(typeof skinPngBase64 !== 'string' || skinPngBase64.length > 48 * 1024) throw new Error('Nieprawidłowy plik skina.');
+  return gazikApi('/v1/me/skin',{method:'PUT',body:JSON.stringify({skinPngBase64})});
+});
 ipcMain.handle('gazik-api-local-equipment', async (_, data) => gazikApi('/v1/local/equipment',{method:'POST',body:JSON.stringify(data||{})}));
 ipcMain.handle('gazik-api-friends', async () => gazikApi('/v1/me/friends'));
 ipcMain.handle('gazik-api-friend-requests', async () => gazikApi('/v1/me/friend-requests'));
