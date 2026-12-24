@@ -611,9 +611,29 @@ async function getJavaPath(mcVersion) {
   }
   log(`Nie znaleziono Javy ${major}. Pobieram prywatne środowisko Java do GazikClient...`);
   send('launch-state', { busy: true, text: `POBIERANIE JAVA ${major}...` });
-  const downloadUrl = `https://api.adoptium.net/v3/binary/latest/${major}/ga/windows/x64/jre/hotspot/normal/eclipse`;
-  const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': USER_AGENT } });
-  if (!response.ok) throw new Error(`Nie udało się pobrać Javy (HTTP ${response.status}).`);
+  const downloadUrls = [
+    `https://api.adoptium.net/v3/binary/latest/${major}/ga/windows/x64/jre/hotspot/normal/eclipse`,
+    ...(major === 21 ? ['https://aka.ms/download-jdk/microsoft-jdk-21-windows-x64.zip'] : [])
+  ];
+  let response = null;
+  let lastDownloadError = null;
+  for (const downloadUrl of downloadUrls) {
+    try {
+      const candidate = await fetch(downloadUrl, {
+        redirect: 'follow',
+        headers: { 'User-Agent': 'SakuraClient/2.11.10 (Windows Java runtime installer)' }
+      });
+      if (!candidate.ok) {
+        lastDownloadError = new Error(`HTTP ${candidate.status} z ${new URL(candidate.url || downloadUrl).hostname}`);
+        continue;
+      }
+      response = candidate;
+      break;
+    } catch (error) {
+      lastDownloadError = error;
+    }
+  }
+  if (!response) throw new Error(`Nie udało się automatycznie pobrać Javy. ${lastDownloadError?.message || ''}`);
   const zipPath = path.join(gameDir(), 'runtimes', `temurin-${major}.zip`);
   await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(zipPath));
   fs.mkdirSync(runtimeDir, { recursive: true });
