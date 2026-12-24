@@ -116,10 +116,10 @@ jobs:
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
           $g.Clear([System.Drawing.Color]::Transparent)
-          $purple = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255,91,49,171), 9)
+          $purple = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255,238,55,157), 9)
           $purple.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
           $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,255,255))
-          $lavender = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,235,232,248))
+          $lavender = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,190,225))
           # Five rounded sakura petals, rotated around the center.
           for ($i=0; $i -lt 5; $i++) {
             $state = $g.Save()
