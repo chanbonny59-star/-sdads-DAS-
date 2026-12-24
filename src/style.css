@@ -354,3 +354,66 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .pe-main .profile-card-actions{padding:4px 0 12px}
 @media(max-width:900px){.pe-layout{grid-template-columns:1fr}.pe-aside{position:static}.pe-section>label,.pe-sharing{grid-template-columns:1fr;gap:7px}}
 @media(max-width:560px){.pe-tabs button{padding:13px 10px}.pe-two{grid-template-columns:1fr;gap:0}.pe-top{flex-wrap:wrap}.pe-profile-chip{min-width:0;flex:1}}
+
+
+/* FIX: profile editor must take the full grid width, never share a row with profile cards */
+#profileCards:has(.profile-editor-shell){display:block!important;width:100%;min-width:0}
+#profileCards:has(.profile-editor-shell)>.launch-profile-card:not(.pe-main){margin-top:16px}
+#profileCards:has(.profile-editor-shell)>.profile-editor-shell{display:block!important;width:100%;max-width:100%;min-width:0;margin:0 0 20px;overflow:visible}
+.profile-editor-shell,.profile-editor-shell *{box-sizing:border-box}
+.profile-editor-shell{background:rgba(13,9,16,.94)!important;color:#f8eaf2!important;border:1px solid #55394f;border-radius:12px;padding:18px;min-height:0}
+.profile-editor-shell .pe-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:0 0 16px;border-bottom:1px solid #573b50}
+.profile-editor-shell .pe-profile-chip{background:#291b2d!important;border:1px solid #694a62;border-radius:9px;padding:10px 14px;min-width:0;flex:1}
+.profile-editor-shell .pe-profile-chip>span{background:#41283f!important;border:1px solid #805574;border-radius:8px;color:#ffc9e2}
+.profile-editor-shell .pe-profile-chip small{color:#c6aabd}
+.profile-editor-shell .pe-top>[data-profile-play-editor]{margin-left:auto;min-width:120px}
+.profile-editor-shell .pe-tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;border-bottom:1px solid #573b50;margin:0 0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.profile-editor-shell .pe-tabs button{flex:0 0 auto;background:transparent!important;border:0;border-bottom:3px solid transparent;color:#c8b1c2;padding:14px 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.profile-editor-shell .pe-tabs button:hover{color:#ffe3f0;background:#35243a!important}
+.profile-editor-shell .pe-tabs button.active{color:#ffe1ef;border-bottom-color:#ee91bd}
+.profile-editor-shell .pe-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,280px);gap:18px;align-items:start;width:100%;min-width:0}
+.profile-editor-shell .pe-main{display:block;width:100%;min-width:0;margin:0;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.profile-editor-shell .pe-section{width:100%;min-width:0;background:rgba(37,24,40,.92)!important;border:1px solid #60445b;border-radius:10px;margin:0 0 12px;padding:18px}
+.profile-editor-shell .pe-section h3{color:#ffe5f0;font-size:16px;margin:0 0 12px}
+.profile-editor-shell .pe-section p,.profile-editor-shell .pe-section .hint{color:#c4aabd;line-height:1.55}
+.profile-editor-shell .pe-section>label{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,1fr);align-items:center;gap:12px;margin:0;padding:12px 0;border-bottom:1px solid #49344a;color:#e9d5e2;font-size:13px}
+.profile-editor-shell .pe-section>label:last-child{border-bottom:0}
+.profile-editor-shell .pe-section input:not([type=radio]),.profile-editor-shell .pe-section select,.profile-editor-shell .pe-section textarea{display:block;width:100%;max-width:100%;min-width:0;background:#150f19!important;border:1px solid #76546f!important;border-radius:7px;color:#fff0f7!important;padding:11px 12px;font:inherit}
+.profile-editor-shell .pe-section input:focus,.profile-editor-shell .pe-section select:focus,.profile-editor-shell .pe-section textarea:focus{outline:none;border-color:#f0a3c7!important;box-shadow:0 0 0 2px #e995bc30}
+.profile-editor-shell .pe-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.profile-editor-shell .pe-two label{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;margin:12px 0;color:#e9d5e2}
+.profile-editor-shell .pe-sharing{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #49344a;color:#ead6e3}
+.profile-editor-shell .pe-segment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;border:1px solid #76546f;border-radius:8px;overflow:hidden}
+.profile-editor-shell .pe-segment label{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:10px 8px;text-align:center;color:#d9c2d2;font-size:12px;cursor:pointer}
+.profile-editor-shell .pe-segment label:has(input:checked){background:#69445f!important;color:#fff!important;font-weight:700}
+.profile-editor-shell .pe-segment input{accent-color:#ed9bc2}
+.profile-editor-shell .pe-aside{position:sticky;top:14px;min-width:0}
+.profile-editor-shell .pe-info{background:rgba(42,27,46,.96)!important;border:1px solid #694a62;border-radius:10px;padding:17px;margin:0 0 12px;color:#f9eaf2}
+.profile-editor-shell .pe-info small,.profile-editor-shell .pe-info span{display:block;color:#c5aabd;font-size:12px}
+.profile-editor-shell .pe-info>b{display:block;margin:10px 0 3px;color:#ffe5f1;font-size:16px;overflow-wrap:anywhere}
+.profile-editor-shell .pe-info hr{border:0;border-top:1px solid #62465d;margin:13px 0}
+.profile-editor-shell .pe-aside>.btn{width:100%}
+.profile-editor-shell .profile-card-actions{display:flex;flex-wrap:wrap;gap:9px;padding:12px 0 4px;margin:0}
+.profile-editor-shell .profile-card-actions .btn{min-width:110px}
+.profile-editor-shell .btn.primary,.profile-editor-shell .btn.primary:hover{background:linear-gradient(135deg,#ed91bd,#d76fa6)!important;color:#271522!important;border:1px solid #f4b4d2}
+.profile-editor-shell .btn.secondary,.profile-editor-shell .btn.secondary:hover{background:#39253d!important;color:#f9deeb!important;border:1px solid #76536d}
+.profile-editor-shell .hint{color:#bda5b8}
+#page-profiles .profile-tools input{background:#160f19!important;border:1px solid #76546f!important;color:#fff0f7!important}
+#page-profiles .launch-profile-card:not(.pe-main){background:rgba(36,23,40,.94)!important;border:1px solid #60445b!important;color:#f8eaf2}
+#page-profiles .profile-stat{border-color:#52394f;color:#c9afc0}
+#page-profiles .profile-stat b{color:#ffe6f1}
+#page-profiles .profile-state{background:#51334c;color:#ffd9e9}
+#page-profiles .profile-fire{background:#51334c;color:#ffc5df;border-color:#805774}
+@media(max-width:900px){
+ .profile-editor-shell .pe-layout{grid-template-columns:minmax(0,1fr)}
+ .profile-editor-shell .pe-aside{position:static}
+}
+@media(max-width:620px){
+ .profile-editor-shell{padding:12px}
+ .profile-editor-shell .pe-section{padding:13px}
+ .profile-editor-shell .pe-section>label,.profile-editor-shell .pe-sharing{grid-template-columns:minmax(0,1fr);gap:8px}
+ .profile-editor-shell .pe-two{grid-template-columns:1fr;gap:0}
+ .profile-editor-shell .pe-tabs button{padding:12px 10px}
+ .profile-editor-shell .pe-top>[data-profile-play-editor]{margin-left:0}
+ .profile-editor-shell .pe-segment{grid-template-columns:1fr}
+}
