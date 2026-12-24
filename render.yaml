@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: sakuraclient-api
+    runtime: node
+    plan: starter
+    rootDir: gazikclient-backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GAZIK_DATA_DIR
+        value: /var/data
+    disk:
+      name: sakuraclient-data
+      mountPath: /var/data
+      sizeGB: 1
