@@ -143,7 +143,7 @@ jobs:
           $icon = [System.Drawing.Icon]::FromHandle($hicon)
           $stream = [System.IO.File]::Create('build/sakuraclient.ico')
           $icon.Save($stream)
-          $stream.Dispose(); $icon.Dispose(); $font.Dispose(); $g.Dispose(); $bmp.Dispose()
+          $stream.Dispose(); $icon.Dispose(); $g.Dispose(); $bmp.Dispose()
           if ((Get-Item 'build/sakuraclient.ico').Length -lt 1000) { throw 'Generated icon is invalid.' }
           Write-Host 'SakuraClient ICO generated.'
       - name: Build Windows launcher and publish release assets
