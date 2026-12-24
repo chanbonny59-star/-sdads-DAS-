@@ -106,25 +106,17 @@ public final class GazikCosmeticFeatureRenderer
         float time = (System.currentTimeMillis() % 120000L) / 1000.0F;
         float sway = (float) Math.sin(time * 1.35F);
         float flutter = (float) Math.sin(time * 1.9F + 0.8F);
-        crown.roll = sway * 0.025F;
-        tip.roll = -0.07F + sway * 0.065F;
-        tip.pitch = -0.035F + flutter * 0.025F;
-        pompom.roll = sway * 0.11F;
-        pompom.pitch = flutter * 0.07F;
+        crown.roll = sway * 0.018F;
+        tip.roll = -0.055F + sway * 0.045F;
+        tip.pitch = -0.025F + flutter * 0.018F;
+        pompom.roll = sway * 0.075F;
+        pompom.pitch = flutter * 0.045F;
 
         matrices.push();
         getContextModel().head.rotate(matrices);
 
-        // Soft pink-white aura, rendered behind the opaque hat.
-        VertexConsumer glow = consumers.getBuffer(RenderLayer.getEntityTranslucent(WHITE));
-        matrices.push();
-        matrices.scale(1.075F, 1.055F, 1.075F);
-        renderPart(furBrim, matrices, glow, light, 0x42FF9CCB);
-        renderPart(crown, matrices, glow, light, 0x38FF527F);
-        renderPart(tip, matrices, glow, light, 0x48FF8FBD);
-        renderPart(pompom, matrices, glow, light, 0x55FFFFFF);
-        matrices.pop();
-
+        // Keep the hat crisp: avoid drawing a second enlarged translucent copy,
+        // which creates a blurry purple double-edge in motion and at night.
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE));
         renderPart(furBrim, matrices, vertices, light, 0xFFF0E8DC);
         renderPart(furTufts, matrices, vertices, light, 0xFFFFFAF1);
