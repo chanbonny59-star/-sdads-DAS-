@@ -60,9 +60,11 @@ function userFromToken(req, db) {
   } catch { return null; }
 }
 function publicUser(user) {
+  const skinPath = path.join(path.dirname(DB_FILE), "skins", `${user.id}.png`);
+  const skinAvailable = fs.existsSync(skinPath);
   const hat = user.equipped && user.equipped.hat === "hat_santa" ? "hat_santa" : null;
   const equipment = hat ? { hat } : {};
-  return { id:user.id, username:user.username, minecraftUsername:user.minecraftUsername || null, minecraftName:user.minecraftUsername || null, equipped:equipment, equipment, coins:0, owned:["hat_santa"] };
+  return { id:user.id, username:user.username, minecraftUsername:user.minecraftUsername || null, minecraftName:user.minecraftUsername || null, equipped:equipment, equipment, skinAvailable, coins:0, owned:["hat_santa"] };
 }
 function validName(s) { return typeof s === "string" && /^[A-Za-z0-9_]{3,16}$/.test(s); }
 
@@ -106,6 +108,33 @@ const server = http.createServer(async (req,res) => {
       if (db.users.some(u => u.id !== user.id && u.minecraftUsername && u.minecraftUsername.toLowerCase() === minecraftUsername.toLowerCase())) return send(res,409,{ error:"Ten nick Minecraft jest już połączony z innym kontem GazikClient." });
       user.minecraftUsername = minecraftUsername; writeDb(db);
       return send(res,200,{ user:publicUser(user), minecraftUsername });
+    }
+    if (req.method === "PUT" && url.pathname === "/v1/me/skin") {
+      const user = userFromToken(req,db);
+      if (!user) return send(res,401,{ error:"Zaloguj się ponownie." });
+      const body = await readBody(req);
+      const encoded = String(body.skinPngBase64 || "");
+      if (!encoded || encoded.length > 48 * 1024) return send(res,400,{ error:"Skin musi być PNG 64x64 lub 64x32 i mieć maksymalnie 36 KB." });
+      const png = Buffer.from(encoded, "base64");
+      const signature = Buffer.from([137,80,78,71,13,10,26,10]);
+      if (png.length < 100 || png.length > 36 * 1024 || !png.subarray(0,8).equals(signature)) return send(res,400,{ error:"Nieprawidłowy plik PNG." });
+      const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
+      if (width !== 64 || (height !== 64 && height !== 32)) return send(res,400,{ error:"Skin musi mieć dokładnie 64x64 lub 64x32 piksele." });
+      const skinDir = path.join(path.dirname(DB_FILE), "skins");
+      fs.mkdirSync(skinDir,{recursive:true});
+      fs.writeFileSync(path.join(skinDir, user.id + ".png"), png);
+      return send(res,200,{ ok:true, skinAvailable:true, width, height });
+    }
+    if (req.method === "GET" && url.pathname.startsWith("/v1/skin/")) {
+      const nick = decodeURIComponent(url.pathname.slice("/v1/skin/".length));
+      if (!validName(nick)) return send(res,400,{ error:"Nieprawidłowy nick." });
+      const user = db.users.find(u => (u.minecraftUsername || "").toLowerCase() === nick.toLowerCase());
+      if (!user) return send(res,404,{ error:"Nie znaleziono skina." });
+      const skinPath = path.join(path.dirname(DB_FILE), "skins", user.id + ".png");
+      if (!fs.existsSync(skinPath)) return send(res,404,{ error:"Gracz nie przesłał własnego skina." });
+      const png = fs.readFileSync(skinPath);
+      res.writeHead(200, { "content-type":"image/png", "cache-control":"public, max-age=60", "content-length":png.length, "access-control-allow-origin":"*" });
+      return res.end(png);
     }
     if (req.method === "GET" && url.pathname.startsWith("/v1/player/")) {
       const nick = decodeURIComponent(url.pathname.slice("/v1/player/".length));
