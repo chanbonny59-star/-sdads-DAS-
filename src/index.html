@@ -80,28 +80,43 @@
  <section class="panel account-method"><h3>AKTYWNA SESJA MINECRAFT</h3><p id="accountsCurrentProfile">Nie zalogowano do Minecrafta.</p><button class="btn mini" data-goto="play">Przejdź do ekranu Graj</button><small class="hint">Obecnie launcher przechowuje jedną aktywną sesję Minecraft. Możesz wybrać inne konto przez ponowne logowanie Microsoft.</small></section>
 </div></section>
 <section class="page" id="page-cosmetics">
-<header><div><div class="eyebrow">GAZIKCLIENT STYLE</div><h1>Twoje <em>kosmetyki</em></h1><p>Zarządzaj szafką i wyposażeniem. Wybrane elementy zapisują się lokalnie.</p></div></header>
-<div class="api-account-bar panel">
- <div><b id="apiAccountTitle">KONTO GAZIKCLIENT</b><small id="apiAccountStatus">Serwer kont uruchamia się automatycznie.</small></div>
- <div class="api-account-actions">
-  
-  <button class="btn secondary" id="apiRegister">Utwórz konto</button>
-  <button class="btn primary" id="apiLogin">Zaloguj</button>
-  <button class="btn mini" id="apiLogout" hidden>Wyloguj</button>
+<div class="wardrobe-shell">
+ <div class="wardrobe-heading"><div><div class="eyebrow">SAKURACLIENT · PERSONALIZACJA</div><h1>Szafka</h1><p>Wyglądaj po swojemu — zarządzaj skórkami i kosmetykami.</p></div>
+  <div class="wardrobe-tabs" role="tablist"><button class="wardrobe-tab active" data-wardrobe-tab="wardrobe">♧ Szafka</button><button class="wardrobe-tab" data-wardrobe-tab="emotes">☺ Emotki</button><button class="wardrobe-tab" data-wardrobe-tab="skins">▣ Skin</button><button class="wardrobe-tab" data-wardrobe-tab="capes">▤ Peleryny</button></div>
  </div>
-</div>
-<div class="cos-shop">
- <aside class="cos-categories">
-  <h3>KATEGORIE</h3>
-  <button class="cos-category active" data-cos-category="all">✦ Wszystkie</button>
-  <button class="cos-category" data-cos-category="hat">🎅 Czapka Mikołaja</button>
- </aside>
- <div class="cos-shop-main">
-  <div class="cos-shop-top"><div><h2 id="cosCategoryTitle">Wszystkie kosmetyki</h2><p>Wybierz element i kliknij „Załóż”.</p></div><span class="cos-equipped-count" id="cosEquippedCount">0 ZAŁOŻONYCH</span></div>
-  <div class="cos-grid" id="cosmeticCatalog"></div>
-  <div class="cos-equipped-panel"><div><b>AKTUALNIE ZAŁOŻONE</b><span id="cosEquippedSummary">Brak kosmetyków</span></div><button class="btn secondary" id="cosClearAll">Zdejmij wszystko</button></div>
-  <p class="hint" id="cosSyncHint">Bez logowania wyposażenie jest lokalne. Po podłączeniu API zapisuje się na koncie GazikClient. Widoczność w grze wymaga moda z rendererem 3D.</p>
+ <div class="wardrobe-layout">
+  <section class="wardrobe-preview-panel">
+   <div class="preview-switch"><button class="active" data-preview-mode="all">Cały zestaw</button><button data-preview-mode="selected">Tylko wybrane</button></div>
+   <div class="wardrobe-player-stage"><div class="player-aura"></div><img id="wardrobePlayerSkin" src="https://mc-heads.net/body/Steve/300" alt="Podgląd postaci Minecraft"></div>
+   <div class="preview-controls"><button type="button" id="wardrobeRotateLeft" aria-label="Obróć w lewo">‹</button><button type="button" id="wardrobeZoomIn" aria-label="Przybliż">⌕＋</button><button type="button" id="wardrobeReset" aria-label="Resetuj">↻</button><button type="button" id="wardrobeZoomOut" aria-label="Oddal">⌕−</button><button type="button" id="wardrobeRotateRight" aria-label="Obróć w prawo">›</button></div>
+   <div class="preview-caption"><small>TWÓJ WYGLĄD</small><strong id="wardrobePreviewName">Cały zestaw</strong></div>
+   <button class="btn secondary wardrobe-clear" id="cosClearAll">✕ Zdejmij wszystko</button>
+  </section>
+  <section class="wardrobe-content">
+   <div class="wardrobe-pane active" id="wardrobe-pane-wardrobe">
+    <div class="wardrobe-tools"><div class="wardrobe-filter" id="wardrobeCategories">
+      <button class="wardrobe-category active" data-cos-category="all">▦ Wszystkie <b>1</b></button>
+      <button class="wardrobe-category" data-cos-category="wings">♧ Skrzydła <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="backpacks">♙ Plecaki <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="hat">♕ Nakrycia głowy <b>1</b></button>
+      <button class="wardrobe-category" data-cos-category="clothes">♧ Ubrania <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="gloves">♧ Rękawice <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="shields">⬡ Tarcze <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="shoes">♧ Obuwie <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="costumes">♙ Kostiumy <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="capes">▤ Peleryny <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="auras">✧ Aury <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="pets">♧ Zwierzaki <b>0</b></button>
+      <button class="wardrobe-category" data-cos-category="companions">♧ Towarzysze <b>0</b></button>
+    </div></div>
+    <div class="wardrobe-items"><div class="wardrobe-search"><input id="cosSearch" placeholder="⌕  Szukaj kosmetyku"><span id="cosEquippedCount">1</span></div><div class="cos-grid" id="cosmeticCatalog"></div><div class="cos-equipped-panel"><div><b>ZAŁOŻONE ELEMENTY</b><span id="cosEquippedSummary">Brak kosmetyków</span></div><span id="cosCategoryTitle">Wszystkie</span></div><p class="hint" id="cosSyncHint">Wyposażenie zapisuje się lokalnie. Widoczność w grze wymaga obsługi kosmetyków przez mod.</p></div>
+   </div>
+   <div class="wardrobe-pane" id="wardrobe-pane-emotes"><h2>Emotki</h2><p class="wardrobe-subtitle">Przypisz emotki do klawiszy, aby uruchamiać je w grze.</p><div class="emote-assigned" id="emoteAssigned"></div><h3>Posiadane emotki</h3><div class="emote-list" id="emoteList"></div></div>
+   <div class="wardrobe-pane" id="wardrobe-pane-skins"><div class="wardrobe-pane-head"><div><h2>Twoje skiny</h2><p class="wardrobe-subtitle">Wybierz wygląd postaci lub dodaj własny plik PNG.</p></div><button class="btn primary" id="wardrobeAddSkin">＋ Dodaj skina</button><input id="wardrobeSkinFile" type="file" accept="image/png" hidden></div><div class="skin-grid" id="wardrobeSkinGrid"></div></div>
+   <div class="wardrobe-pane" id="wardrobe-pane-capes"><h2>Peleryny</h2><p class="wardrobe-subtitle">Peleryny dostępne na tym koncie.</p><div class="cape-grid" id="wardrobeCapeGrid"><p class="empty">Brak dodatkowych peleryn na tym koncie.</p></div></div>
+  </section>
  </div>
+ <div class="api-account-bar wardrobe-account"><div><b id="apiAccountTitle">KONTO SAKURACLIENT</b><small id="apiAccountStatus">Synchronizacja szafki po zalogowaniu.</small></div><div class="api-account-actions"><button class="btn secondary" id="apiRegister">Utwórz konto</button><button class="btn primary" id="apiLogin">Zaloguj</button><button class="btn mini" id="apiLogout" hidden>Wyloguj</button></div></div>
 </div></section>
 <section class="page" id="page-versions"><header><div><div class="eyebrow">PROFILE GRY</div><h1>Wersje i <em>instalacje</em></h1><p>Każda wersja korzysta z osobnego katalogu versions.</p></div></header><div class="panel"><div class="toolbar"><h3>POBRANE INSTALACJE</h3><button class="btn secondary" id="refreshVersions">Odśwież</button></div><div id="versionsList" class="file-list"></div><p class="hint">Wybierz wersję Minecrafta i loader na ekranie Graj. Instalacja pobierze się podczas pierwszego uruchomienia.</p></div></section>
 <section class="page" id="page-settings">
