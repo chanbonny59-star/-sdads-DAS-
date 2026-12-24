@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('gazik', {
   apiMe: () => ipcRenderer.invoke('gazik-api-me'),
   apiCatalog: () => ipcRenderer.invoke('gazik-api-catalog'),
   apiEquipment: equipment => ipcRenderer.invoke('gazik-api-equipment', equipment),
+  apiUploadSkin: skinPngBase64 => ipcRenderer.invoke('gazik-api-skin-upload', skinPngBase64),
   setLocalCosmetics: equipment => ipcRenderer.invoke('gazik-local-cosmetics', equipment),
   apiLocalEquipment: data => ipcRenderer.invoke('gazik-api-local-equipment', data),
   apiFriends: () => ipcRenderer.invoke('gazik-api-friends'),
