@@ -540,3 +540,52 @@ if($('discordRetry')) $('discordRetry').addEventListener('click',async()=>{
   finally { $('discordRetry').disabled=false; }
 });
 if(window.gazik?.getDiscordStatus) window.gazik.getDiscordStatus().then(showDiscordStatus).catch(e=>showDiscordStatus({state:'error',message:e.message}));
+
+
+// SakuraClient in-app updater controls
+const updateStateEl = $('updateState');
+const updateVersionEl = $('updateVersion');
+const updateDetailEl = $('updateDetail');
+const updateProgressEl = $('updateProgress');
+const installUpdateBtn = $('installUpdate');
+const checkUpdatesBtn = $('checkUpdates');
+function renderAppUpdate(s) {
+  if (!s) return;
+  if (s.status === 'checking') {
+    updateStateEl.textContent = 'Sprawdzam dostępność aktualizacji…';
+    updateDetailEl.textContent = 'Łączenie z serwerem wydań SakuraClient.';
+  } else if (s.status === 'available') {
+    updateStateEl.textContent = 'Znaleziono aktualizację!';
+    updateVersionEl.textContent = 'Wersja ' + (s.version || '—');
+    updateDetailEl.textContent = 'Pobieranie aktualizacji w tle…';
+  } else if (s.status === 'downloading') {
+    updateStateEl.textContent = 'Pobieranie aktualizacji…';
+    updateProgressEl.style.width = Math.max(0, Math.min(100, Number(s.percent)||0)) + '%';
+    updateDetailEl.textContent = Math.round(Number(s.percent)||0) + '% pobrano';
+  } else if (s.status === 'downloaded') {
+    updateStateEl.textContent = 'Aktualizacja gotowa do instalacji';
+    updateVersionEl.textContent = 'Wersja ' + (s.version || '—');
+    updateProgressEl.style.width = '100%';
+    updateDetailEl.textContent = 'Uruchom ponownie launcher, aby zastosować aktualizację.';
+    installUpdateBtn.hidden = false;
+  } else if (s.status === 'not-available') {
+    updateStateEl.textContent = 'Masz najnowszą wersję';
+    updateDetailEl.textContent = 'Brak dostępnych aktualizacji.';
+  } else if (s.status === 'error') {
+    updateStateEl.textContent = 'Nie udało się sprawdzić aktualizacji';
+    updateDetailEl.textContent = s.message || 'Spróbuj ponownie później.';
+  }
+}
+if (window.gazik?.onUpdateStatus) window.gazik.onUpdateStatus(renderAppUpdate);
+if (checkUpdatesBtn) checkUpdatesBtn.addEventListener('click', async () => {
+  checkUpdatesBtn.disabled = true;
+  renderAppUpdate({status:'checking'});
+  try { await window.gazik.checkForUpdates(); }
+  catch (e) { renderAppUpdate({status:'error', message:e.message}); }
+  finally { checkUpdatesBtn.disabled = false; }
+});
+if (installUpdateBtn) installUpdateBtn.addEventListener('click', async () => {
+  installUpdateBtn.disabled = true;
+  try { await window.gazik.installUpdate(); }
+  catch (e) { installUpdateBtn.disabled = false; renderAppUpdate({status:'error',message:e.message}); }
+});
