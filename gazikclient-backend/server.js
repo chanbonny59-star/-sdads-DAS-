@@ -2,7 +2,7 @@
 'use strict';
 // GazikClient API starter. Put behind HTTPS reverse proxy before public deployment.
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
-const PORT=Number(process.env.PORT||8787), HOST=process.env.HOST||'127.0.0.1';
+const PORT=Number(process.env.PORT||8787), HOST=process.env.HOST||'0.0.0.0';
 const DATA=process.env.GAZIK_DATA_DIR||path.join(__dirname,'data');
 fs.mkdirSync(DATA,{recursive:true});
 const DB=path.join(DATA,'db.json');
@@ -35,11 +35,19 @@ const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost'), db=read(), p=url.pathname;
   if(req.method==='GET'&&p==='/health')return send(res,200,{ok:true,service:'gazikclient-api',version:1});
   if(req.method==='GET'&&p==='/v1/catalog')return send(res,200,{items:catalog});
+  if(req.method==='GET'&&p.startsWith('/v1/player/')&&p.endsWith('/skin.png')){
+   const name=decodeURIComponent(p.slice('/v1/player/'.length,-'/skin.png'.length)).toLowerCase();
+   if(!/^[a-z0-9_]{3,16}$/.test(name))return send(res,400,{error:'Nieprawidłowy nick.'});
+   const file=path.join(DATA,'skins',name+'.png');
+   if(!fs.existsSync(file))return send(res,404,{error:'Gracz nie ma własnego skina SakuraClient.'});
+   res.writeHead(200,{'content-type':'image/png','cache-control':'public, max-age=60','access-control-allow-origin':'*'});
+   return fs.createReadStream(file).pipe(res);
+  }
   if(req.method==='GET'&&p.startsWith('/v1/player/')){
    const name=decodeURIComponent(p.slice('/v1/player/'.length)).toLowerCase();
    const u=db.users.find(x=>x.minecraftName.toLowerCase()===name);
    const local=db.localProfiles[name];
-   return send(res,200,{player:u?{minecraftName:u.minecraftName,equipment:u.equipment||{}}:(local||{minecraftName:name,equipment:{}})});
+   const player=u?{minecraftName:u.minecraftName,equipment:u.equipment||{}}:(local||{minecraftName:name,equipment:{}}); player.hasSkin=fs.existsSync(path.join(DATA,'skins',name+'.png')); player.skinUrl=player.hasSkin?'/v1/player/'+encodeURIComponent(name)+'/skin.png':null; return send(res,200,{player});
   }
   if(req.method==='POST'&&p==='/v1/local/equipment'){
    const b=await body(req), name=String(b.minecraftName||'').trim();
@@ -65,6 +73,17 @@ const server=http.createServer(async(req,res)=>{
   if(p==='/v1/me'||p.startsWith('/v1/me/')){
    if(!u)return send(res,401,{error:'Wymagane logowanie GazikClient.'});
    if(req.method==='GET'&&p==='/v1/me')return send(res,200,{user:publicUser(u)});
+   if(req.method==='PUT'&&p==='/v1/me/skin'){
+    const b=await body(req), raw=String(b.skinPngBase64||'');
+    if(!raw||raw.length>50000||!/^[A-Za-z0-9+/]+={0,2}$/.test(raw))return send(res,400,{error:'Nieprawidłowy plik PNG lub przekroczono limit 36 KB.'});
+    const png=Buffer.from(raw,'base64');
+    if(png.length<100||png.length>36*1024||png.toString('hex',0,8)!=='89504e470d0a1a0a')return send(res,400,{error:'Skin musi być poprawnym plikiem PNG do 36 KB.'});
+    const width=png.readUInt32BE(16),height=png.readUInt32BE(20);
+    if(width!==64||(height!==64&&height!==32))return send(res,400,{error:'Skin musi mieć rozmiar 64x64 lub 64x32.'});
+    const name=u.minecraftName.toLowerCase(),dir=path.join(DATA,'skins');fs.mkdirSync(dir,{recursive:true});
+    const tmp=path.join(dir,name+'.tmp');fs.writeFileSync(tmp,png);fs.renameSync(tmp,path.join(dir,name+'.png'));
+    return send(res,200,{ok:true,hasSkin:true,skinUrl:'/v1/player/'+encodeURIComponent(u.minecraftName)+'/skin.png'});
+   }
    if(req.method==='PUT'&&p==='/v1/me/equipment'){
     const b=await body(req), eq=b.equipment||{}, clean={};
     for(const [slot,id] of Object.entries(eq)){const item=catalog.find(x=>x.id===id&&x.type===slot);if(item&&(u.owned||[]).includes(id))clean[slot]=id;}
