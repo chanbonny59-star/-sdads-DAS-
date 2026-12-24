@@ -136,8 +136,31 @@ $('wardrobeZoomOut').addEventListener('click',()=>{wardrobeZoom=Math.max(.65,war
 $('wardrobeRotateLeft').addEventListener('click',()=>{wardrobeRotation-=15;updateWardrobeTransform();});
 $('wardrobeRotateRight').addEventListener('click',()=>{wardrobeRotation+=15;updateWardrobeTransform();});
 $('wardrobeReset').addEventListener('click',()=>{wardrobeZoom=1;wardrobeRotation=0;updateWardrobeTransform();});
-const EMOTES=[{name:'Dab',key:'2',duration:'2.4 s'},{name:'Machanie',key:'',duration:'3.2 s'}];
-function renderEmotes(){const keys=JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}');$('emoteAssigned').innerHTML=Array.from({length:8},(_,i)=>{const key=String(i+1),emote=EMOTES.find(e=>(keys[e.name]||e.key)===key);return `<div class="emote-slot"><b>${key}</b><span>${emote?emote.name:'Puste'}</span><button data-emote-clear="${key}" ${emote?'':'disabled'}>×</button></div>`;}).join('');$('emoteList').innerHTML=EMOTES.map(e=>`<article class="emote-card"><div class="emote-art">♟<small>${e.duration}</small></div><b>${e.name}</b><button class="btn secondary" data-emote-assign="${e.name}">Przypisz do klawisza</button></article>`).join('');document.querySelectorAll('[data-emote-assign]').forEach(b=>b.addEventListener('click',()=>{const key=prompt('Wpisz numer klawisza (1–8):');if(!/^[1-8]$/.test(key||''))return;const map=JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}');map[b.dataset.emoteAssign]=key;localStorage.setItem('sakura.emoteKeys',JSON.stringify(map));renderEmotes();}));document.querySelectorAll('[data-emote-clear]').forEach(b=>b.addEventListener('click',()=>{const map=JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}');for(const k of Object.keys(map))if(map[k]===b.dataset.emoteClear)delete map[k];localStorage.setItem('sakura.emoteKeys',JSON.stringify(map));renderEmotes();}));}
+const EMOTES=[{name:'Dab',key:'2',duration:'2.4 s',icon:'🕺'},{name:'Machanie',key:'',duration:'3.2 s',icon:'👋'}];
+function readEmoteKeys(){try{return JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}')}catch{return {}}}
+function renderEmotes(){
+ const keys=readEmoteKeys();
+ $('emoteAssigned').innerHTML=Array.from({length:8},(_,i)=>{
+  const key=String(i+1),emote=EMOTES.find(e=>(keys[e.name]||e.key)===key);
+  return `<div class="emote-slot"><b>${key}</b><span>${emote?escapeHtml(emote.name):'Puste'}</span><button type="button" data-emote-clear="${key}" ${emote?'':'disabled'} aria-label="Wyczyść klawisz ${key}">×</button></div>`;
+ }).join('');
+ const query=($('emoteSearch')?.value||'').trim().toLocaleLowerCase('pl');
+ $('emoteList').innerHTML=EMOTES.filter(e=>e.name.toLocaleLowerCase('pl').includes(query)).map(e=>{
+  const selected=keys[e.name]||e.key||'';
+  return `<article class="emote-card"><div class="emote-art"><span aria-hidden="true">${e.icon}</span><small>${e.duration}</small></div><b>${escapeHtml(e.name)}</b><label class="emote-key-label">Przypisz do klawisza<select data-emote-key="${e.name}"><option value="">Nieprzypisane</option>${Array.from({length:8},(_,i)=>{const k=String(i+1);return `<option value="${k}" ${selected===k?'selected':''}>${k}</option>`}).join('')}</select></label></article>`;
+ }).join('')||'<p class="empty">Nie znaleziono emotek.</p>';
+ $('emoteAssigned').querySelectorAll('[data-emote-clear]').forEach(btn=>btn.addEventListener('click',()=>{
+  const map=readEmoteKeys();for(const name of Object.keys(map))if(String(map[name])===btn.dataset.emoteClear)delete map[name];
+  localStorage.setItem('sakura.emoteKeys',JSON.stringify(map));renderEmotes();
+ }));
+ $('emoteList').querySelectorAll('[data-emote-key]').forEach(select=>select.addEventListener('change',()=>{
+  const map=readEmoteKeys(),name=select.dataset.emoteKey,key=select.value;
+  for(const other of Object.keys(map))if(key&&String(map[other])===key)delete map[other];
+  if(key)map[name]=key;else delete map[name];
+  localStorage.setItem('sakura.emoteKeys',JSON.stringify(map));renderEmotes();
+ }));
+}
+if($('emoteSearch'))$('emoteSearch').addEventListener('input',renderEmotes);
 function renderWardrobeSkins(){const current=profile?.name||'Steve';$('wardrobeSkinGrid').innerHTML=`<article class="skin-card active"><img src="https://mc-heads.net/avatar/${encodeURIComponent(current)}/96" alt=""><b>${escapeHtml(current)}</b><small>Aktywny skin konta</small><button class="btn secondary" disabled>✓ Aktywny</button></article><article class="skin-card"><img src="https://mc-heads.net/avatar/Steve/96" alt=""><b>Steve</b><small>Domyślny skin</small><button class="btn secondary" data-default-skin>Podgląd Steve</button></article>`;const btn=document.querySelector('[data-default-skin]');if(btn)btn.addEventListener('click',()=>{$('wardrobePlayerSkin').src='https://mc-heads.net/body/Steve/300';$('wardrobePreviewName').textContent='Steve';});}
 $('wardrobeAddSkin').addEventListener('click',()=>$('wardrobeSkinFile').click());
 $('wardrobeSkinFile').addEventListener('change',()=>{const f=$('wardrobeSkinFile').files[0];if(!f)return;if(!/^image\/png$/.test(f.type)){alert('Skin musi być plikiem PNG.');return;}const url=URL.createObjectURL(f);$('wardrobePlayerSkin').src=url;addLog('Załadowano podgląd skina. Aby ustawić go na koncie, potrzebna jest synchronizacja skina.');});
