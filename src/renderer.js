@@ -109,52 +109,40 @@ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.page==='versions')$('launchText').textContent='PROFILE GRY';}));
 
 
-// SakuraClient wardrobe: one supported cosmetic — the detailed Santa hat.
+// SakuraClient wardrobe UI
 const COS_ITEMS=[{id:'hat_santa',type:'hat',name:'Czapka Mikołaja',icon:'🎅',rarity:'LIMITED',color:'#c91f35'}];
-const COS_LABELS={all:'Czapka Mikołaja',hat:'Czapka Mikołaja'};
-let cosCategory='all'; let cosQuery='';
-let cosRemoteItems=null, cosAccount=null;
-let cosEquipped={};
-try {
-  const saved=JSON.parse(localStorage.getItem('gazikclient.cosmetics.loadout')||'{}');
-  if(saved&&saved.hat==='hat_santa') cosEquipped={hat:'hat_santa'};
-  localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
-} catch { localStorage.setItem('gazikclient.cosmetics.loadout','{}'); }
-function syncLocalCosmeticsToGame(playerProfile){
-  if(window.gazik?.setLocalCosmetics){
-    window.gazik.setLocalCosmetics(cosEquipped)
-      .catch(e=>addLog('Nie udało się zapisać czapki lokalnie: '+e.message));
-  }
-}
+const COS_LABELS={all:'Wszystkie kosmetyki',hat:'Nakrycia głowy'};
+let cosCategory='all',cosQuery='',cosAccount=null,cosEquipped={};
+try{const saved=JSON.parse(localStorage.getItem('gazikclient.cosmetics.loadout')||'{}');if(saved?.hat==='hat_santa')cosEquipped={hat:'hat_santa'};}catch{}
+function syncLocalCosmeticsToGame(){if(window.gazik?.setLocalCosmetics)window.gazik.setLocalCosmetics(cosEquipped).catch(e=>addLog('Nie udało się zsynchronizować szafki: '+e.message));}
+function wardrobeSyncPreview(){const src=$('playerSkin')?.src||'https://mc-heads.net/body/Steve/300';$('wardrobePlayerSkin').src=src;$('wardrobePreviewName').textContent=cosEquipped.hat?'Czapka Mikołaja':'Cały zestaw';}
 function cosRender(){
-  const item=COS_ITEMS[0], equipped=cosEquipped.hat===item.id;
-  $('cosCategoryTitle').textContent=COS_LABELS.all;
-  $('cosmeticCatalog').innerHTML=(!cosQuery||('czapka mikołaja limited').includes(cosQuery))
-    ? `<article class="cos-card ${equipped?'is-equipped':''}"><div class="cos-preview" style="--cos-color:#c91f35"><span>🎅</span>${equipped?'<b class="cos-check">✓ ZAŁOŻONO</b>':''}</div><div class="cos-card-info"><small>LIMITED · SAKURACLIENT</small><strong>Czapka Mikołaja</strong><p>Dopracowana, trójwymiarowa czapka z miękkim białym futrem, zakrzywionym czerwonym czubkiem i pomponem.</p><button class="btn ${equipped?'secondary':'primary'} cos-equip" data-cos-id="hat_santa">${equipped?'Zdejmij':'Załóż'}</button></div></article>`
-    : '<p class="empty">Nie znaleziono kosmetyku.</p>';
-  $('cosEquippedCount').textContent=equipped?'1 ZAŁOŻONY':'0 ZAŁOŻONYCH';
-  $('cosEquippedSummary').textContent=equipped?'Czapka Mikołaja':'Brak kosmetyków';
-  document.querySelectorAll('.cos-category').forEach(b=>b.classList.toggle('active',b.dataset.cosCategory==='all'));
-  document.querySelectorAll('.cos-equip').forEach(b=>b.addEventListener('click',async()=>{
-    const next=cosEquipped.hat===item.id?{}:{hat:item.id};
-    cosEquipped=next;
-    localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));
-    cosRender();
-    try{
-      await window.gazik.setLocalCosmetics(cosEquipped);
-      if(cosAccount) await window.gazik.apiEquipment(cosEquipped);
-      addLog('Czapka Mikołaja założona. Logowanie konta SakuraClient nie jest wymagane.');
-    }catch(e){addLog('Błąd zapisu czapki: '+e.message);}
-  }));
+ const item=COS_ITEMS[0],equipped=cosEquipped.hat===item.id,show=cosCategory==='all'||cosCategory==='hat';
+ $('cosCategoryTitle').textContent=COS_LABELS[cosCategory]||'Wszystkie kosmetyki';
+ $('cosmeticCatalog').innerHTML=show&&(!cosQuery||'czapka mikołaja limited sakuraclient'.includes(cosQuery))?`<article class="cos-card ${equipped?'is-equipped':''}"><div class="cos-preview" style="--cos-color:#c91f35"><span>🎅</span><small class="cos-expiry">Wygasa za 8 dni</small>${equipped?'<b class="cos-check">✓ Założone</b>':''}</div><div class="cos-card-info"><strong>Czapka Mikołaja</strong><button class="btn ${equipped?'secondary':'primary'} cos-equip" data-cos-id="hat_santa">${equipped?'✕ Zdejmij':'✓ Załóż'}</button></div></article>`:'<p class="empty">Brak kosmetyków w tej kategorii.</p>';
+ $('cosEquippedCount').textContent=equipped?'1':'0';$('cosEquippedSummary').textContent=equipped?'Czapka Mikołaja':'Brak kosmetyków';
+ document.querySelectorAll('[data-cos-category]').forEach(b=>b.classList.toggle('active',b.dataset.cosCategory===cosCategory));
+ document.querySelectorAll('.cos-equip').forEach(b=>b.addEventListener('click',async()=>{cosEquipped=equipped?{}:{hat:item.id};localStorage.setItem('gazikclient.cosmetics.loadout',JSON.stringify(cosEquipped));cosRender();wardrobeSyncPreview();try{await window.gazik.setLocalCosmetics(cosEquipped);if(cosAccount)await window.gazik.apiEquipment(cosEquipped);}catch(e){addLog('Błąd zapisu wyposażenia: '+e.message);}}));
 }
-document.querySelectorAll('.cos-category').forEach(b=>b.addEventListener('click',()=>{cosCategory='all';cosRender();}));
-const cosSearch=$('cosSearch');
-if(cosSearch)cosSearch.addEventListener('input',()=>{cosQuery=cosSearch.value.trim().toLowerCase();cosRender();});
-$('cosClearAll').addEventListener('click',async()=>{
-  cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');cosRender();
-  try{await window.gazik.setLocalCosmetics({});if(cosAccount)await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zdjąć czapki: '+e.message);}
-});
-cosRender();
+document.querySelectorAll('[data-cos-category]').forEach(b=>b.addEventListener('click',()=>{cosCategory=b.dataset.cosCategory;cosRender();}));
+const cosSearch=$('cosSearch');if(cosSearch)cosSearch.addEventListener('input',()=>{cosQuery=cosSearch.value.trim().toLowerCase();cosRender();});
+$('cosClearAll').addEventListener('click',async()=>{cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');cosRender();wardrobeSyncPreview();try{await window.gazik.setLocalCosmetics({});if(cosAccount)await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zdjąć kosmetyków: '+e.message);}});
+document.querySelectorAll('[data-wardrobe-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-wardrobe-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.wardrobe-pane').forEach(x=>x.classList.toggle('active',x.id==='wardrobe-pane-'+b.dataset.wardrobeTab));}));
+document.querySelectorAll('[data-preview-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-preview-mode]').forEach(x=>x.classList.toggle('active',x===b));}));
+let wardrobeZoom=1,wardrobeRotation=0;
+function updateWardrobeTransform(){const img=$('wardrobePlayerSkin');img.style.transform=`scale(${wardrobeZoom}) rotateY(${wardrobeRotation}deg)`;}
+$('wardrobeZoomIn').addEventListener('click',()=>{wardrobeZoom=Math.min(1.45,wardrobeZoom+.1);updateWardrobeTransform();});
+$('wardrobeZoomOut').addEventListener('click',()=>{wardrobeZoom=Math.max(.65,wardrobeZoom-.1);updateWardrobeTransform();});
+$('wardrobeRotateLeft').addEventListener('click',()=>{wardrobeRotation-=15;updateWardrobeTransform();});
+$('wardrobeRotateRight').addEventListener('click',()=>{wardrobeRotation+=15;updateWardrobeTransform();});
+$('wardrobeReset').addEventListener('click',()=>{wardrobeZoom=1;wardrobeRotation=0;updateWardrobeTransform();});
+const EMOTES=[{name:'Dab',key:'2',duration:'2.4 s'},{name:'Machanie',key:'',duration:'3.2 s'}];
+function renderEmotes(){const keys=JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}');$('emoteAssigned').innerHTML=Array.from({length:8},(_,i)=>{const key=String(i+1),emote=EMOTES.find(e=>(keys[e.name]||e.key)===key);return `<div class="emote-slot"><b>${key}</b><span>${emote?emote.name:'Puste'}</span><button data-emote-clear="${key}" ${emote?'':'disabled'}>×</button></div>`;}).join('');$('emoteList').innerHTML=EMOTES.map(e=>`<article class="emote-card"><div class="emote-art">♟<small>${e.duration}</small></div><b>${e.name}</b><button class="btn secondary" data-emote-assign="${e.name}">Przypisz do klawisza</button></article>`).join('');document.querySelectorAll('[data-emote-assign]').forEach(b=>b.addEventListener('click',()=>{const key=prompt('Wpisz numer klawisza (1–8):');if(!/^[1-8]$/.test(key||''))return;const map=JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}');map[b.dataset.emoteAssign]=key;localStorage.setItem('sakura.emoteKeys',JSON.stringify(map));renderEmotes();}));document.querySelectorAll('[data-emote-clear]').forEach(b=>b.addEventListener('click',()=>{const map=JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}');for(const k of Object.keys(map))if(map[k]===b.dataset.emoteClear)delete map[k];localStorage.setItem('sakura.emoteKeys',JSON.stringify(map));renderEmotes();}));}
+function renderWardrobeSkins(){const current=profile?.name||'Steve';$('wardrobeSkinGrid').innerHTML=`<article class="skin-card active"><img src="https://mc-heads.net/avatar/${encodeURIComponent(current)}/96" alt=""><b>${escapeHtml(current)}</b><small>Aktywny skin konta</small><button class="btn secondary" disabled>✓ Aktywny</button></article><article class="skin-card"><img src="https://mc-heads.net/avatar/Steve/96" alt=""><b>Steve</b><small>Domyślny skin</small><button class="btn secondary" data-default-skin>Podgląd Steve</button></article>`;const btn=$('[data-default-skin]');if(btn)btn.addEventListener('click',()=>{$('wardrobePlayerSkin').src='https://mc-heads.net/body/Steve/300';$('wardrobePreviewName').textContent='Steve';});}
+$('wardrobeAddSkin').addEventListener('click',()=>$('wardrobeSkinFile').click());
+$('wardrobeSkinFile').addEventListener('change',()=>{const f=$('wardrobeSkinFile').files[0];if(!f)return;if(!/^image\/png$/.test(f.type)){alert('Skin musi być plikiem PNG.');return;}const url=URL.createObjectURL(f);$('wardrobePlayerSkin').src=url;addLog('Załadowano podgląd skina. Aby ustawić go na koncie, potrzebna jest synchronizacja skina.');});
+function wardrobeRender(){cosRender();renderEmotes();renderWardrobeSkins();wardrobeSyncPreview();}
+wardrobeRender();
 
 
 // Profile cards: reliable local profile management with inline forms and delegated actions.
