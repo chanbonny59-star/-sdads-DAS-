@@ -24,6 +24,8 @@ public class GazikClientMod implements ClientModInitializer {
     public static KeyBinding EMOTE_MENU_KEY;
     private static String activeEmote = "";
     private static long activeEmoteUntil = 0L;
+    private static long nextEmoteSwingAt = 0L;
+    private static boolean emoteOffhandNext = false;
     private static double savedGamma = -1;
     private static int savedFov = -1;
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
@@ -36,9 +38,12 @@ public class GazikClientMod implements ClientModInitializer {
     static void playEmote(String emote) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
-        client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
         activeEmote = emote;
         activeEmoteUntil = System.currentTimeMillis() + (emote.equals("DAB") ? 2400L : 3200L);
+        nextEmoteSwingAt = 0L;
+        emoteOffhandNext = false;
+        // ClientPlayerEntity sends the vanilla hand-swing packet, so nearby players
+        // can see the animation without requiring a server-side mod.
     }
 
     @Override
@@ -62,6 +67,19 @@ public class GazikClientMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CosmeticSync.tick(client);
+            long emoteNow = System.currentTimeMillis();
+            if (client.player != null && emoteNow < activeEmoteUntil && emoteNow >= nextEmoteSwingAt) {
+                if ("DAB".equals(activeEmote)) {
+                    net.minecraft.util.Hand hand = emoteOffhandNext
+                        ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND;
+                    client.player.swingHand(hand);
+                    emoteOffhandNext = !emoteOffhandNext;
+                    nextEmoteSwingAt = emoteNow + 420L;
+                } else {
+                    client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                    nextEmoteSwingAt = emoteNow + 520L;
+                }
+            }
             if (client.getWindow() != null) {
                 boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
                 boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
