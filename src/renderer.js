@@ -149,7 +149,8 @@ const cosSearch=$('cosSearch');if(cosSearch)cosSearch.addEventListener('input',(
 $('cosClearAll').addEventListener('click',async()=>{cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');cosRender();wardrobeSyncPreview();try{await window.gazik.setLocalCosmetics({});if(cosAccount)await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zdjąć kosmetyków: '+e.message);}});
 document.querySelectorAll('[data-wardrobe-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-wardrobe-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.wardrobe-pane').forEach(x=>x.classList.toggle('active',x.id==='wardrobe-pane-'+b.dataset.wardrobeTab));}));
 document.querySelectorAll('[data-preview-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-preview-mode]').forEach(x=>x.classList.toggle('active',x===b));}));
-let wardrobeZoom=1,wardrobeRotation=0;\nnew ResizeObserver(()=>{if(wardrobeViewer){const s=$('wardrobePlayerSkin').parentElement;wardrobeViewer.setSize(s.clientWidth,s.clientHeight);}}).observe($('wardrobePlayerSkin').parentElement);
+let wardrobeZoom=1,wardrobeRotation=0;
+new ResizeObserver(()=>{if(wardrobeViewer){const s=$('wardrobePlayerSkin').parentElement;wardrobeViewer.setSize(s.clientWidth,s.clientHeight);}}).observe($('wardrobePlayerSkin').parentElement);
 function updateWardrobeTransform(){if(wardrobeViewer){wardrobeViewer.zoom=wardrobeZoom;wardrobeViewer.controls.enableRotate=true;}else{const img=$('wardrobePlayerSkin');img.style.transform=`scale(${wardrobeZoom}) rotateY(${wardrobeRotation}deg)`;}}
 $('wardrobeZoomIn').addEventListener('click',()=>{wardrobeZoom=Math.min(1.45,wardrobeZoom+.1);updateWardrobeTransform();});
 $('wardrobeZoomOut').addEventListener('click',()=>{wardrobeZoom=Math.max(.65,wardrobeZoom-.1);updateWardrobeTransform();});
