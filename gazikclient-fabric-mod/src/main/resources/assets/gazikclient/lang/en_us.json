@@ -1,8 +1,5 @@
 {
   "key.gazikclient.menu": "Open GazikClient Menu (Right Shift)",
   "key.gazikclient.menu_left": "Open GazikClient Menu (Left Shift)",
-  "key.gazikclient.emote_1": "Emote: DAB",
-  "key.gazikclient.emote_2": "Emote: Waving",
-  "key.gazikclient.emote_3": "Emote: 67",
-  "key.gazikclient.emote_4": "Emote: Twerk"
+  "key.gazikclient.emote_2": "Emote: Waving"
 }
