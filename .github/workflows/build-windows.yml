@@ -155,7 +155,22 @@ jobs:
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
-      # Explicit retry commit triggers the 2.11.18 updater publishing step.
+      # Ensure the release exists before electron-builder starts parallel asset uploads.
+      # This avoids concurrent publisher tasks racing to create the same GitHub release.
+      - name: Ensure SakuraClient 2.11.18 release exists
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release view v2.11.18 --json tagName *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v2.11.18 --title 'SakuraClient 2.11.18' --notes 'SakuraClient 2.11.18 updater release'
+            if ($LASTEXITCODE -ne 0) { throw 'Nie udało się utworzyć release v2.11.18.' }
+          }
+          Write-Host 'Release v2.11.18 istnieje przed rozpoczęciem publikacji.'
+
       - name: Publish SakuraClient 2.11.18 updater release
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
         env:
@@ -163,13 +178,33 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if (-not (git ls-remote --tags origin refs/tags/v2.11.18)) {
-            git tag v2.11.18 $env:GITHUB_SHA
-            git push origin refs/tags/v2.11.18
-          }
           npm run dist:win -- --publish always
+
+      - name: Verify complete SakuraClient updater release
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @(
+            'SakuraClient-2.11.18-x64-Setup.exe',
+            'SakuraClient-2.11.18-x64-Setup.exe.blockmap',
+            'latest.yml'
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path (Join-Path 'release' $file))) {
+              throw "Brak lokalnego pliku publikacji: $file"
+            }
+          }
+          $assets = @(gh release view v2.11.18 --json assets --jq '.assets[].name')
+          if ($LASTEXITCODE -ne 0) { throw 'Nie udało się odczytać assetów release v2.11.18.' }
+          foreach ($file in $required) {
+            if ($assets -notcontains $file) {
+              throw "Release v2.11.18 nie zawiera wymaganego assetu: $file"
+            }
+          }
+          Write-Host 'POTWIERDZONO: EXE, blockmap i latest.yml są opublikowane.'
 
       - name: Build Windows launcher without publishing
         if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18')) && !startsWith(github.ref, 'refs/tags/v2.11.18') }}
