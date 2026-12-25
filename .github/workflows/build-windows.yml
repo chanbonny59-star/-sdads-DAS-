@@ -147,32 +147,35 @@ jobs:
           if ((Get-Item 'build/sakuraclient.ico').Length -lt 1000) { throw 'Generated icon is invalid.' }
           Write-Host 'SakuraClient ICO generated.'
       - name: Set release version from tag
-        if: startsWith(github.ref, 'refs/tags/v2.11.18')
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          if ($version -notmatch '^\\d+\\.\\d+\\.\\d+([.-][0-9A-Za-z.-]+)?$') { throw "Nieprawidłowa wersja taga: $version" }
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
-      # Ensure the release exists before electron-builder starts parallel asset uploads.
-      # This avoids concurrent publisher tasks racing to create the same GitHub release.
-      - name: Ensure SakuraClient 2.11.18 release exists
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
+      # Every v* tag publishes a complete electron-updater release.
+      # This produces the installer, blockmap and latest.yml consumed by SakuraClient.
+      - name: Ensure SakuraClient updater release exists
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release view v2.11.18 --json tagName *> $null
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.TrimStart('v')
+          gh release view $tag --json tagName *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create v2.11.18 --title 'SakuraClient 2.11.18' --notes 'SakuraClient 2.11.18 updater release'
-            if ($LASTEXITCODE -ne 0) { throw 'Nie udało się utworzyć release v2.11.18.' }
+            gh release create $tag --title "SakuraClient $version" --notes "SakuraClient $version automatic update"
+            if ($LASTEXITCODE -ne 0) { throw "Nie udało się utworzyć release $tag." }
           }
-          Write-Host 'Release v2.11.18 istnieje przed rozpoczęciem publikacji.'
+          Write-Host "Release $tag istnieje."
 
-      - name: Publish SakuraClient 2.11.18 updater release
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
+      - name: Publish SakuraClient automatic updater release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -181,15 +184,17 @@ jobs:
           npm run dist:win -- --publish always
 
       - name: Verify complete SakuraClient updater release
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.TrimStart('v')
           $required = @(
-            'SakuraClient-2.11.18-x64-Setup.exe',
-            'SakuraClient-2.11.18-x64-Setup.exe.blockmap',
+            "SakuraClient-$version-x64-Setup.exe",
+            "SakuraClient-$version-x64-Setup.exe.blockmap",
             'latest.yml'
           )
           foreach ($file in $required) {
@@ -197,17 +202,17 @@ jobs:
               throw "Brak lokalnego pliku publikacji: $file"
             }
           }
-          $assets = @(gh release view v2.11.18 --json assets --jq '.assets[].name')
-          if ($LASTEXITCODE -ne 0) { throw 'Nie udało się odczytać assetów release v2.11.18.' }
+          $assets = @(gh release view $tag --json assets --jq '.assets[].name')
+          if ($LASTEXITCODE -ne 0) { throw "Nie udało się odczytać assetów release $tag." }
           foreach ($file in $required) {
             if ($assets -notcontains $file) {
-              throw "Release v2.11.18 nie zawiera wymaganego assetu: $file"
+              throw "Release $tag nie zawiera wymaganego assetu: $file"
             }
           }
-          Write-Host 'POTWIERDZONO: EXE, blockmap i latest.yml są opublikowane.'
+          Write-Host "POTWIERDZONO: EXE, blockmap i latest.yml opublikowane dla $tag."
 
       - name: Build Windows launcher without publishing
-        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18')) && !startsWith(github.ref, 'refs/tags/v2.11.18') }}
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         shell: pwsh
         run: |
           npm run dist:win -- --publish never
