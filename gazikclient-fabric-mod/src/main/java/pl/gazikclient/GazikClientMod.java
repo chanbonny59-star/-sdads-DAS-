@@ -68,18 +68,6 @@ public class GazikClientMod implements ClientModInitializer {
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, timestamp) ->\n            !EmoteSync.receive(message, sender));\n\n        ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CosmeticSync.tick(client);
             long emoteNow = System.currentTimeMillis();
-            if (client.player != null && emoteNow < activeEmoteUntil && emoteNow >= nextEmoteSwingAt) {
-                if ("DAB".equals(activeEmote)) {
-                    net.minecraft.util.Hand hand = emoteOffhandNext
-                        ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND;
-                    client.player.swingHand(hand);
-                    emoteOffhandNext = !emoteOffhandNext;
-                    nextEmoteSwingAt = emoteNow + 420L;
-                } else {
-                    client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
-                    nextEmoteSwingAt = emoteNow + 520L;
-                }
-            }
             if (client.getWindow() != null) {
                 boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
                 boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
