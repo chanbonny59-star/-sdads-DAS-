@@ -20,7 +20,6 @@ public final class EmoteWheelScreen extends Screen {
         ctx.fill(0, 0, width, height, 0x9906000B);
         float t = (System.nanoTime() - openedAt) / 1_000_000_000.0f;
         int cx = width / 2, cy = height / 2;
-        int orbit = (int)(83 + Math.sin(t * 2.2f) * 2.0f);
         positions[0] = new int[]{cx, cy};
         int outer = 119 + (int)(Math.sin(t * 3.0f) * 2.0f);
         circle(ctx, cx, cy, outer + 5, 0x557F3B91);
@@ -58,10 +57,7 @@ public final class EmoteWheelScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         String selected = switch (keyCode) {
-            case GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_KP_1 -> "DAB";
-            case GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_KP_2 -> "MACHANIE";
-            case GLFW.GLFW_KEY_3, GLFW.GLFW_KEY_KP_3 -> "67";
-            case GLFW.GLFW_KEY_4, GLFW.GLFW_KEY_KP_4 -> "TWERK";
+            case GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_KP_1 -> "MACHANIE";
             default -> null;
         };
         if (selected != null) { onSelect.accept(selected); close(); return true; }
