@@ -155,7 +155,7 @@ jobs:
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
-      - name: Repair and publish SakuraClient 2.11.16 update assets
+      - name: Publish SakuraClient 2.11.17 updater release
         if: github.event.head_commit.message == 'Repair SakuraClient 2.11.16 updater release assets'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
