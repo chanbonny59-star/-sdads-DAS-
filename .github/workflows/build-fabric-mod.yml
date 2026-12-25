@@ -20,12 +20,7 @@ jobs:
           gradle-version: '8.12'
       - name: Build Fabric mod
         working-directory: gazikclient-fabric-mod
-        run: |
-          gradle clean build \
-            -Pmc_version='1.21.4'
-            -Pyarn_version='1.21.4+build.8'
-            -Pfabric_loader_version='0.16.10'
-            -Pfabric_api_version='0.119.2+1.21.4'
+        run: gradle clean build -Pmc_version='1.21.4' -Pyarn_version='1.21.4+build.8' -Pfabric_loader_version='0.16.10' -Pfabric_api_version='0.119.2+1.21.4'
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
