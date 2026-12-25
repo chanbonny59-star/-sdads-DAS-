@@ -155,6 +155,7 @@ jobs:
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
+      # Explicit retry commit triggers the 2.11.17 updater publishing step.
       - name: Publish SakuraClient 2.11.17 updater release
         if: contains(github.event.head_commit.message, '2.11.17')
         env:
