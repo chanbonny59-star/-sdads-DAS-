@@ -51,7 +51,7 @@ public final class EmoteWheelScreen extends Screen {
         drawOption(ctx, dabX, dabY, "1", "DAB", mouseX, mouseY, t);
         drawOption(ctx, waveX, waveY, "2", "MACHANIE", mouseX, mouseY, t);
         drawCentered(ctx, Text.literal("B / ESC — zamknij"), cx, cy + 151, 0xFFE9D9F0);
-        super.render(ctx, mouseX, mouseY, delta);
+        // This screen has no widgets; do not call Screen.render(), which applies Minecraft's background blur.
     }
 
     private void drawCentered(DrawContext ctx, Text text, int centerX, int y, int color) {
