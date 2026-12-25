@@ -115,7 +115,27 @@ const COS_LABELS={all:'Wszystkie kosmetyki',hat:'Nakrycia głowy'};
 let cosCategory='all',cosQuery='',cosAccount=null,cosEquipped={};
 try{const saved=JSON.parse(localStorage.getItem('gazikclient.cosmetics.loadout')||'{}');if(saved?.hat==='hat_santa')cosEquipped={hat:'hat_santa'};}catch{}
 function syncLocalCosmeticsToGame(){if(window.gazik?.setLocalCosmetics)window.gazik.setLocalCosmetics(cosEquipped).catch(e=>addLog('Nie udało się zsynchronizować szafki: '+e.message));}
-function wardrobeSyncPreview(){const src=$('playerSkin')?.src||'https://mc-heads.net/body/Steve/300';$('wardrobePlayerSkin').src=src;$('wardrobePreviewName').textContent=cosEquipped.hat?'Czapka Mikołaja':'Cały zestaw';}
+let wardrobeViewer=null;
+function wardrobeSyncPreview(){
+ const stage=$('wardrobePlayerSkin')?.parentElement;
+ const source=$('playerSkin')?.src||'https://mc-heads.net/skin/Steve';
+ const label=$('wardrobePreviewName');
+ if(label)label.textContent=cosEquipped.hat?'Czapka Mikołaja':'Cały zestaw';
+ if(!stage)return;
+ let canvas=$('wardrobe3dCanvas');
+ if(!canvas){canvas=document.createElement('canvas');canvas.id='wardrobe3dCanvas';canvas.style.cssText='width:100%;height:100%;display:block;cursor:grab;';stage.insertBefore(canvas,stage.firstChild);}
+ const img=$('wardrobePlayerSkin');if(img)img.style.display='none';
+ if(!window.skinview3d){stage.dataset.viewer='fallback';return;}
+ try{
+  if(!wardrobeViewer){wardrobeViewer=new skinview3d.SkinViewer({canvas,width:stage.clientWidth||300,height:stage.clientHeight||360,skin:source});wardrobeViewer.controls.enableRotate=true;wardrobeViewer.controls.enableZoom=true;wardrobeViewer.controls.enablePan=false;wardrobeViewer.autoResize=true;wardrobeViewer.animation= new skinview3d.IdleAnimation();}
+  else wardrobeViewer.loadSkin(source);
+  wardrobeViewer.renderPaused=false;
+  let hat=$('wardrobeCosmeticHat');
+  if(cosEquipped.hat){if(!hat){hat=document.createElement('div');hat.id='wardrobeCosmeticHat';hat.textContent='🎅';hat.style.cssText='position:absolute;z-index:4;top:8%;left:50%;transform:translateX(-50%);font-size:38px;pointer-events:none;filter:drop-shadow(0 3px 4px #000);';stage.appendChild(hat);}}
+  else hat?.remove();
+ }catch(e){addLog('Podgląd 3D: '+e.message);}
+}
+
 function cosRender(){
  const item=COS_ITEMS[0],equipped=cosEquipped.hat===item.id,show=cosCategory==='all'||cosCategory==='hat';
  $('cosCategoryTitle').textContent=COS_LABELS[cosCategory]||'Wszystkie kosmetyki';
@@ -129,8 +149,8 @@ const cosSearch=$('cosSearch');if(cosSearch)cosSearch.addEventListener('input',(
 $('cosClearAll').addEventListener('click',async()=>{cosEquipped={};localStorage.setItem('gazikclient.cosmetics.loadout','{}');cosRender();wardrobeSyncPreview();try{await window.gazik.setLocalCosmetics({});if(cosAccount)await window.gazik.apiEquipment({});}catch(e){addLog('Nie udało się zdjąć kosmetyków: '+e.message);}});
 document.querySelectorAll('[data-wardrobe-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-wardrobe-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.wardrobe-pane').forEach(x=>x.classList.toggle('active',x.id==='wardrobe-pane-'+b.dataset.wardrobeTab));}));
 document.querySelectorAll('[data-preview-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-preview-mode]').forEach(x=>x.classList.toggle('active',x===b));}));
-let wardrobeZoom=1,wardrobeRotation=0;
-function updateWardrobeTransform(){const img=$('wardrobePlayerSkin');img.style.transform=`scale(${wardrobeZoom}) rotateY(${wardrobeRotation}deg)`;}
+let wardrobeZoom=1,wardrobeRotation=0;\nnew ResizeObserver(()=>{if(wardrobeViewer){const s=$('wardrobePlayerSkin').parentElement;wardrobeViewer.setSize(s.clientWidth,s.clientHeight);}}).observe($('wardrobePlayerSkin').parentElement);
+function updateWardrobeTransform(){if(wardrobeViewer){wardrobeViewer.zoom=wardrobeZoom;wardrobeViewer.controls.enableRotate=true;}else{const img=$('wardrobePlayerSkin');img.style.transform=`scale(${wardrobeZoom}) rotateY(${wardrobeRotation}deg)`;}}
 $('wardrobeZoomIn').addEventListener('click',()=>{wardrobeZoom=Math.min(1.45,wardrobeZoom+.1);updateWardrobeTransform();});
 $('wardrobeZoomOut').addEventListener('click',()=>{wardrobeZoom=Math.max(.65,wardrobeZoom-.1);updateWardrobeTransform();});
 $('wardrobeRotateLeft').addEventListener('click',()=>{wardrobeRotation-=15;updateWardrobeTransform();});
