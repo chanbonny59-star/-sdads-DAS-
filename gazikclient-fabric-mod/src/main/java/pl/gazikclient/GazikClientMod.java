@@ -25,9 +25,9 @@ public class GazikClientMod implements ClientModInitializer {
     public static KeyBinding MENU_KEY;
     public static KeyBinding ZOOM_KEY;
     public static KeyBinding EMOTE_MENU_KEY;
-    private static final String[] EMOTE_IDS = {"DAB", "MACHANIE", "67", "TWERK"};
-    private static final String[] EMOTE_KEY_TRANSLATIONS = {"key.gazikclient.emote_1", "key.gazikclient.emote_2", "key.gazikclient.emote_3", "key.gazikclient.emote_4"};
-    private static KeyBinding[] EMOTE_BINDINGS = new KeyBinding[4];
+    private static final String[] EMOTE_IDS = {"MACHANIE"};
+    private static final String[] EMOTE_KEY_TRANSLATIONS = {"key.gazikclient.emote_2"};
+    private static KeyBinding[] EMOTE_BINDINGS = new KeyBinding[1];
     private static String activeEmote = "";
     private static long activeEmoteUntil = 0L;
     private static long nextEmoteSwingAt = 0L;
