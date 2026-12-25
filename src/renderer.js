@@ -157,7 +157,7 @@ $('wardrobeZoomOut').addEventListener('click',()=>{wardrobeZoom=Math.max(.65,war
 $('wardrobeRotateLeft').addEventListener('click',()=>{wardrobeRotation-=15;updateWardrobeTransform();});
 $('wardrobeRotateRight').addEventListener('click',()=>{wardrobeRotation+=15;updateWardrobeTransform();});
 $('wardrobeReset').addEventListener('click',()=>{wardrobeZoom=1;wardrobeRotation=0;updateWardrobeTransform();});
-const EMOTES=[{name:'Dab',id:'DAB',key:'2',duration:'2.4 s',icon:'🕺'},{name:'Machanie',id:'MACHANIE',key:'',duration:'3.2 s',icon:'👋'},{name:'67',id:'67',key:'3',duration:'3.0 s',icon:'🙌'},{name:'Twerk',id:'TWERK',key:'',duration:'4.0 s',icon:'🍑'}];
+const EMOTES=[{name:'Machanie',id:'MACHANIE',key:'',duration:'3.2 s',icon:'👋'}];
 function readEmoteKeys(){try{return JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}')}catch{return {}}}
 function renderEmotes(){
  const keys=readEmoteKeys();
