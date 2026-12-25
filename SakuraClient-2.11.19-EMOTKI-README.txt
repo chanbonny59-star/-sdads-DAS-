@@ -1,0 +1,16 @@
+SakuraClient emotes update (2.11.19)
+
+Included:
+- 67 and Twerk are present in the wardrobe emote list.
+- DAB, 67, and Twerk player-model animations are updated.
+- Local emotes start even while the chat relay throttle is active.
+- Four separate Fabric key bindings are registered for DAB, Waving, 67, and Twerk.
+- Twerk is available in the in-game emote wheel (B opens it).
+
+IMPORTANT:
+The current launcher dropdown assignment is stored in localStorage (sakura.emoteKeys).
+The Fabric mod currently has independent key bindings in Minecraft Controls.
+There is not yet a launcher-to-Fabric config bridge, so choosing key 5 in the launcher will not automatically remap the corresponding Fabric key binding. Use Options > Controls > Key Binds > GazikClient Emotes to assign those keys.
+
+Build:
+The Fabric build workflow is configured at .github/workflows/build-fabric-mod.yml and builds for Minecraft 1.21.4.

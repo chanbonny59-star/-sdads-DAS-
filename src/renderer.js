@@ -157,18 +157,18 @@ $('wardrobeZoomOut').addEventListener('click',()=>{wardrobeZoom=Math.max(.65,war
 $('wardrobeRotateLeft').addEventListener('click',()=>{wardrobeRotation-=15;updateWardrobeTransform();});
 $('wardrobeRotateRight').addEventListener('click',()=>{wardrobeRotation+=15;updateWardrobeTransform();});
 $('wardrobeReset').addEventListener('click',()=>{wardrobeZoom=1;wardrobeRotation=0;updateWardrobeTransform();});
-const EMOTES=[{name:'Dab',key:'2',duration:'2.4 s',icon:'🕺'},{name:'Machanie',key:'',duration:'3.2 s',icon:'👋'},{name:'67',key:'3',duration:'3.0 s',icon:'🙌'}];
+const EMOTES=[{name:'Dab',id:'DAB',key:'2',duration:'2.4 s',icon:'🕺'},{name:'Machanie',id:'MACHANIE',key:'',duration:'3.2 s',icon:'👋'},{name:'67',id:'67',key:'3',duration:'3.0 s',icon:'🙌'},{name:'Twerk',id:'TWERK',key:'',duration:'4.0 s',icon:'🍑'}];
 function readEmoteKeys(){try{return JSON.parse(localStorage.getItem('sakura.emoteKeys')||'{}')}catch{return {}}}
 function renderEmotes(){
  const keys=readEmoteKeys();
  $('emoteAssigned').innerHTML=Array.from({length:8},(_,i)=>{
-  const key=String(i+1),emote=EMOTES.find(e=>(keys[e.name]||e.key)===key);
+  const key=String(i+1),emote=EMOTES.find(e=>(keys[e.id]||keys[e.name]||e.key)===key);
   return `<div class="emote-slot"><b>${key}</b><span>${emote?escapeHtml(emote.name):'Puste'}</span><button type="button" data-emote-clear="${key}" ${emote?'':'disabled'} aria-label="Wyczyść klawisz ${key}">×</button></div>`;
  }).join('');
  const query=($('emoteSearch')?.value||'').trim().toLocaleLowerCase('pl');
  $('emoteList').innerHTML=EMOTES.filter(e=>e.name.toLocaleLowerCase('pl').includes(query)).map(e=>{
-  const selected=keys[e.name]||e.key||'';
-  return `<article class="emote-card"><div class="emote-art"><span aria-hidden="true">${e.icon}</span><small>${e.duration}</small></div><b>${escapeHtml(e.name)}</b><label class="emote-key-label">Przypisz do klawisza<select data-emote-key="${e.name}"><option value="">Nieprzypisane</option>${Array.from({length:8},(_,i)=>{const k=String(i+1);return `<option value="${k}" ${selected===k?'selected':''}>${k}</option>`}).join('')}</select></label></article>`;
+  const selected=keys[e.id]||keys[e.name]||e.key||'';
+  return `<article class="emote-card"><div class="emote-art"><span aria-hidden="true">${e.icon}</span><small>${e.duration}</small></div><b>${escapeHtml(e.name)}</b><label class="emote-key-label">Przypisz do klawisza<select data-emote-key="${e.id}"><option value="">Nieprzypisane</option>${Array.from({length:8},(_,i)=>{const k=String(i+1);return `<option value="${k}" ${selected===k?'selected':''}>${k}</option>`}).join('')}</select></label></article>`;
  }).join('')||'<p class="empty">Nie znaleziono emotek.</p>';
  $('emoteAssigned').querySelectorAll('[data-emote-clear]').forEach(btn=>btn.addEventListener('click',()=>{
   const map=readEmoteKeys();for(const name of Object.keys(map))if(String(map[name])===btn.dataset.emoteClear)delete map[name];

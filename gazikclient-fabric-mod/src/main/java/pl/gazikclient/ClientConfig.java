@@ -13,6 +13,7 @@ public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("gazikclient.json");
 
+    public java.util.Map<String, Integer> emoteKeys = new java.util.HashMap<>();
     public boolean lowFire = true;
     public boolean lowShield = true;
     public boolean showFps = false;
