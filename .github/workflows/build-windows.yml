@@ -147,7 +147,7 @@ jobs:
           if ((Get-Item 'build/sakuraclient.ico').Length -lt 1000) { throw 'Generated icon is invalid.' }
           Write-Host 'SakuraClient ICO generated.'
       - name: Set release version from tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v2.11.18')
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -155,9 +155,9 @@ jobs:
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
-      # Explicit retry commit triggers the 2.11.17 updater publishing step.
-      - name: Publish SakuraClient 2.11.17 updater release
-        if: contains(github.event.head_commit.message, '2.11.17')
+      # Explicit retry commit triggers the 2.11.18 updater publishing step.
+      - name: Publish SakuraClient 2.11.18 updater release
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -165,14 +165,14 @@ jobs:
           $ErrorActionPreference = 'Stop'
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if (-not (git ls-remote --tags origin refs/tags/v2.11.17)) {
-            git tag v2.11.17 $env:GITHUB_SHA
-            git push origin refs/tags/v2.11.17
+          if (-not (git ls-remote --tags origin refs/tags/v2.11.18)) {
+            git tag v2.11.18 $env:GITHUB_SHA
+            git push origin refs/tags/v2.11.18
           }
           npm run dist:win -- --publish always
 
       - name: Build Windows launcher without publishing
-        if: ${{ !contains(github.event.head_commit.message, '2.11.17') }}
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '2.11.18')) && !startsWith(github.ref, 'refs/tags/v2.11.18') }}
         shell: pwsh
         run: |
           npm run dist:win -- --publish never
