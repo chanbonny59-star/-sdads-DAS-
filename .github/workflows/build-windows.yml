@@ -156,15 +156,18 @@ jobs:
           Write-Host "Wersja wydania z taga: $version"
 
       - name: Build Windows launcher and publish release assets
+        if: github.event.head_commit.message == 'Publish SakuraClient v2.11.16 with bundled emote wheel'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          if ($env:GITHUB_REF -like 'refs/tags/*') {
-            npm run dist:win -- --publish always
-          } else {
-            npm run dist:win -- --publish never
-          }
+          npm run dist:win -- --publish always
+
+      - name: Build Windows launcher without publishing
+        if: github.event.head_commit.message != 'Publish SakuraClient v2.11.16 with bundled emote wheel'
+        shell: pwsh
+        run: |
+          npm run dist:win -- --publish never
 
       - name: Verify mods are embedded in installed app resources
         shell: pwsh
