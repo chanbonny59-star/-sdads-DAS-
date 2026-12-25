@@ -8,7 +8,7 @@ import org.lwjgl.glfw.GLFW;
 /** Animated radial emote picker. */
 public final class EmoteWheelScreen extends Screen {
     private final Consumer<String> onSelect;
-    private final int[][] positions = new int[4][2];
+    private final int[][] positions = new int[1][2];
     private static final int BUTTON_R = 35;
     private final long openedAt = System.nanoTime();
     public EmoteWheelScreen(Consumer<String> onSelect) {
@@ -21,10 +21,7 @@ public final class EmoteWheelScreen extends Screen {
         float t = (System.nanoTime() - openedAt) / 1_000_000_000.0f;
         int cx = width / 2, cy = height / 2;
         int orbit = (int)(83 + Math.sin(t * 2.2f) * 2.0f);
-        positions[0] = new int[]{cx-orbit, cy};
-        positions[1] = new int[]{cx+orbit, cy};
-        positions[2] = new int[]{cx, cy-orbit};
-        positions[3] = new int[]{cx, cy+orbit};
+        positions[0] = new int[]{cx, cy};
         int outer = 119 + (int)(Math.sin(t * 3.0f) * 2.0f);
         circle(ctx, cx, cy, outer + 5, 0x557F3B91);
         circle(ctx, cx, cy, outer, 0xE51B1024);
@@ -36,7 +33,7 @@ public final class EmoteWheelScreen extends Screen {
         }
         drawCentered(ctx, Text.literal("EMOTKI"), cx, cy - 69, 0xFFFFC8EA);
         drawCentered(ctx, Text.literal("Wybierz emotkę"), cx, cy + 59, 0xFFD9C7E8);
-        String[] labels = {"DAB", "Machanie", "67", "Twerk"};
+        String[] labels = {"Machanie"};
         for (int i=0; i<labels.length; i++) drawOption(ctx, positions[i][0], positions[i][1], String.valueOf(i+1), labels[i], mouseX, mouseY, t);
         drawCentered(ctx, Text.literal("B / ESC — zamknij"), cx, cy + 137, 0xFFE9D9F0);
     }
@@ -74,7 +71,7 @@ public final class EmoteWheelScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            String[] ids = {"DAB", "MACHANIE", "67", "TWERK"};
+            String[] ids = {"MACHANIE"};
             for (int i=0; i<positions.length; i++) {
                 if (Math.hypot(mouseX-positions[i][0],mouseY-positions[i][1])<=BUTTON_R+10) {
                     onSelect.accept(ids[i]); close(); return true;
