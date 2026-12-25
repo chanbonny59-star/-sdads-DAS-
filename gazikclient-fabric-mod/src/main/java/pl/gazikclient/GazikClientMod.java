@@ -21,8 +21,7 @@ import java.util.Deque;
 public class GazikClientMod implements ClientModInitializer {
     public static KeyBinding MENU_KEY;
     public static KeyBinding ZOOM_KEY;
-    public static KeyBinding EMOTE_MENU_KEY, EMOTE_DAB_KEY, EMOTE_WAVE_KEY;
-    private static boolean emoteMenuOpen = false;
+    public static KeyBinding EMOTE_MENU_KEY;
     private static String activeEmote = "";
     private static long activeEmoteUntil = 0L;
     private static double savedGamma = -1;
@@ -34,6 +33,14 @@ public class GazikClientMod implements ClientModInitializer {
     private static int speedSampleTicks = 0;
     private static double blocksPerSecond = 0.0;
 
+    static void playEmote(String emote) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) return;
+        client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+        activeEmote = emote;
+        activeEmoteUntil = System.currentTimeMillis() + (emote.equals("DAB") ? 2400L : 3200L);
+    }
+
     @Override
     public void onInitializeClient() {
         ClientConfig.load();
@@ -43,10 +50,6 @@ public class GazikClientMod implements ClientModInitializer {
             "key.gazikclient.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyBinding.MISC_CATEGORY));
         EMOTE_MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.gazikclient.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, KeyBinding.MISC_CATEGORY));
-        EMOTE_DAB_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.gazikclient.emote_dab", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_1, KeyBinding.MISC_CATEGORY));
-        EMOTE_WAVE_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.gazikclient.emote_wave", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_2, KeyBinding.MISC_CATEGORY));
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
             if (entityRenderer instanceof PlayerEntityRenderer) {
@@ -69,17 +72,10 @@ public class GazikClientMod implements ClientModInitializer {
                 while (!LEFT_CLICKS.isEmpty() && now - LEFT_CLICKS.peekFirst() > 1000) LEFT_CLICKS.removeFirst();
                 while (!RIGHT_CLICKS.isEmpty() && now - RIGHT_CLICKS.peekFirst() > 1000) RIGHT_CLICKS.removeFirst();
             }
-            while (EMOTE_MENU_KEY.wasPressed()) emoteMenuOpen = !emoteMenuOpen;
-            if (emoteMenuOpen && client.player != null && client.currentScreen == null) {
-                if (EMOTE_DAB_KEY.wasPressed()) {
-                    client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
-                    activeEmote = "DAB"; activeEmoteUntil = System.currentTimeMillis() + 2400L;
-                    emoteMenuOpen = false;
-                } else if (EMOTE_WAVE_KEY.wasPressed()) {
-                    client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
-                    activeEmote = "MACHANIE"; activeEmoteUntil = System.currentTimeMillis() + 3200L;
-                    emoteMenuOpen = false;
-                }
+            while (EMOTE_MENU_KEY.wasPressed()) {
+                if (client.currentScreen instanceof EmoteWheelScreen) client.setScreen(null);
+                else if (client.currentScreen == null && client.player != null)
+                    client.setScreen(new EmoteWheelScreen(GazikClientMod::playEmote));
             }
             boolean openMenu = false;
             while (MENU_KEY.wasPressed()) openMenu = !openMenu;
@@ -197,9 +193,7 @@ public class GazikClientMod implements ClientModInitializer {
             if (cfg.showSpeed) {
                 panel(context, client, String.format(java.util.Locale.ROOT, "Prędkość: %.2f bl/s", blocksPerSecond), 8, 300);
             }
-            if (emoteMenuOpen) {
-                panel(context, client, "EMOTKI  [1] Dab   [2] Machanie   [B] Zamknij", 8, client.getWindow().getScaledHeight() - 42);
-            } else if (System.currentTimeMillis() < activeEmoteUntil) {
+            if (System.currentTimeMillis() < activeEmoteUntil) {
                 panel(context, client, "Emotka: " + activeEmote, 8, client.getWindow().getScaledHeight() - 42);
             }
             if (cfg.showDimension && client.world != null) {
