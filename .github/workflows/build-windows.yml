@@ -161,6 +161,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if (-not (git ls-remote --tags origin refs/tags/v2.11.17)) {
+            git tag v2.11.17 $env:GITHUB_SHA
+            git push origin refs/tags/v2.11.17
+          }
           npm run dist:win -- --publish always
 
       - name: Build Windows launcher without publishing
