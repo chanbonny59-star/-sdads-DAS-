@@ -1,5 +1,9 @@
 {
   "key.gazikclient.menu": "Otwórz menu GazikClient (Prawy Shift)",
   "key.gazikclient.menu_left": "Otwórz menu GazikClient (Lewy Shift)",
-  "key.gazikclient.zoom": "Przybliżenie (Zoom)"
+  "key.gazikclient.zoom": "Przybliżenie (Zoom)",
+  "key.gazikclient.emote_1": "Emotka: DAB",
+  "key.gazikclient.emote_2": "Emotka: Machanie",
+  "key.gazikclient.emote_3": "Emotka: 67",
+  "key.gazikclient.emote_4": "Emotka: Twerk"
 }
