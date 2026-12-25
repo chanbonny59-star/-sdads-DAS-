@@ -156,7 +156,7 @@ jobs:
           Write-Host "Wersja wydania z taga: $version"
 
       - name: Publish SakuraClient 2.11.17 updater release
-        if: github.event.head_commit.message == 'Publish SakuraClient 2.11.17 updater release'
+        if: contains(github.event.head_commit.message, '2.11.17')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -171,7 +171,7 @@ jobs:
           npm run dist:win -- --publish always
 
       - name: Build Windows launcher without publishing
-        if: github.event.head_commit.message != 'Publish SakuraClient 2.11.17 updater release'
+        if: !contains(github.event.head_commit.message, '2.11.17')
         shell: pwsh
         run: |
           npm run dist:win -- --publish never
