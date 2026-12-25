@@ -16,7 +16,7 @@ public final class EmoteSync {
     private static final Map<Integer, Active> ACTIVE = new ConcurrentHashMap<>();
     private static long lastSentAt;
 
-    private record Active(String emote, long startedAt, long endsAt) {}
+    public record Active(String emote, long startedAt, long endsAt) {}
     private EmoteSync() {}
 
     public static void start(String emote) {
