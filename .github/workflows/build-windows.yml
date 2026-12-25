@@ -152,7 +152,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
-          if ($version -notmatch '^\\d+\\.\\d+\\.\\d+([.-][0-9A-Za-z.-]+)?$') { throw "Nieprawidłowa wersja taga: $version" }
+          if ($version -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') { throw "Nieprawidłowa wersja taga: $version" }
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
