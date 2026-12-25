@@ -2,7 +2,8 @@ package pl.gazikclient;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;\nimport net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -38,7 +39,8 @@ public class GazikClientMod implements ClientModInitializer {
     static void playEmote(String emote) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
-        activeEmote = emote;\n        EmoteSync.start(emote);
+        activeEmote = emote;
+        EmoteSync.start(emote);
         activeEmoteUntil = System.currentTimeMillis() + (emote.equals("DAB") ? 2400L : 3200L);
         nextEmoteSwingAt = 0L;
         emoteOffhandNext = false;
@@ -65,7 +67,10 @@ public class GazikClientMod implements ClientModInitializer {
             }
         });
 
-        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, timestamp) ->\n            !EmoteSync.receive(message, sender));\n\n        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, timestamp) ->
+            !EmoteSync.receive(message, sender));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CosmeticSync.tick(client);
             long emoteNow = System.currentTimeMillis();
             if (client.getWindow() != null) {
