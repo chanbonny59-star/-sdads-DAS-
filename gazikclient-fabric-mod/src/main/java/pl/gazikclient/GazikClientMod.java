@@ -18,11 +18,16 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Map;
+import java.util.HashMap;
 
 public class GazikClientMod implements ClientModInitializer {
     public static KeyBinding MENU_KEY;
     public static KeyBinding ZOOM_KEY;
     public static KeyBinding EMOTE_MENU_KEY;
+    private static final String[] EMOTE_IDS = {"DAB", "MACHANIE", "67", "TWERK"};
+    private static final String[] EMOTE_KEY_TRANSLATIONS = {"key.gazikclient.emote_1", "key.gazikclient.emote_2", "key.gazikclient.emote_3", "key.gazikclient.emote_4"};
+    private static KeyBinding[] EMOTE_BINDINGS = new KeyBinding[4];
     private static String activeEmote = "";
     private static long activeEmoteUntil = 0L;
     private static long nextEmoteSwingAt = 0L;
@@ -40,8 +45,8 @@ public class GazikClientMod implements ClientModInitializer {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
         activeEmote = emote;
+        activeEmoteUntil = System.currentTimeMillis() + EmoteSync.duration(emote);
         EmoteSync.start(emote);
-        activeEmoteUntil = System.currentTimeMillis() + (emote.equals("DAB") ? 2400L : 3200L);
         nextEmoteSwingAt = 0L;
         emoteOffhandNext = false;
         // ClientPlayerEntity sends the vanilla hand-swing packet, so nearby players
@@ -57,6 +62,10 @@ public class GazikClientMod implements ClientModInitializer {
             "key.gazikclient.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyBinding.MISC_CATEGORY));
         EMOTE_MENU_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.gazikclient.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, KeyBinding.MISC_CATEGORY));
+        for (int i = 0; i < EMOTE_IDS.length; i++) {
+            EMOTE_BINDINGS[i] = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                EMOTE_KEY_TRANSLATIONS[i], InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, KeyBinding.MISC_CATEGORY));
+        }
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
             if (entityRenderer instanceof PlayerEntityRenderer) {
@@ -87,6 +96,11 @@ public class GazikClientMod implements ClientModInitializer {
                 if (client.currentScreen instanceof EmoteWheelScreen) client.setScreen(null);
                 else if (client.currentScreen == null && client.player != null)
                     client.setScreen(new EmoteWheelScreen(GazikClientMod::playEmote));
+            }
+            if (client.player != null && client.currentScreen == null) {
+                for (int i = 0; i < EMOTE_BINDINGS.length; i++) {
+                    while (EMOTE_BINDINGS[i].wasPressed()) playEmote(EMOTE_IDS[i]);
+                }
             }
             boolean openMenu = false;
             while (MENU_KEY.wasPressed()) openMenu = !openMenu;
