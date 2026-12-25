@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.text.Text;
 
 /** Client-to-client emote relay using a zero-width chat payload. */
@@ -25,15 +24,26 @@ public final class EmoteSync {
         long now = System.currentTimeMillis();
         if (now - lastSentAt < 1200L) return;
         lastSentAt = now;
-        long duration = "DAB".equals(emote) ? 2400L : 3200L;
+        long duration = duration(emote);
         ACTIVE.put(client.player.getId(), new Active(emote, now, now + duration));
-        client.getNetworkHandler().sendChatMessage(encode("DAB".equals(emote) ? "D" : "W"));
+        String code = switch (emote) {
+            case "DAB" -> "D";
+            case "MACHANIE" -> "W";
+            case "67" -> "7";
+            default -> null;
+        };
+        if (code != null) client.getNetworkHandler().sendChatMessage(encode(code));
     }
 
     public static boolean receive(Text message, GameProfile sender) {
         String payload = decode(message.getString());
         if (payload == null || sender == null) return false;
-        String emote = "D".equals(payload) ? "DAB" : "W".equals(payload) ? "MACHANIE" : null;
+        String emote = switch (payload) {
+            case "D" -> "DAB";
+            case "W" -> "MACHANIE";
+            case "7" -> "67";
+            default -> null;
+        };
         if (emote == null) return false;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null) return true;
@@ -43,12 +53,16 @@ public final class EmoteSync {
             for (var player : client.world.getPlayers()) {
                 if (player.getUuid().equals(uuid)) {
                     long now = System.currentTimeMillis();
-                    ACTIVE.put(player.getId(), new Active(emote, now, now + ("DAB".equals(emote) ? 2400L : 3200L)));
+                    ACTIVE.put(player.getId(), new Active(emote, now, now + duration(emote)));
                     break;
                 }
             }
         });
         return true;
+    }
+
+    private static long duration(String emote) {
+        return "DAB".equals(emote) ? 2400L : "67".equals(emote) ? 3000L : 3200L;
     }
 
     public static Active get(int entityId) {
