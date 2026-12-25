@@ -155,8 +155,8 @@ jobs:
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
-      - name: Build Windows launcher and publish release assets
-        if: github.event.head_commit.message == 'Publish SakuraClient v2.11.16 with bundled emote wheel'
+      - name: Repair and publish SakuraClient 2.11.16 update assets
+        if: github.event.head_commit.message == 'Repair SakuraClient 2.11.16 updater release assets'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -164,7 +164,7 @@ jobs:
           npm run dist:win -- --publish always
 
       - name: Build Windows launcher without publishing
-        if: github.event.head_commit.message != 'Publish SakuraClient v2.11.16 with bundled emote wheel'
+        if: github.event.head_commit.message != 'Repair SakuraClient 2.11.16 updater release assets'
         shell: pwsh
         run: |
           npm run dist:win -- --publish never
