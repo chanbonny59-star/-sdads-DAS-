@@ -146,16 +146,19 @@ jobs:
           $stream.Dispose(); $icon.Dispose(); $g.Dispose(); $bmp.Dispose()
           if ((Get-Item 'build/sakuraclient.ico').Length -lt 1000) { throw 'Generated icon is invalid.' }
           Write-Host 'SakuraClient ICO generated.'
+      - name: Set automatic release version
+        if: startsWith(github.ref, 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = "2.11.$env:GITHUB_RUN_NUMBER"
+          npm pkg set version=$version
+          Write-Host "Wersja automatycznej aktualizacji: $version"
+
       - name: Build Windows launcher and publish release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
-        run: |
-          if ($env:GITHUB_REF -like 'refs/tags/*' -or $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
-            npm run dist:win -- --publish always
-          } else {
-            npm run dist:win -- --publish never
-          }
+        run: npm run dist:win -- --publish always
 
       - name: Verify mods are embedded in installed app resources
         shell: pwsh
