@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 /** Crisp, animated center-screen radial emote picker. */
 public final class EmoteWheelScreen extends Screen {
     private final Consumer<String> onSelect;
-    private int dabX, dabY, waveX, waveY;
+    private int dabX, dabY, waveX, waveY, sixSevenX, sixSevenY;
     private static final int BUTTON_R = 39;
     private final long openedAt = System.nanoTime();
 
@@ -20,17 +20,14 @@ public final class EmoteWheelScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Do not call Screen.renderBackground(): on 1.21.4 it applies the world blur.
-        // A simple translucent shade keeps the game visible and the wheel/text sharp.
         ctx.fill(0, 0, width, height, 0x9906000B);
-
         float t = (System.nanoTime() - openedAt) / 1_000_000_000.0f;
-        float appear = Math.min(1.0f, t * 5.0f);
         int cx = width / 2;
         int cy = height / 2;
-        int orbit = (int)(88 + Math.sin(t * 2.2f) * 2.0f);
+        int orbit = (int)(91 + Math.sin(t * 2.2f) * 2.0f);
         dabX = cx - orbit; dabY = cy;
         waveX = cx + orbit; waveY = cy;
+        sixSevenX = cx; sixSevenY = cy - orbit;
 
         int outer = 130 + (int)(Math.sin(t * 3.0f) * 2.0f);
         circle(ctx, cx, cy, outer + 5, 0x557F3B91);
@@ -38,20 +35,17 @@ public final class EmoteWheelScreen extends Screen {
         circle(ctx, cx, cy, outer - 5, 0xFF713B79);
         circle(ctx, cx, cy, outer - 9, 0xF51B1424);
 
-        // Small orbit markers move around the ring to give the wheel subtle motion.
         for (int i = 0; i < 8; i++) {
             double a = t * 0.45 + Math.PI * 2.0 * i / 8.0;
-            int px = cx + (int)(108 * Math.cos(a));
-            int py = cy + (int)(108 * Math.sin(a));
-            circle(ctx, px, py, 3, 0xFFFFA9E8);
+            circle(ctx, cx + (int)(108 * Math.cos(a)), cy + (int)(108 * Math.sin(a)), 3, 0xFFFFA9E8);
         }
 
         drawCentered(ctx, Text.literal("EMOTKI"), cx, cy - 76, 0xFFFFC8EA);
         drawCentered(ctx, Text.literal("Wybierz emotkę"), cx, cy + 72, 0xFFD9C7E8);
         drawOption(ctx, dabX, dabY, "1", "DAB", mouseX, mouseY, t);
         drawOption(ctx, waveX, waveY, "2", "MACHANIE", mouseX, mouseY, t);
+        drawOption(ctx, sixSevenX, sixSevenY, "3", "67", mouseX, mouseY, t);
         drawCentered(ctx, Text.literal("B / ESC — zamknij"), cx, cy + 151, 0xFFE9D9F0);
-        // This screen has no widgets; do not call Screen.render(), which applies Minecraft's background blur.
     }
 
     private void drawCentered(DrawContext ctx, Text text, int centerX, int y, int color) {
@@ -84,6 +78,9 @@ public final class EmoteWheelScreen extends Screen {
         if (keyCode == GLFW.GLFW_KEY_2 || keyCode == GLFW.GLFW_KEY_KP_2) {
             onSelect.accept("MACHANIE"); close(); return true;
         }
+        if (keyCode == GLFW.GLFW_KEY_3 || keyCode == GLFW.GLFW_KEY_KP_3) {
+            onSelect.accept("67"); close(); return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_B || keyCode == GLFW.GLFW_KEY_ESCAPE) {
             close(); return true;
         }
@@ -98,6 +95,9 @@ public final class EmoteWheelScreen extends Screen {
             }
             if (Math.hypot(mouseX - waveX, mouseY - waveY) <= BUTTON_R + 10) {
                 onSelect.accept("MACHANIE"); close(); return true;
+            }
+            if (Math.hypot(mouseX - sixSevenX, mouseY - sixSevenY) <= BUTTON_R + 10) {
+                onSelect.accept("67"); close(); return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
