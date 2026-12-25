@@ -30,20 +30,25 @@ public final class EmoteWheelScreen extends Screen {
         circle(ctx, cx, cy, 116, 0xFF713B79);
         circle(ctx, cx, cy, 112, 0xF51B1424);
 
-        drawCenteredText(ctx, this.textRenderer, Text.literal("EMOTKI"), cx, cy - 76, 0xFFFFC8EA);
-        drawCenteredText(ctx, this.textRenderer, Text.literal("Wybierz emotkę"), cx, cy + 72, 0xFFD9C7E8);
+        drawCentered(ctx, Text.literal("EMOTKI"), cx, cy - 76, 0xFFFFC8EA);
+        drawCentered(ctx, Text.literal("Wybierz emotkę"), cx, cy + 72, 0xFFD9C7E8);
         drawOption(ctx, dabX, dabY, "1", "DAB", mouseX, mouseY);
         drawOption(ctx, waveX, waveY, "2", "MACHANIE", mouseX, mouseY);
-        drawCenteredText(ctx, this.textRenderer, Text.literal("B / ESC — zamknij"), cx, cy + 151, 0xFFE9D9F0);
+        drawCentered(ctx, Text.literal("B / ESC — zamknij"), cx, cy + 151, 0xFFE9D9F0);
         super.render(ctx, mouseX, mouseY, delta);
+    }
+
+
+    private void drawCentered(DrawContext ctx, Text text, int centerX, int y, int color) {
+        ctx.drawText(this.textRenderer, text, centerX - this.textRenderer.getWidth(text) / 2, y, color, true);
     }
 
     private void drawOption(DrawContext ctx, int x, int y, String number, String label, int mx, int my) {
         boolean hovered = Math.hypot(mx - x, my - y) <= BUTTON_R + 5;
         circle(ctx, x, y, BUTTON_R + 5, hovered ? 0xFFFFB5E5 : 0xFF9A5A9B);
         circle(ctx, x, y, BUTTON_R, hovered ? 0xFF54244F : 0xFF30203D);
-        drawCenteredText(ctx, this.textRenderer, Text.literal(number), x, y - 13, 0xFFFFD1ED);
-        drawCenteredText(ctx, this.textRenderer, Text.literal(label), x, y + 9, 0xFFFFFFFF);
+        drawCentered(ctx, Text.literal(number), x, y - 13, 0xFFFFD1ED);
+        drawCentered(ctx, Text.literal(label), x, y + 9, 0xFFFFFFFF);
     }
 
     private static void circle(DrawContext ctx, int cx, int cy, int radius, int color) {
