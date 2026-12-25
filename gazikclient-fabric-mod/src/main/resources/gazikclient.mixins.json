@@ -5,9 +5,10 @@
   "client": [
     "InGameOverlayRendererMixin",
     "HeldItemRendererMixin",
-    "ScreenDimMixin"
+    "ScreenDimMixin",
+    "PlayerEntityModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   }
-}
+}\n
