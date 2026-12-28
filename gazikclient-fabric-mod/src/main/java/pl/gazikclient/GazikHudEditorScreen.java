@@ -17,10 +17,10 @@ public class GazikHudEditorScreen extends Screen {
     private String selected = "FPS";
     private int scroll = 0;
     private int panelX, panelY, panelW, panelH;
-    private static final int ORANGE = 0xFFFFB7D5;
-    private static final int PANEL = 0xC82B1D29;
-    private static final int ROW = 0xC8493344;
-    private static final int MUTED = 0xFFE0B9CD;
+    private static final int ORANGE = 0xFFFF8FC7;
+    private static final int PANEL = 0xD51A111D;
+    private static final int ROW = 0xD13A2638;
+    private static final int MUTED = 0xFFFFC5DE;
 
     private record Module(String name, String group, String description,
                           java.util.function.Supplier<Boolean> get,
@@ -67,9 +67,12 @@ public class GazikHudEditorScreen extends Screen {
 
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         // Transparent screen backdrop: keep the live Minecraft world visible; no vanilla blur.
+        ctx.fill(panelX - 3, panelY - 3, panelX + panelW + 3, panelY + panelH + 3, 0xAA08050B);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 4, ORANGE);
+        ctx.fill(panelX, panelY + 4, panelX + panelW, panelY + 40, 0xE52B1929);
         ctx.drawTextWithShadow(textRenderer, Text.literal("✿  SAKURACLIENT"), panelX + 14, panelY + 17, 0xFFFFF5FA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("✧"), panelX + panelW - 176, panelY + 17, 0xFFFFB7D5);
 
         int top = panelY + 10, x = panelX + 12;
         drawTab(ctx, "Moduły", Tab.MODULES, x, top, 88);
