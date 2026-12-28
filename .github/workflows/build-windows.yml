@@ -147,7 +147,7 @@ jobs:
           if ((Get-Item 'build/sakuraclient.ico').Length -lt 1000) { throw 'Generated icon is invalid.' }
           Write-Host 'SakuraClient ICO generated.'
       - name: Set release version from tag
-        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -159,7 +159,7 @@ jobs:
       # Every v* tag publishes a complete electron-updater release.
       # This produces the installer, blockmap and latest.yml consumed by SakuraClient.
       - name: Ensure SakuraClient updater release exists
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -175,7 +175,7 @@ jobs:
           Write-Host "Release $tag istnieje."
 
       - name: Publish SakuraClient automatic updater release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
@@ -184,7 +184,7 @@ jobs:
           npm run dist:win -- --publish always
 
       - name: Verify complete SakuraClient updater release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
