@@ -112,7 +112,7 @@ public class GazikClientMod implements ClientModInitializer {
                         || client.currentScreen instanceof GazikClientDashboardScreen) {
                     client.setScreen(null);
                 } else {
-                    client.setScreen(new GazikClientDashboardScreen());
+                    client.setScreen(new GazikHudEditorScreen());
                 }
             }
             ClientConfig cfg = ClientConfig.get();
@@ -130,20 +130,25 @@ public class GazikClientMod implements ClientModInitializer {
                     lastSpeedZ = client.player.getZ();
                     speedSampleTicks = 0;
                 }
-                if (cfg.gammaBoost) {
-                    if (savedGamma < 0) savedGamma = client.options.getGamma().getValue();
-                    client.options.getGamma().setValue(16.0);
-                } else if (savedGamma >= 0) {
-                    client.options.getGamma().setValue(savedGamma);
-                    savedGamma = -1;
-                }
-                if (cfg.zoomEnabled && ZOOM_KEY.isPressed()) {
-                    if (savedFov < 0) savedFov = client.options.getFov().getValue();
-                    client.options.getFov().setValue(30);
-                } else if (savedFov >= 0) {
-                    client.options.getFov().setValue(savedFov);
-                    savedFov = -1;
-                }
+            }
+
+            // Apply and restore client-side visual options even when the player leaves a world.
+            if (cfg.gammaBoost) {
+                if (savedGamma < 0) savedGamma = client.options.getGamma().getValue();
+                client.options.getGamma().setValue(16.0);
+            } else if (savedGamma >= 0) {
+                client.options.getGamma().setValue(savedGamma);
+                savedGamma = -1;
+            }
+
+            boolean zoomHeld = cfg.zoomEnabled && client.player != null && client.world != null
+                    && client.currentScreen == null && ZOOM_KEY.isPressed();
+            if (zoomHeld) {
+                if (savedFov < 0) savedFov = client.options.getFov().getValue();
+                client.options.getFov().setValue(30);
+            } else if (savedFov >= 0) {
+                client.options.getFov().setValue(savedFov);
+                savedFov = -1;
             }
             if (cfg.toggleSprint && client.player != null && client.options.forwardKey.isPressed()
                     && !client.options.sneakKey.isPressed()) client.player.setSprinting(true);
