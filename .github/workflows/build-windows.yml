@@ -156,7 +156,7 @@ jobs:
           npm pkg set version=$version
           Write-Host "Wersja wydania z taga: $version"
 
-      # Every v* tag publishes a complete electron-updater release.
+      # Every v* tag and main build publish the current electron-updater release version (2.11.21).
       # This produces the installer, blockmap and latest.yml consumed by SakuraClient.
       - name: Ensure SakuraClient updater release exists
         if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
