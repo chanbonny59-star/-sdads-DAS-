@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /** Lunar-inspired translucent mod browser opened with Right Shift. */
 public class GazikClientDashboardScreen extends Screen {
@@ -94,7 +96,7 @@ public class GazikClientDashboardScreen extends Screen {
         button(c,"MODS",x+280,y+13,78,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
         button(c,"SETTINGS",x+370,y+13,104,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
         button(c,"WAYPOINTS",x+486,y+13,116,28,mx,my,tab==Tab.WAYPOINTS?0xFF70465E:0xFF3B2938);
-        button(c,"SPOTIFY",x+612,y+13,88,28,mx,my,tab==Tab.SPOTIFY?0xFF1DB954:0xFF3B2938);
+        button(c,"YOUTUBE",x+612,y+13,88,28,mx,my,tab==Tab.SPOTIFY?0xFFCC0000:0xFF3B2938);
         button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
 
         // Profile sidebar
@@ -109,29 +111,17 @@ public class GazikClientDashboardScreen extends Screen {
         button(c,"EDIT HUD LAYOUT",x+12,y+h-34,150,22,mx,my,0xFFB95E86);
 
         if(tab==Tab.SPOTIFY){
-            rect(c,contentX,y+68,contentW,h-82,0xFF121212);
-            c.drawTextWithShadow(textRenderer,Text.literal("Spotify"),contentX+20,y+82,0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer,Text.literal("Nieoficjalny odtwarzacz • darmowe utwory Creative Commons"),contentX+20,y+101,0xFFB3B3B3);
+            rect(c,contentX,y+68,contentW,h-82,0xFF151515);
+            c.drawTextWithShadow(textRenderer,Text.literal("YouTube"),contentX+20,y+82,0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer,Text.literal("Wyszukaj dowolny utwór i otwórz wyniki YouTube"),contentX+20,y+101,0xFFB3B3B3);
             rect(c,contentX+20,y+126,contentW-150,32,0xFF282828);
-            c.drawTextWithShadow(textRenderer,Text.literal(musicQuery.isEmpty()?"Wyszukaj utwór lub wykonawcę…":musicQuery),contentX+30,y+137,0xFFFFFFFF);
-            button(c,"SZUKAJ",contentX+contentW-118,y+126,98,32,mx,my,0xFF1DB954);
-            c.drawTextWithShadow(textRenderer,Text.literal(FreeMusicPlayer.status()),contentX+20,y+170,0xFFB3B3B3);
-            c.drawTextWithShadow(textRenderer,Text.literal("TERAZ ODTWARZANE: "+(FreeMusicPlayer.nowPlaying().isEmpty()?"—":FreeMusicPlayer.nowPlaying())),contentX+20,y+190,0xFFFFFFFF);
-            button(c,"STOP",contentX+contentW-78,y+180,58,25,mx,my,0xFF404040);
-            List<FreeMusicPlayer.Track> tracks=FreeMusicPlayer.results();
-            c.enableScissor(contentX+12,y+218,contentX+contentW-12,y+h-14);
-            for(int i=0;i<tracks.size();i++){
-                FreeMusicPlayer.Track t=tracks.get(i); int ty=y+224+i*43;
-                rect(c,contentX+16,ty,contentW-32,38,inside(mx,my,contentX+16,ty,contentW-32,38)?0xFF303030:0xFF202020);
-                c.drawTextWithShadow(textRenderer,Text.literal((i+1)+".  "+t.title()),contentX+28,ty+7,0xFFFFFFFF);
-                c.drawTextWithShadow(textRenderer,Text.literal(t.creator()),contentX+28,ty+22,0xFFB3B3B3);
-                c.drawTextWithShadow(textRenderer,Text.literal("▶"),contentX+contentW-48,ty+12,0xFF1DB954);
-            }
-            c.disableScissor();
+            c.drawTextWithShadow(textRenderer,Text.literal(musicQuery.isEmpty()?"Wpisz tytuł piosenki lub wykonawcę…":musicQuery),contentX+30,y+137,0xFFFFFFFF);
+            button(c,"SZUKAJ NA YOUTUBE",contentX+contentW-150,y+126,130,32,mx,my,0xFFCC0000);
+            c.drawTextWithShadow(textRenderer,Text.literal("Po kliknięciu otworzy się przeglądarka z wynikami YouTube."),contentX+20,y+181,0xFFB3B3B3);
+            c.drawTextWithShadow(textRenderer,Text.literal("Wybierz film na YouTube, aby rozpocząć odtwarzanie."),contentX+20,y+201,0xFFB3B3B3);
             super.render(c,mx,my,delta);
             return;
         }
-
         // Category strip
         String[] filters={"ALL","NEW","HUD","SERVER","MECHANIC"};
         int[] widths={48,52,54,76,96};
@@ -178,11 +168,14 @@ public class GazikClientDashboardScreen extends Screen {
         if(inside(mx,my,x+486,y+10,118,34)){tab=Tab.WAYPOINTS;scroll=0;return true;}
         if(inside(mx,my,x+612,y+10,90,34)){tab=Tab.SPOTIFY;scroll=0;return true;}
         if(tab==Tab.SPOTIFY){
-            if(inside(mx,my,contentX+contentW-122,y+126,104,36)){FreeMusicPlayer.search(musicQuery);musicSearchFocused=false;return true;}
-            if(inside(mx,my,contentX+18,y+124,contentW-145,36)){musicSearchFocused=true;return true;}
-            if(inside(mx,my,contentX+contentW-82,y+178,64,30)){FreeMusicPlayer.stop();return true;}
-            List<FreeMusicPlayer.Track> tracks=FreeMusicPlayer.results();
-            for(int i=0;i<tracks.size();i++){int ty=y+224+i*43;if(inside(mx,my,contentX+16,ty,contentW-32,38)){FreeMusicPlayer.play(tracks.get(i));return true;}}
+            if(inside(mx,my,contentX+contentW-154,y+124,134,36)){
+                if(!musicQuery.isBlank()){
+                    String url="https://www.youtube.com/results?search_query="+URLEncoder.encode(musicQuery,StandardCharsets.UTF_8);
+                    net.minecraft.util.Util.getOperatingSystem().open(url);
+                }
+                musicSearchFocused=false;return true;
+            }
+            if(inside(mx,my,contentX+18,y+124,contentW-175,36)){musicSearchFocused=true;return true;}
             musicSearchFocused=false;return true;
         }
         String[] fs={"ALL","NEW","HUD","SERVER","MECHANIC"};int[] ws={48,52,54,76,96};int fx=contentX;
@@ -204,7 +197,7 @@ public class GazikClientDashboardScreen extends Screen {
     }
     @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
         if(tab==Tab.SPOTIFY && musicSearchFocused){
-            if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER){FreeMusicPlayer.search(musicQuery);musicSearchFocused=false;return true;}
+            if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER){if(!musicQuery.isBlank()){String url="https://www.youtube.com/results?search_query="+URLEncoder.encode(musicQuery,StandardCharsets.UTF_8);net.minecraft.util.Util.getOperatingSystem().open(url);}musicSearchFocused=false;return true;}
             if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE && !musicQuery.isEmpty()){musicQuery=musicQuery.substring(0,musicQuery.length()-1);return true;}
             if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){musicSearchFocused=false;return true;}
         }
