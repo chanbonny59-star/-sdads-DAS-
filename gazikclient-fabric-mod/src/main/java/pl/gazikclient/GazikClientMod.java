@@ -34,6 +34,7 @@ public class GazikClientMod implements ClientModInitializer {
     private static boolean emoteOffhandNext = false;
     private static double savedGamma = -1;
     private static int savedFov = -1;
+    private static boolean zoomActive = false;
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static boolean wasLeftDown = false, wasRightDown = false;
@@ -141,11 +142,20 @@ public class GazikClientMod implements ClientModInitializer {
                 savedGamma = -1;
             }
 
-            boolean zoomHeld = cfg.zoomEnabled && client.player != null && client.world != null
-                    && client.currentScreen == null && ZOOM_KEY.isPressed();
-            if (zoomHeld) {
+            // Toggle zoom on each C press. This avoids missed hold-state transitions
+            // when Minecraft changes focus or a GUI briefly captures keyboard input.
+            while (ZOOM_KEY.wasPressed()) {
+                if (cfg.zoomEnabled && client.player != null && client.world != null && client.currentScreen == null) {
+                    zoomActive = !zoomActive;
+                }
+            }
+            if (!cfg.zoomEnabled || client.player == null || client.world == null || client.currentScreen != null) {
+                zoomActive = false;
+            }
+            if (zoomActive) {
                 if (savedFov < 0) savedFov = client.options.getFov().getValue();
-                client.options.getFov().setValue(30);
+                int targetFov = Math.max(10, Math.min(70, cfg.zoomFov));
+                if (client.options.getFov().getValue() != targetFov) client.options.getFov().setValue(targetFov);
             } else if (savedFov >= 0) {
                 client.options.getFov().setValue(savedFov);
                 savedFov = -1;
