@@ -5,7 +5,7 @@ import com.cinemamod.mcef.MCEFBrowser;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
@@ -68,7 +68,7 @@ public final class MusicBrowserScreen extends Screen {
         context.fill(browserX - 1, browserY - 1, browserX + browserW + 1, browserY + browserH + 1, 0xFF80546D);
         if (browser != null && browser.getRenderer() != null) {
             RenderSystem.disableDepthTest();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+            RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
             RenderSystem.setShaderTexture(0, browser.getRenderer().getTextureID());
             RenderSystem.enableBlend();
             Tessellator tessellator = Tessellator.getInstance();
@@ -88,7 +88,7 @@ public final class MusicBrowserScreen extends Screen {
         return (int) ((x - browserX) * net.minecraft.client.MinecraftClient.getInstance().getWindow().getScaleFactor());
     }
     private int browserMouseY(double y) {
-        return (int) ((y - browserY) * minecraft.getWindow().getScaleFactor());
+        return (int) ((y - browserY) * net.minecraft.client.MinecraftClient.getInstance().getWindow().getScaleFactor());
     }
 
     @Override
