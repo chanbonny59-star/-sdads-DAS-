@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 /** Lunar-inspired translucent mod browser opened with Right Shift. */
 public class GazikClientDashboardScreen extends Screen {
-    private enum Tab { MODS, SETTINGS, WAYPOINTS }
+    private enum Tab { MODS, SETTINGS, WAYPOINTS, SPOTIFY }
     private enum Filter { ALL, NEW, HUD, SERVER, MECHANIC }
     private static final class ModCard {
         final String name, category, icon;
@@ -92,7 +92,40 @@ public class GazikClientDashboardScreen extends Screen {
         button(c,"MODS",x+280,y+13,78,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
         button(c,"SETTINGS",x+370,y+13,104,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
         button(c,"WAYPOINTS",x+486,y+13,116,28,mx,my,tab==Tab.WAYPOINTS?0xFF70465E:0xFF3B2938);
+        button(c,"SPOTIFY",x+612,y+13,92,28,mx,my,tab==Tab.SPOTIFY?0xFF1DB954:0xFF3B2938);
         button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
+
+        if (tab == Tab.SPOTIFY) {
+            int sx=x+12, sy=y+68, sw=w-24, sh=h-138;
+            rect(c,sx,sy,190,sh,0xEE111714);
+            rect(c,sx+200,sy,sw-200,sh,0xEE181D1A);
+            c.drawTextWithShadow(textRenderer,Text.literal("● Spotify"),sx+16,sy+18,0xFF1DB954);
+            c.drawTextWithShadow(textRenderer,Text.literal("Strona główna"),sx+16,sy+52,0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer,Text.literal("Szukaj"),sx+16,sy+76,0xFFB7C2BA);
+            c.drawTextWithShadow(textRenderer,Text.literal("Twoja biblioteka"),sx+16,sy+120,0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer,Text.literal("＋ Utwórz playlistę"),sx+16,sy+150,0xFFB7C2BA);
+            c.drawTextWithShadow(textRenderer,Text.literal("♡ Polubione utwory"),sx+16,sy+174,0xFFB7C2BA);
+            int mx0=sx+224;
+            c.drawTextWithShadow(textRenderer,Text.literal("Dzień dobry"),mx0,sy+22,0xFFFFFFFF);
+            rect(c,mx0,sy+50,Math.min(360,sw-240),28,0xFF29332D);
+            c.drawTextWithShadow(textRenderer,Text.literal("⌕ Czego chcesz posłuchać?"),mx0+12,sy+60,0xFFB7C2BA);
+            c.drawTextWithShadow(textRenderer,Text.literal("Ostatnio odtwarzane"),mx0,sy+104,0xFFFFFFFF);
+            String[] mixes={"Daily Mix","Chill","Gaming","Ulubione","Odkryj","Lo-Fi"};
+            int[] mixColors={0xFF385C48,0xFF65533C,0xFF3D4F68,0xFF68465D,0xFF465B57,0xFF51466B};
+            for(int i=0;i<mixes.length;i++){
+                int xx=mx0+(i%3)*150, yy=sy+130+(i/3)*78;
+                rect(c,xx,yy,138,62,0xFF29332D); rect(c,xx,yy,52,62,mixColors[i]);
+                c.drawTextWithShadow(textRenderer,Text.literal("♫"),xx+22,yy+26,0xFFFFFFFF);
+                c.drawTextWithShadow(textRenderer,Text.literal(mixes[i]),xx+60,yy+27,0xFFFFFFFF);
+            }
+            rect(c,x+1,y+h-60,w-2,59,0xFF111714);
+            c.drawTextWithShadow(textRenderer,Text.literal("Brak odtwarzanego utworu"),x+18,y+h-36,0xFFF4F7F4);
+            c.drawTextWithShadow(textRenderer,Text.literal("◀     ▶     ▶"),x+w/2-40,y+h-36,0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer,Text.literal("Głośność"),x+w-118,y+h-36,0xFFB7C2BA);
+            c.drawTextWithShadow(textRenderer,Text.literal("Nieoficjalny interfejs • audio nie jest jeszcze podłączone"),mx0,sy+sh-24,0xFFB7C2BA);
+            super.render(c,mx,my,delta);
+            return;
+        }
 
         // Profile sidebar
         rect(c,x,y+56,174,h-56,0x773A2638);
@@ -149,6 +182,7 @@ public class GazikClientDashboardScreen extends Screen {
         if(inside(mx,my,x+280,y+10,80,34)){tab=Tab.MODS;scroll=0;return true;}
         if(inside(mx,my,x+370,y+10,106,34)){tab=Tab.SETTINGS;scroll=0;return true;}
         if(inside(mx,my,x+486,y+10,118,34)){tab=Tab.WAYPOINTS;scroll=0;return true;}
+        if(inside(mx,my,x+612,y+10,94,34)){tab=Tab.SPOTIFY;scroll=0;return true;}
         String[] fs={"ALL","NEW","HUD","SERVER","MECHANIC"};int[] ws={48,52,54,76,96};int fx=contentX;
         for(int i=0;i<fs.length;i++){if(inside(mx,my,fx,y+74,ws[i],26)){filter=Filter.valueOf(fs[i]);scroll=0;return true;}fx+=ws[i]+8;}
         if(inside(mx,my,x+12,y+h-38,150,26)){MinecraftClientHolder.openHudEditor();return true;}
