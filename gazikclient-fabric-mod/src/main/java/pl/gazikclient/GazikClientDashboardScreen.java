@@ -7,12 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 /** Lunar-inspired translucent mod browser opened with Right Shift. */
 public class GazikClientDashboardScreen extends Screen {
-    private enum Tab { MODS, SETTINGS, WAYPOINTS, SPOTIFY }
+    private enum Tab { MODS, SETTINGS, WAYPOINTS, VIEW_MODEL }
     private enum Filter { ALL, NEW, HUD, SERVER, MECHANIC }
     private static final class ModCard {
         final String name, category, icon;
@@ -28,8 +26,6 @@ public class GazikClientDashboardScreen extends Screen {
     private int scroll=0;
     private int panelX,panelY,panelW,panelH,contentX,contentY,contentW;
     private final List<ModCard> cards=new ArrayList<>();
-    private String musicQuery="";
-    private boolean musicSearchFocused=false;
 
     public GazikClientDashboardScreen() {
         super(Text.literal("SakuraClient"));
@@ -82,21 +78,9 @@ public class GazikClientDashboardScreen extends Screen {
         button(c,"MODUŁY",x+240,y+13,86,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
         button(c,"USTAWIENIA",x+334,y+13,108,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
         
-        button(c,"MUSIC",x+452,y+13,88,28,mx,my,tab==Tab.SPOTIFY?0xFFB95E86:0xFF3B2938);
+        button(c,"VIEW MODEL",x+452,y+13,110,28,mx,my,0xFF3B2938);
         button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
 
-        if(tab==Tab.SPOTIFY){
-            rect(c,contentX,y+68,contentW,h-82,0xFF151515);
-            c.drawTextWithShadow(textRenderer,Text.literal("YouTube"),contentX+20,y+82,0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer,Text.literal("Wyszukaj dowolny utwór i otwórz wyniki YouTube"),contentX+20,y+101,0xFFB3B3B3);
-            rect(c,contentX+20,y+126,contentW-150,32,0xFF282828);
-            c.drawTextWithShadow(textRenderer,Text.literal(musicQuery.isEmpty()?"Wpisz tytuł piosenki lub wykonawcę…":musicQuery),contentX+30,y+137,0xFFFFFFFF);
-            button(c,"SZUKAJ",contentX+contentW-150,y+126,130,32,mx,my,0xFFB95E86);
-            c.drawTextWithShadow(textRenderer,Text.literal("Wyniki wyszukiwania pojawią się tutaj."),contentX+20,y+181,0xFFB3B3B3);
-            c.drawTextWithShadow(textRenderer,Text.literal("Odtwarzanie wbudowane wymaga silnika przeglądarki."),contentX+20,y+201,0xFFB3B3B3);
-            super.render(c,mx,my,delta);
-            return;
-        }
         // Category strip
         String[] filters={"ALL","NEW","HUD","SERVER","MECHANIC"};
         int[] widths={48,52,54,76,96};
@@ -141,18 +125,7 @@ public class GazikClientDashboardScreen extends Screen {
         if(inside(mx,my,x+240,y+10,90,34)){tab=Tab.MODS;scroll=0;return true;}
         if(inside(mx,my,x+334,y+10,110,34)){tab=Tab.SETTINGS;scroll=0;return true;}
         
-        if(inside(mx,my,x+452,y+10,90,34)){net.minecraft.client.MinecraftClient.getInstance().setScreen(new MusicBrowserScreen(musicQuery));return true;}
-        if(tab==Tab.SPOTIFY){
-            if(inside(mx,my,contentX+contentW-154,y+124,134,36)){
-                if(!musicQuery.isBlank()){
-                    String url="https://www.youtube.com/results?search_query="+URLEncoder.encode(musicQuery,StandardCharsets.UTF_8);
-                    net.minecraft.util.Util.getOperatingSystem().open(url);
-                }
-                musicSearchFocused=false;return true;
-            }
-            if(inside(mx,my,contentX+18,y+124,contentW-175,36)){musicSearchFocused=true;return true;}
-            musicSearchFocused=false;return true;
-        }
+        if(inside(mx,my,x+452,y+10,115,34)){net.minecraft.client.MinecraftClient.getInstance().setScreen(new ViewModelScreen());return true;}
         String[] fs={"ALL","NEW","HUD","SERVER","MECHANIC"};int[] ws={48,52,54,76,96};int fx=contentX;
         for(int i=0;i<fs.length;i++){if(inside(mx,my,fx,y+74,ws[i],26)){filter=Filter.valueOf(fs[i]);scroll=0;return true;}fx+=ws[i]+8;}
         if(inside(mx,my,x+12,y+h-38,150,26)){MinecraftClientHolder.openHudEditor();return true;}
@@ -166,18 +139,6 @@ public class GazikClientDashboardScreen extends Screen {
         return true;
     }
 
-    @Override public boolean charTyped(char chr,int modifiers){
-        if(tab==Tab.SPOTIFY && musicSearchFocused && !Character.isISOControl(chr)){musicQuery+=chr;return true;}
-        return super.charTyped(chr,modifiers);
-    }
-    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
-        if(tab==Tab.SPOTIFY && musicSearchFocused){
-            if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER){if(!musicQuery.isBlank()){String url="https://www.youtube.com/results?search_query="+URLEncoder.encode(musicQuery,StandardCharsets.UTF_8);net.minecraft.util.Util.getOperatingSystem().open(url);}musicSearchFocused=false;return true;}
-            if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE && !musicQuery.isEmpty()){musicQuery=musicQuery.substring(0,musicQuery.length()-1);return true;}
-            if(keyCode==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){musicSearchFocused=false;return true;}
-        }
-        return super.keyPressed(keyCode,scanCode,modifiers);
-    }
     @Override public boolean mouseScrolled(double mx,double my,double horizontalAmount,double verticalAmount){
         scroll=Math.max(0,Math.min(Math.max(0,((visibleCards().size()+2)/3)*(178)-(panelH-140)),scroll-(int)(verticalAmount*36)));
         return true;
