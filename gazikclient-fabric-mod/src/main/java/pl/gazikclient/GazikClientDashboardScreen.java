@@ -39,27 +39,13 @@ public class GazikClientDashboardScreen extends Screen {
         cards.add(new ModCard("Ping","SERVER","◉",()->c.showPing,v->c.showPing=v));
         cards.add(new ModCard("Keystrokes","HUD","⌨",()->c.showKeystrokes,v->c.showKeystrokes=v));
         cards.add(new ModCard("CPS","MECHANIC","◉",()->c.showCps,v->c.showCps=v));
-        cards.add(new ModCard("Toggle Sprint","MECHANIC","➤",()->c.toggleSprint,v->c.toggleSprint=v));
-        cards.add(new ModCard("Low Fire","MECHANIC","♨",()->c.lowFire,v->c.lowFire=v));
-        cards.add(new ModCard("Low Shield","MECHANIC","⬡",()->c.lowShield,v->c.lowShield=v));
-        cards.add(new ModCard("Punkty trasy","SERVER","⌖",()->c.showWaypoints,v->c.showWaypoints=v));
-        cards.add(new ModCard("Efekty","HUD","✧",()->c.showEffects,v->c.showEffects=v));
-        cards.add(new ModCard("Cooldown przedmiotu","HUD","◷",()->c.showItemCooldown,v->c.showItemCooldown=v));
-        cards.add(new ModCard("Pasek pancerza","HUD","⬡",()->c.showArmorStatus,v->c.showArmorStatus=v));
-        cards.add(new ModCard("Zoom","MECHANIC","⌕",()->c.zoomEnabled,v->c.zoomEnabled=v));
-        cards.add(new ModCard("Gamma Boost","MECHANIC","☼",()->c.gammaBoost,v->c.gammaBoost=v));
-        cards.add(new ModCard("Celownik","HUD","⊕",()->c.showCrosshair,v->c.showCrosshair=v));
-        cards.add(new ModCard("Biome","SERVER","◇",()->c.showBiome,v->c.showBiome=v));
-        cards.add(new ModCard("Kierunek","HUD","➤",()->c.showDirection,v->c.showDirection=v));
-        cards.add(new ModCard("Czas świata","SERVER","◷",()->c.showWorldTime,v->c.showWorldTime=v));
-        cards.add(new ModCard("Prędkość","HUD","➤",()->c.showSpeed,v->c.showSpeed=v));
     }
 
     @Override protected void init() {
         panelW=Math.min(930,width-28);
         panelH=Math.min(590,height-28);
         panelX=(width-panelW)/2; panelY=(height-panelH)/2;
-        contentX=panelX+190; contentY=panelY+112; contentW=panelW-210;
+        contentX=panelX+22; contentY=panelY+78; contentW=panelW-44;
     }
 
     @Override public void renderBackground(DrawContext c,int mx,int my,float delta) { }
@@ -92,23 +78,12 @@ public class GazikClientDashboardScreen extends Screen {
         rect(c,x,y,w,h,0xD51A111D);
         rect(c,x,y,w,3,0xFFFF8FC7);
         rect(c,x,y,w,56,0xE52B1929);
-        centered(c,"✿  SAKURACLIENT",x+125,y+19,0xFFFFF5FA);
-        button(c,"MODS",x+280,y+13,78,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
-        button(c,"SETTINGS",x+370,y+13,104,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
-        button(c,"WAYPOINTS",x+486,y+13,116,28,mx,my,tab==Tab.WAYPOINTS?0xFF70465E:0xFF3B2938);
-        button(c,"YOUTUBE",x+612,y+13,88,28,mx,my,tab==Tab.SPOTIFY?0xFFCC0000:0xFF3B2938);
+        centered(c,"✿  SAKURACLIENT",x+105,y+19,0xFFFFF5FA);
+        button(c,"MODUŁY",x+240,y+13,86,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
+        button(c,"USTAWIENIA",x+334,y+13,108,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
+        
+        button(c,"MUSIC",x+452,y+13,88,28,mx,my,tab==Tab.SPOTIFY?0xFFB95E86:0xFF3B2938);
         button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
-
-        // Profile sidebar
-        rect(c,x,y+56,174,h-56,0x773A2638);
-        String[] profiles={"Default","UHC","Hypixel Skyblock","Arena PvP"};
-        for(int i=0;i<profiles.length;i++){
-            int py=y+75+i*34;
-            button(c,profiles[i],x+10,py,154,29,mx,my,0x665A3D52);
-        }
-        button(c,"PROFILE SHARING",x+12,y+h-92,150,22,mx,my,0x55323B50);
-        button(c,"SAVE AS NEW PROFILE",x+12,y+h-64,150,22,mx,my,0x55323B50);
-        button(c,"EDIT HUD LAYOUT",x+12,y+h-34,150,22,mx,my,0xFFB95E86);
 
         if(tab==Tab.SPOTIFY){
             rect(c,contentX,y+68,contentW,h-82,0xFF151515);
@@ -116,9 +91,9 @@ public class GazikClientDashboardScreen extends Screen {
             c.drawTextWithShadow(textRenderer,Text.literal("Wyszukaj dowolny utwór i otwórz wyniki YouTube"),contentX+20,y+101,0xFFB3B3B3);
             rect(c,contentX+20,y+126,contentW-150,32,0xFF282828);
             c.drawTextWithShadow(textRenderer,Text.literal(musicQuery.isEmpty()?"Wpisz tytuł piosenki lub wykonawcę…":musicQuery),contentX+30,y+137,0xFFFFFFFF);
-            button(c,"SZUKAJ NA YOUTUBE",contentX+contentW-150,y+126,130,32,mx,my,0xFFCC0000);
-            c.drawTextWithShadow(textRenderer,Text.literal("Po kliknięciu otworzy się przeglądarka z wynikami YouTube."),contentX+20,y+181,0xFFB3B3B3);
-            c.drawTextWithShadow(textRenderer,Text.literal("Wybierz film na YouTube, aby rozpocząć odtwarzanie."),contentX+20,y+201,0xFFB3B3B3);
+            button(c,"SZUKAJ",contentX+contentW-150,y+126,130,32,mx,my,0xFFB95E86);
+            c.drawTextWithShadow(textRenderer,Text.literal("Wyniki wyszukiwania pojawią się tutaj."),contentX+20,y+181,0xFFB3B3B3);
+            c.drawTextWithShadow(textRenderer,Text.literal("Odtwarzanie wbudowane wymaga silnika przeglądarki."),contentX+20,y+201,0xFFB3B3B3);
             super.render(c,mx,my,delta);
             return;
         }
@@ -163,10 +138,10 @@ public class GazikClientDashboardScreen extends Screen {
         if(button!=0)return super.mouseClicked(mx,my,button);
         int x=panelX,y=panelY,w=panelW,h=panelH;
         if(inside(mx,my,x+w-48,y+8,40,38)){close();return true;}
-        if(inside(mx,my,x+280,y+10,80,34)){tab=Tab.MODS;scroll=0;return true;}
-        if(inside(mx,my,x+370,y+10,106,34)){tab=Tab.SETTINGS;scroll=0;return true;}
-        if(inside(mx,my,x+486,y+10,118,34)){tab=Tab.WAYPOINTS;scroll=0;return true;}
-        if(inside(mx,my,x+612,y+10,90,34)){tab=Tab.SPOTIFY;scroll=0;return true;}
+        if(inside(mx,my,x+240,y+10,90,34)){tab=Tab.MODS;scroll=0;return true;}
+        if(inside(mx,my,x+334,y+10,110,34)){tab=Tab.SETTINGS;scroll=0;return true;}
+        
+        if(inside(mx,my,x+452,y+10,90,34)){tab=Tab.SPOTIFY;scroll=0;return true;}
         if(tab==Tab.SPOTIFY){
             if(inside(mx,my,contentX+contentW-154,y+124,134,36)){
                 if(!musicQuery.isBlank()){
