@@ -29,3 +29,11 @@ jobs:
           gradle-version: '8.11.1'
       - name: Build Fabric mod
         run: gradle -p gazikclient-fabric-mod build
+      - name: Upload Fabric mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakura-fabric-mod
+          path: |
+            gazikclient-fabric-mod/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
