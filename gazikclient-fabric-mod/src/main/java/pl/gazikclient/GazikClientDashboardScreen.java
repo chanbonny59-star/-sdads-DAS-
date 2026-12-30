@@ -141,7 +141,7 @@ public class GazikClientDashboardScreen extends Screen {
         if(inside(mx,my,x+240,y+10,90,34)){tab=Tab.MODS;scroll=0;return true;}
         if(inside(mx,my,x+334,y+10,110,34)){tab=Tab.SETTINGS;scroll=0;return true;}
         
-        if(inside(mx,my,x+452,y+10,90,34)){tab=Tab.SPOTIFY;scroll=0;return true;}
+        if(inside(mx,my,x+452,y+10,90,34)){net.minecraft.client.MinecraftClient.getInstance().setScreen(new MusicBrowserScreen(musicQuery));return true;}
         if(tab==Tab.SPOTIFY){
             if(inside(mx,my,contentX+contentW-154,y+124,134,36)){
                 if(!musicQuery.isBlank()){
