@@ -64,7 +64,7 @@ public final class FreeMusicPlayer {
                 results = List.copyOf(found);
                 status = found.isEmpty() ? "Brak wyników MP3 na licencji Creative Commons" : "Znaleziono: " + found.size();
             } catch (Exception e) { status = "Błąd wyszukiwania: " + e.getMessage(); }
-        }, PLAYBACK_WORKER);
+        }, SEARCH_WORKER);
     }
 
     private static Track findMp3(String id,String title,String creator) {
@@ -94,7 +94,7 @@ public final class FreeMusicPlayer {
                 next.play();
                 if (player == next) { player = null; status = "Odtwarzanie zakończone"; }
             } catch(Exception e) { status = "Nie udało się odtworzyć: " + e.getMessage(); player = null; }
-        }, WORKER);
+        }, PLAYBACK_WORKER);
     }
 
     public static void stop() {
