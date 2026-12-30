@@ -113,7 +113,7 @@ public class GazikClientMod implements ClientModInitializer {
                         || client.currentScreen instanceof GazikClientDashboardScreen) {
                     client.setScreen(null);
                 } else {
-                    client.setScreen(new GazikHudEditorScreen());
+                    client.setScreen(new GazikClientDashboardScreen());
                 }
             }
             ClientConfig cfg = ClientConfig.get();
