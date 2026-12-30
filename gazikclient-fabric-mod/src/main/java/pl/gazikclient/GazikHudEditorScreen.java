@@ -161,12 +161,20 @@ public class GazikHudEditorScreen extends Screen {
                     : current.name().equals("Toggle Sprint")
                         ? "Toggle Sprint steruje automatycznym sprintem."
                         : current.name().equals("Zoom")
-                            ? "Zoom steruje przybliżeniem obrazu."
+                            ? "Zoom przełącza przybliżenie po naciśnięciu C."
                             : current.name().equals("Gamma")
                                 ? "Gamma steruje jasnością obrazu."
                                 : "Ten moduł nie wyświetla elementu HUD.";
             ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia działania"), rx + 18, panelY + 132, 0xFFFFB7D5);
             ctx.drawTextWithShadow(textRenderer, Text.literal(hint), rx + 18, panelY + 153, MUTED);
+            if (current.name().equals("Zoom")) {
+                int zoomFov = ClientConfig.get().zoomFov;
+                ctx.drawTextWithShadow(textRenderer, Text.literal("Pole widzenia Zoom: " + zoomFov + "°"), rx + 18, panelY + 205, 0xFFFFF5FA);
+                ctx.fill(rx + 18, panelY + 228, rx + rw - 18, panelY + 232, 0xFF51424D);
+                int marker = rx + 18 + (int)((rw - 36) * ((70.0f - zoomFov) / 60.0f));
+                ctx.fill(marker - 5, panelY + 224, marker + 5, panelY + 236, ORANGE);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("Naciśnij C, aby włączyć/wyłączyć przybliżenie."), rx + 18, panelY + 252, MUTED);
+            }
             ctx.drawTextWithShadow(textRenderer, Text.literal("Opcje wyglądu HUD nie dotyczą tego modułu."), rx + 18, panelY + 178, MUTED);
         }
         ctx.drawTextWithShadow(textRenderer, Text.literal("Ustawienia zapisują się automatycznie."), rx + 18, panelY + 350, MUTED);
@@ -428,6 +436,12 @@ public class GazikHudEditorScreen extends Screen {
             Module selectedModule=all.stream().filter(v->v.name().equals(selected)).findFirst().orElse(all.get(0));
             if(hit(mx,my,rx+rw-150,panelY+52,136,28)) {
                 selectedModule.set().accept(!selectedModule.get().get()); ClientConfig.save(); return true;
+            }
+            if (selectedModule.name().equals("Zoom") && hit(mx,my,rx+18,panelY+220,rw-36,24)) {
+                ClientConfig c=ClientConfig.get();
+                float amount=(float)Math.max(0,Math.min(1,(mx-(rx+18))/(double)(rw-36)));
+                c.zoomFov=Math.max(10,Math.min(70,Math.round(70-amount*60)));
+                ClientConfig.save();return true;
             }
             if(selectedModule.group().equals("HUD")) {
                 ClientConfig.HudStyle style=ClientConfig.get().style(selected);
