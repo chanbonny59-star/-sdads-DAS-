@@ -25,8 +25,11 @@ public final class FreeMusicPlayer {
         }
     }
     private static final HttpClient HTTP = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "sakura-music"); t.setDaemon(true); return t;
+    private static final ExecutorService SEARCH_WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "sakura-music-search"); t.setDaemon(true); return t;
+    });
+    private static final ExecutorService PLAYBACK_WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "sakura-music-playback"); t.setDaemon(true); return t;
     });
     private static volatile Player player;
     private static volatile String status = "Wyszukaj darmową muzykę";
@@ -61,7 +64,7 @@ public final class FreeMusicPlayer {
                 results = List.copyOf(found);
                 status = found.isEmpty() ? "Brak wyników MP3 na licencji Creative Commons" : "Znaleziono: " + found.size();
             } catch (Exception e) { status = "Błąd wyszukiwania: " + e.getMessage(); }
-        }, WORKER);
+        }, PLAYBACK_WORKER);
     }
 
     private static Track findMp3(String id,String title,String creator) {
