@@ -65,7 +65,7 @@ public class GazikClientDashboardScreen extends Screen {
     private void centered(DrawContext c,String s,int x,int y,int color){c.drawCenteredTextWithShadow(textRenderer,Text.literal(s),x,y,color);}
     private void button(DrawContext c,String s,int x,int y,int w,int h,int mx,int my,int color){
         boolean hover=inside(mx,my,x,y,w,h);
-        rect(c,x,y,w,h,hover?0xFF66738E:color);
+        rect(c,x,y,w,h,hover?0xFF80546D:color);
         rect(c,x,y,w,1,0x557F9BBE);
         centered(c,s,x+w/2,y+(h-8)/2,0xFFE9EDF7);
     }
@@ -84,26 +84,26 @@ public class GazikClientDashboardScreen extends Screen {
     @Override public void render(DrawContext c,int mx,int my,float delta){
         int x=panelX,y=panelY,w=panelW,h=panelH;
         // Dark, translucent Lunar-style window; world remains visible underneath.
-        rect(c,x-3,y-3,w+6,h+6,0xAA111722);
-        rect(c,x,y,w,h,0xC92C3549);
-        rect(c,x,y,w,3,0xFF7FA4F5);
-        rect(c,x,y,w,56,0xE52B3448);
-        centered(c,"✿  SAKURACLIENT",x+125,y+19,0xFFF4F5FA);
-        button(c,"MODS",x+280,y+13,78,28,mx,my,tab==Tab.MODS?0xFF58657D:0xFF30394D);
-        button(c,"SETTINGS",x+370,y+13,104,28,mx,my,tab==Tab.SETTINGS?0xFF58657D:0xFF30394D);
-        button(c,"WAYPOINTS",x+486,y+13,116,28,mx,my,tab==Tab.WAYPOINTS?0xFF58657D:0xFF30394D);
-        button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF515B70);
+        rect(c,x-3,y-3,w+6,h+6,0xAA08050B);
+        rect(c,x,y,w,h,0xD51A111D);
+        rect(c,x,y,w,3,0xFFFF8FC7);
+        rect(c,x,y,w,56,0xE52B1929);
+        centered(c,"✿  SAKURACLIENT",x+125,y+19,0xFFFFF5FA);
+        button(c,"MODS",x+280,y+13,78,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
+        button(c,"SETTINGS",x+370,y+13,104,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
+        button(c,"WAYPOINTS",x+486,y+13,116,28,mx,my,tab==Tab.WAYPOINTS?0xFF70465E:0xFF3B2938);
+        button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
 
         // Profile sidebar
-        rect(c,x,y+56,174,h-56,0x77303A50);
+        rect(c,x,y+56,174,h-56,0x773A2638);
         String[] profiles={"Default","UHC","Hypixel Skyblock","Arena PvP"};
         for(int i=0;i<profiles.length;i++){
             int py=y+75+i*34;
-            button(c,profiles[i],x+10,py,154,29,mx,my,0x665A657D);
+            button(c,profiles[i],x+10,py,154,29,mx,my,0x665A3D52);
         }
         button(c,"PROFILE SHARING",x+12,y+h-92,150,22,mx,my,0x55323B50);
         button(c,"SAVE AS NEW PROFILE",x+12,y+h-64,150,22,mx,my,0x55323B50);
-        button(c,"EDIT HUD LAYOUT",x+12,y+h-34,150,22,mx,my,0xFF527DBD);
+        button(c,"EDIT HUD LAYOUT",x+12,y+h-34,150,22,mx,my,0xFFB95E86);
 
         // Category strip
         String[] filters={"ALL","NEW","HUD","SERVER","MECHANIC"};
@@ -111,13 +111,13 @@ public class GazikClientDashboardScreen extends Screen {
         int fx=contentX;
         for(int i=0;i<filters.length;i++){
             Filter f=Filter.valueOf(filters[i]);
-            int col=f==filter?0xFF568FE0:(f==Filter.NEW?0xFF4D793D:0xFF52617E);
+            int col=f==filter?0xFFB95E86:(f==Filter.NEW?0xFF8F5574:0xFF65465C);
             button(c,filters[i],fx, y+74,widths[i],26,mx,my,col);
             fx+=widths[i]+8;
         }
-        centered(c,"▦  ↕",fx+25,y+81,0xFFDCE4F3);
-        rect(c,fx+55,y+74,Math.max(80,contentX+contentW-(fx+55)),26,0x665D6880);
-        c.drawTextWithShadow(textRenderer,Text.literal("⌕  Szukaj modu..."),fx+65,y+83,0xFFB7C0D2);
+        centered(c,"▦  ↕",fx+25,y+81,0xFFFFDCEC);
+        rect(c,fx+55,y+74,Math.max(80,contentX+contentW-(fx+55)),26,0x665A3D52);
+        c.drawTextWithShadow(textRenderer,Text.literal("⌕  Szukaj modu..."),fx+65,y+83,0xFFFFC5DE);
 
         List<ModCard> list=visibleCards();
         int gap=12, cols=3, cardW=(contentW-gap*2)/3, cardH=166;
@@ -128,15 +128,15 @@ public class GazikClientDashboardScreen extends Screen {
             int col=i%cols,row=i/cols;
             int cx=contentX+col*(cardW+gap), cy=startY+row*(cardH+gap);
             boolean on=m.enabled.getAsBoolean();
-            rect(c,cx,cy,cardW,cardH,0x99505B72);
-            rect(c,cx,cy,cardW,1,0x557F91B3);
-            centered(c,m.icon,cx+cardW/2,cy+30,0xFFE8EDF7);
-            centered(c,m.name,cx+cardW/2,cy+78,0xFFD0D5E0);
-            centered(c,m.category,cx+cardW/2,cy+98,0xFF9CA8BD);
-            rect(c,cx,cy+116,cardW-1,36,0xAA6A7180);
-            centered(c,"OPCJE",cx+(cardW-1)/2,cy+129,0xFFF0F1F5);
-            rect(c,cx,cy+153,cardW,cardH-153,on?0xFF229D67:0xFFB32851);
-            centered(c,on?"WŁĄCZONY":"WYŁĄCZONY",cx+cardW/2,cy+cardH-9,0xFFFFFFFF);
+            rect(c,cx,cy,cardW,cardH,0x99503A4B);
+            rect(c,cx,cy,cardW,1,0x557F526D);
+            centered(c,m.icon,cx+cardW/2,cy+30,0xFFFFEAF2);
+            centered(c,m.name,cx+cardW/2,cy+78,0xFFFFEAF2);
+            centered(c,m.category,cx+cardW/2,cy+98,0xFFE0B6CC);
+            rect(c,cx,cy+116,cardW-1,36,0xAA68475D);
+            centered(c,"OPCJE",cx+(cardW-1)/2,cy+129,0xFFFFF5FA);
+            rect(c,cx,cy+153,cardW,cardH-153,on?0xFFB95E86:0xFF684052);
+            centered(c,on?"WŁĄCZONY":"WYŁĄCZONY",cx+cardW/2,cy+cardH-9,0xFFFFF5FA);
         }
         c.disableScissor();
         super.render(c,mx,my,delta);
