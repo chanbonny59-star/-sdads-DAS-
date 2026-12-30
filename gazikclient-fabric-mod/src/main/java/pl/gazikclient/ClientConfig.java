@@ -29,6 +29,7 @@ public final class ClientConfig {
     public int cpsX = 8, cpsY = 166, effectsX = 8, effectsY = 190, cooldownX = 8, cooldownY = 214;
     public boolean showWaypoints = true;
     public boolean zoomEnabled = false;
+    public int zoomFov = 30;
     public boolean gammaBoost = false;
     public boolean showCrosshair = false;
     public boolean showBiome = false;
