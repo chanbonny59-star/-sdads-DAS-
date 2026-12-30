@@ -43,7 +43,7 @@ public final class MusicBrowserScreen extends Screen {
 
     private void resizeBrowser() {
         if (browser != null && width > 100 && height > 100) {
-            int scale = minecraft.getWindow().getScaleFactor() > 0
+            int scale = net.minecraft.client.MinecraftClient.getInstance().getWindow().getScaleFactor() > 0
                     ? (int) Math.ceil(minecraft.getWindow().getScaleFactor()) : 1;
             browser.resize(Math.max(1, browserW * scale), Math.max(1, browserH * scale));
         }
@@ -68,7 +68,7 @@ public final class MusicBrowserScreen extends Screen {
         context.fill(browserX - 1, browserY - 1, browserX + browserW + 1, browserY + browserH + 1, 0xFF80546D);
         if (browser != null && browser.getRenderer() != null) {
             RenderSystem.disableDepthTest();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+            RenderSystem.setShader(GameRenderer::getPositionTexProgram);
             RenderSystem.setShaderTexture(0, browser.getRenderer().getTextureID());
             RenderSystem.enableBlend();
             Tessellator tessellator = Tessellator.getInstance();
