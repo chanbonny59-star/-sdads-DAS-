@@ -35,22 +35,8 @@ public class GazikHudEditorScreen extends Screen {
         m.add(new Module("Ping", "HUD", "Opóźnienie połączenia z serwerem", () -> c.showPing, v -> c.showPing = v));
         m.add(new Module("Współrzędne", "HUD", "Pozycja X, Y i Z gracza", () -> c.showCoords, v -> c.showCoords = v));
         m.add(new Module("Keystrokes", "HUD", "Podgląd klawiszy WASD i skoku", () -> c.showKeystrokes, v -> c.showKeystrokes = v));
-        m.add(new Module("Armor Status", "HUD", "Trwałość założonej zbroi", () -> c.showArmorStatus, v -> c.showArmorStatus = v));
-        m.add(new Module("Low Fire", "PvP", "Obniżenie widoku ognia", () -> c.lowFire, v -> c.lowFire = v));
-        m.add(new Module("Low Shield", "PvP", "Zmniejszenie zasłaniania tarczą", () -> c.lowShield, v -> c.lowShield = v));
-        m.add(new Module("Toggle Sprint", "PvP", "Automatyczne sprintowanie podczas ruchu", () -> c.toggleSprint, v -> c.toggleSprint = v));
         m.add(new Module("CPS", "HUD", "Licznik kliknięć lewego i prawego przycisku", () -> c.showCps, v -> c.showCps = v));
-        m.add(new Module("Widoczność efektów", "HUD", "Aktywne efekty mikstur i ich czas", () -> c.showEffects, v -> c.showEffects = v));
-        m.add(new Module("Item cooldown", "HUD", "Wskaźnik odnowienia ataku", () -> c.showItemCooldown, v -> c.showItemCooldown = v));
-        m.add(new Module("Waypoints", "HUD", "Znaczniki zapisanych miejsc", () -> c.showWaypoints, v -> c.showWaypoints = v));
-        m.add(new Module("Zoom", "PvP", "Przybliżenie pod klawiszem C", () -> c.zoomEnabled, v -> c.zoomEnabled = v));
-        m.add(new Module("Gamma", "PvP", "Zwiększona jasność obrazu", () -> c.gammaBoost, v -> c.gammaBoost = v));
-        m.add(new Module("Celownik", "HUD", "Dodatkowy celownik", () -> c.showCrosshair, v -> c.showCrosshair = v));
-        m.add(new Module("Biome", "HUD", "Nazwa biomu", () -> c.showBiome, v -> c.showBiome = v));
-        m.add(new Module("Kierunek", "HUD", "Kierunek patrzenia", () -> c.showDirection, v -> c.showDirection = v));
-        m.add(new Module("Czas świata", "HUD", "Godzina w świecie", () -> c.showWorldTime, v -> c.showWorldTime = v));
         m.add(new Module("Trwałość przedmiotu", "HUD", "Wytrzymałość przedmiotu w ręce", () -> c.showHeldDurability, v -> c.showHeldDurability = v));
-        m.add(new Module("Prędkość", "HUD", "Prędkość poruszania się", () -> c.showSpeed, v -> c.showSpeed = v));
         m.add(new Module("Wymiar", "HUD", "Aktualny wymiar", () -> c.showDimension, v -> c.showDimension = v));
         return m;
     }
