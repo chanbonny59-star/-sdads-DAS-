@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 /** Lunar-inspired translucent mod browser opened with Right Shift. */
 public class GazikClientDashboardScreen extends Screen {
-    private enum Tab { MODS, SETTINGS, WAYPOINTS }
+    private enum Tab { MODS, SETTINGS, WAYPOINTS, SPOTIFY }
     private enum Filter { ALL, NEW, HUD, SERVER, MECHANIC }
     private static final class ModCard {
         final String name, category, icon;
@@ -92,6 +92,7 @@ public class GazikClientDashboardScreen extends Screen {
         button(c,"MODS",x+280,y+13,78,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
         button(c,"SETTINGS",x+370,y+13,104,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
         button(c,"WAYPOINTS",x+486,y+13,116,28,mx,my,tab==Tab.WAYPOINTS?0xFF70465E:0xFF3B2938);
+        button(c,"SPOTIFY",x+612,y+13,92,28,mx,my,tab==Tab.SPOTIFY?0xFF1DB954:0xFF3B2938);
         button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
 
         // Profile sidebar
@@ -149,6 +150,7 @@ public class GazikClientDashboardScreen extends Screen {
         if(inside(mx,my,x+280,y+10,80,34)){tab=Tab.MODS;scroll=0;return true;}
         if(inside(mx,my,x+370,y+10,106,34)){tab=Tab.SETTINGS;scroll=0;return true;}
         if(inside(mx,my,x+486,y+10,118,34)){tab=Tab.WAYPOINTS;scroll=0;return true;}
+        if(inside(mx,my,x+612,y+10,94,34)){tab=Tab.SPOTIFY;scroll=0;return true;}
         String[] fs={"ALL","NEW","HUD","SERVER","MECHANIC"};int[] ws={48,52,54,76,96};int fx=contentX;
         for(int i=0;i<fs.length;i++){if(inside(mx,my,fx,y+74,ws[i],26)){filter=Filter.valueOf(fs[i]);scroll=0;return true;}fx+=ws[i]+8;}
         if(inside(mx,my,x+12,y+h-38,150,26)){MinecraftClientHolder.openHudEditor();return true;}
