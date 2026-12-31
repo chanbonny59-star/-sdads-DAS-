@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 /** Lunar-inspired translucent mod browser opened with Right Shift. */
 public class GazikClientDashboardScreen extends Screen {
-    private enum Tab { MODS, SETTINGS, WAYPOINTS, VIEW_MODEL }
+    private enum Tab { MODS, SETTINGS, WAYPOINTS }
     private enum Filter { ALL, NEW, HUD, SERVER, MECHANIC }
     private static final class ModCard {
         final String name, category, icon;
@@ -35,6 +35,7 @@ public class GazikClientDashboardScreen extends Screen {
         cards.add(new ModCard("Ping","SERVER","◉",()->c.showPing,v->c.showPing=v));
         cards.add(new ModCard("Keystrokes","HUD","⌨",()->c.showKeystrokes,v->c.showKeystrokes=v));
         cards.add(new ModCard("CPS","MECHANIC","◉",()->c.showCps,v->c.showCps=v));
+        cards.add(new ModCard("View Model","HUD","▣",()->c.viewModelEnabled,v->c.viewModelEnabled=v));
     }
 
     @Override protected void init() {
@@ -135,7 +136,12 @@ public class GazikClientDashboardScreen extends Screen {
         for(int i=0;i<list.size();i++){
             int col=i%3,row=i/3,cx=contentX+col*(cardW+gap),cy=startY+row*(cardH+gap);
             if(inside(mx,my,cx,cy,cardW,cardH)){
-                ModCard m=list.get(i);m.setter.accept(!m.enabled.getAsBoolean());ClientConfig.save();return true;
+                ModCard m=list.get(i);
+                if(m.name.equals("View Model") && inside(mx,my,cx,cy+116,cardW-1,36)){
+                    net.minecraft.client.MinecraftClient.getInstance().setScreen(new ViewModelScreen());
+                    return true;
+                }
+                m.setter.accept(!m.enabled.getAsBoolean());ClientConfig.save();return true;
             }
         }
         return true;
