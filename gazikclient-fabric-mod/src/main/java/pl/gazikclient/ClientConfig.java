@@ -14,6 +14,16 @@ public final class ClientConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("gazikclient.json");
 
     public boolean viewModelEnabled = true;
+    public java.util.Map<String, ViewModelTransform> viewModelGroups = new java.util.HashMap<>();
+    public static final class ViewModelTransform {
+        public float mainX=0, mainY=0, mainZ=0, mainRotX=0, mainRotY=0, mainRotZ=0, mainScale=1;
+        public float offX=0, offY=0, offZ=0, offRotX=0, offRotY=0, offRotZ=0, offScale=1;
+    }
+    public ViewModelTransform viewModel(String itemId) {
+        if (viewModelGroups == null) viewModelGroups = new java.util.HashMap<>();
+        return viewModelGroups.computeIfAbsent(itemId, k -> new ViewModelTransform());
+    }
+
     public float viewMainX = 0.0f, viewMainY = 0.0f, viewMainZ = 0.0f;
     public float viewMainRotX = 0.0f, viewMainRotY = 0.0f, viewMainRotZ = 0.0f;
     public float viewMainScale = 1.0f;
