@@ -23,10 +23,12 @@ public class HeldItemRendererMixin {
         ClientConfig c=ClientConfig.get();
         matrices.push();
         if(c.viewModelEnabled){
+            String itemId=net.minecraft.registry.Registries.ITEM.getId(item.getItem()).getPath();
+            ClientConfig.ViewModelTransform t=c.viewModel(itemId);
             boolean off=hand==Hand.OFF_HAND;
-            float x=off?c.viewOffX:c.viewMainX, y=off?c.viewOffY:c.viewMainY, z=off?c.viewOffZ:c.viewMainZ;
-            float rx=off?c.viewOffRotX:c.viewMainRotX, ry=off?c.viewOffRotY:c.viewMainRotY, rz=off?c.viewOffRotZ:c.viewMainRotZ;
-            float scale=off?c.viewOffScale:c.viewMainScale;
+            float x=off?t.offX:t.mainX, y=off?t.offY:t.mainY, z=off?t.offZ:t.mainZ;
+            float rx=off?t.offRotX:t.mainRotX, ry=off?t.offRotY:t.mainRotY, rz=off?t.offRotZ:t.mainRotZ;
+            float scale=off?t.offScale:t.mainScale;
             matrices.translate(x,y,z);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(rx));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(ry));
