@@ -83,6 +83,7 @@ ipcMain.handle('discord-retry', async () => { await updateDiscordPresence(); ret
 // aplikacji przy zamykaniu launchera — bez pobierania/uruchamiania osobnego Setup.exe.
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.autoRunAppAfterInstall = true;
 autoUpdater.allowDowngrade = false;
 autoUpdater.logger = console;
 
@@ -400,7 +401,10 @@ app.whenReady().then(async () => {
   setTimeout(() => updateDiscordPresence().catch(()=>{}), 2500);
   setInterval(() => { if (readSettings().discordPresence && !discordReady && !discordConnecting) updateDiscordPresence().catch(()=>{}); }, 12000);
   if (app.isPackaged) {
-    setTimeout(() => autoUpdater.checkForUpdates().catch(e => log(`Nie udało się sprawdzić aktualizacji: ${e.message}`)), 4000);
+    const checkSilently = () => autoUpdater.checkForUpdates().catch(e => log(`Nie udało się sprawdzić aktualizacji: ${e.message}`));
+    setTimeout(checkSilently, 4000);
+    // Keep an already-open launcher up to date too; downloads stay silent in the background.
+    setInterval(checkSilently, 30 * 60 * 1000);
   }
   try { installBundledGazikMod(); }
   catch (e) { log(`AUTOMATYCZNA INSTALACJA MODÓW: ${e.message}`); }
