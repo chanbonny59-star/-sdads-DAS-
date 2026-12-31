@@ -16,8 +16,9 @@ public final class ClientConfig {
     public boolean viewModelEnabled = true;
     public java.util.Map<String, ViewModelTransform> viewModelGroups = new java.util.HashMap<>();
     public static final class ViewModelTransform {
-        public float mainX=0, mainY=0, mainZ=0, mainRotX=0, mainRotY=0, mainRotZ=0, mainScale=1;
-        public float offX=0, offY=0, offZ=0, offRotX=0, offRotY=0, offRotZ=0, offScale=1;
+        public float x=0.0f, y=0.0f, z=0.0f;
+        public float rotX=0.0f, rotY=0.0f, rotZ=0.0f;
+        public float scale=1.0f;
     }
     public ViewModelTransform viewModel(String itemId) {
         if (viewModelGroups == null) viewModelGroups = new java.util.HashMap<>();
