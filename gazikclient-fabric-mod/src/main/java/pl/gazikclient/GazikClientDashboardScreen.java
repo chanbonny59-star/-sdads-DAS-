@@ -78,7 +78,6 @@ public class GazikClientDashboardScreen extends Screen {
         button(c,"MODUŁY",x+240,y+13,86,28,mx,my,tab==Tab.MODS?0xFF70465E:0xFF3B2938);
         button(c,"USTAWIENIA",x+334,y+13,108,28,mx,my,tab==Tab.SETTINGS?0xFF70465E:0xFF3B2938);
         
-        button(c,"VIEW MODEL",x+452,y+13,110,28,mx,my,0xFF3B2938);
         button(c,"✕",x+w-45,y+12,32,30,mx,my,0xFF80546D);
 
         // Category strip
@@ -95,9 +94,12 @@ public class GazikClientDashboardScreen extends Screen {
         rect(c,fx+55,y+74,Math.max(80,contentX+contentW-(fx+55)),26,0x665A3D52);
         c.drawTextWithShadow(textRenderer,Text.literal("⌕  Szukaj modu..."),fx+65,y+83,0xFFFFC5DE);
 
+        if(tab==Tab.SETTINGS){
+            button(c,"VIEW MODEL  ·  USTAWIENIA PRZEDMIOTÓW",contentX,y+110,contentW,34,mx,my,0xFF70465E);
+        }
         List<ModCard> list=visibleCards();
         int gap=12, cols=3, cardW=(contentW-gap*2)/3, cardH=166;
-        int startY=y+112-scroll;
+        int startY=y+(tab==Tab.SETTINGS?158:112)-scroll;
         c.enableScissor(contentX,y+108,contentX+contentW,y+h-12);
         for(int i=0;i<list.size();i++){
             ModCard m=list.get(i);
@@ -125,11 +127,11 @@ public class GazikClientDashboardScreen extends Screen {
         if(inside(mx,my,x+240,y+10,90,34)){tab=Tab.MODS;scroll=0;return true;}
         if(inside(mx,my,x+334,y+10,110,34)){tab=Tab.SETTINGS;scroll=0;return true;}
         
-        if(inside(mx,my,x+452,y+10,115,34)){net.minecraft.client.MinecraftClient.getInstance().setScreen(new ViewModelScreen());return true;}
+        if(tab==Tab.SETTINGS && inside(mx,my,contentX,y+110,contentW,34)){net.minecraft.client.MinecraftClient.getInstance().setScreen(new ViewModelScreen());return true;}
         String[] fs={"ALL","NEW","HUD","SERVER","MECHANIC"};int[] ws={48,52,54,76,96};int fx=contentX;
         for(int i=0;i<fs.length;i++){if(inside(mx,my,fx,y+74,ws[i],26)){filter=Filter.valueOf(fs[i]);scroll=0;return true;}fx+=ws[i]+8;}
         if(inside(mx,my,x+12,y+h-38,150,26)){MinecraftClientHolder.openHudEditor();return true;}
-        List<ModCard> list=visibleCards();int gap=12,cardW=(contentW-gap*2)/3,cardH=166,startY=y+112-scroll;
+        List<ModCard> list=visibleCards();int gap=12,cardW=(contentW-gap*2)/3,cardH=166,startY=y+(tab==Tab.SETTINGS?158:112)-scroll;
         for(int i=0;i<list.size();i++){
             int col=i%3,row=i/3,cx=contentX+col*(cardW+gap),cy=startY+row*(cardH+gap);
             if(inside(mx,my,cx,cy,cardW,cardH)){
