@@ -427,7 +427,7 @@ function renderUpdateStatus(status) {
   if(status.status==='checking'){state.textContent='Sprawdzanie aktualizacji…';detail.textContent='Łączenie z serwerem wydań SakuraClient.';}
   else if(status.status==='available'){state.textContent='Dostępna aktualizacja';version.textContent='Wersja '+(status.version||'');detail.textContent='Pobieranie rozpocznie się automatycznie.';}
   else if(status.status==='downloading'){state.textContent='Pobieranie aktualizacji · '+(status.percent||0)+'%';detail.textContent='Nie zamykaj launchera podczas pobierania.';progress.style.width=(status.percent||0)+'%';}
-  else if(status.status==='downloaded'){state.textContent='Aktualizacja gotowa do instalacji';version.textContent='Wersja '+(status.version||'');detail.textContent='Aktualizacja zastąpi obecną instalację SakuraClient. Kliknij, aby zamknąć launcher i dokończyć instalację — bez osobnego Setup.exe.';progress.style.width='100%';install.hidden=false;}
+  else if(status.status==='downloaded'){state.textContent='Aktualizacja pobrana automatycznie';version.textContent='Wersja '+(status.version||'');detail.textContent='Zostanie zainstalowana automatycznie przy zamknięciu launchera. Nie musisz nic potwierdzać.';progress.style.width='100%';install.hidden=true;}
   else if(status.status==='not-available'){state.textContent='Masz najnowszą wersję';version.textContent='SakuraClient '+(status.version||'');detail.textContent='Nie znaleziono nowszej wersji.';progress.style.width='0%';}
   else if(status.status==='error'){state.textContent='Nie udało się sprawdzić aktualizacji';detail.textContent=status.message||'Spróbuj ponownie później.';}
   else if(status.status==='manual'){state.textContent='Aktualizacje dostępne tylko w instalacji';detail.textContent='Zainstaluj wersję pobraną z oficjalnego instalatora.';}
@@ -587,8 +587,8 @@ function renderAppUpdate(s) {
     updateStateEl.textContent = 'Aktualizacja gotowa do instalacji';
     updateVersionEl.textContent = 'Wersja ' + (s.version || '—');
     updateProgressEl.style.width = '100%';
-    updateDetailEl.textContent = 'Uruchom ponownie launcher, aby zastosować aktualizację.';
-    installUpdateBtn.hidden = false;
+    updateDetailEl.textContent = 'Aktualizacja zostanie zainstalowana automatycznie przy zamknięciu launchera. Nie musisz nic potwierdzać.';
+    installUpdateBtn.hidden = true;
   } else if (s.status === 'not-available') {
     updateStateEl.textContent = 'Masz najnowszą wersję';
     updateDetailEl.textContent = 'Brak dostępnych aktualizacji.';
