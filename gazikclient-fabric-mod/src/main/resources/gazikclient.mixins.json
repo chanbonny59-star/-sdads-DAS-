@@ -6,7 +6,8 @@
     "InGameOverlayRendererMixin",
     "HeldItemRendererMixin",
     "ScreenDimMixin",
-    "PlayerEntityModelMixin"
+    "PlayerEntityModelMixin",
+    "SakuraPlayerNameTagMixin"
   ],
   "injectors": {
     "defaultRequire": 1
